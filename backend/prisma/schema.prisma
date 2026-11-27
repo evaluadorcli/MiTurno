@@ -1,0 +1,201 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Hospital {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(150)
+  code      String   @unique @db.VarChar(30)
+  address   String   @db.Text
+  phone     String?  @db.VarChar(30)
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  users         User[]
+  professionals Professional[]
+  schedules     Schedule[]
+  appointments  Appointment[]
+
+  @@map("hospitals")
+}
+
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(50)
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  users User[]
+
+  @@map("roles")
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  hospitalId   String?   @map("hospital_id") @db.Uuid
+  roleId       String    @map("role_id") @db.Uuid
+  email        String?   @unique @db.VarChar(150)
+  username     String    @unique @db.VarChar(80)
+  passwordHash String    @map("password_hash") @db.Text
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  hospital           Hospital?            @relation(fields: [hospitalId], references: [id])
+  role               Role                 @relation(fields: [roleId], references: [id])
+  professional       Professional?
+  appointments       Appointment[]        @relation("AppointmentCreatedBy")
+  appointmentHistory AppointmentHistory[] @relation("AppointmentHistoryChangedBy")
+  auditLogs          AuditLog[]
+
+  @@index([hospitalId])
+  @@index([roleId])
+  @@map("users")
+}
+
+model Patient {
+  id             String   @id @default(uuid()) @db.Uuid
+  firstName      String   @map("first_name") @db.VarChar(100)
+  middleName     String?  @map("middle_name") @db.VarChar(100)
+  lastName       String   @map("last_name") @db.VarChar(100)
+  secondLastName String?  @map("second_last_name") @db.VarChar(100)
+  nationalId     String?  @map("national_id") @db.VarChar(30)
+  birthDate      DateTime @map("birth_date") @db.Date
+  sex            String?  @db.VarChar(20)
+  phone          String?  @db.VarChar(30)
+  email          String?  @db.VarChar(150)
+  address        String?  @db.Text
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  appointments Appointment[]
+
+  @@index([nationalId])
+  @@map("patients")
+}
+
+model Specialty {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(100)
+  description String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  professionals Professional[]
+
+  @@map("specialties")
+}
+
+model Professional {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @unique @map("user_id") @db.Uuid
+  hospitalId    String   @map("hospital_id") @db.Uuid
+  specialtyId   String   @map("specialty_id") @db.Uuid
+  firstName     String   @map("first_name") @db.VarChar(100)
+  lastName      String   @map("last_name") @db.VarChar(100)
+  licenseNumber String   @unique @map("license_number") @db.VarChar(50)
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user         User          @relation(fields: [userId], references: [id])
+  hospital     Hospital      @relation(fields: [hospitalId], references: [id])
+  specialty    Specialty     @relation(fields: [specialtyId], references: [id])
+  schedules    Schedule[]
+  appointments Appointment[]
+
+  @@index([hospitalId])
+  @@index([specialtyId])
+  @@map("professionals")
+}
+
+model Schedule {
+  id                  String   @id @default(uuid()) @db.Uuid
+  professionalId      String   @map("professional_id") @db.Uuid
+  hospitalId          String   @map("hospital_id") @db.Uuid
+  dayOfWeek           Int      @map("day_of_week") @db.SmallInt
+  startTime           DateTime @map("start_time") @db.Time(6)
+  endTime             DateTime @map("end_time") @db.Time(6)
+  slotDurationMinutes Int      @map("slot_duration_minutes")
+  isActive            Boolean  @default(true) @map("is_active")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  professional Professional @relation(fields: [professionalId], references: [id])
+  hospital     Hospital     @relation(fields: [hospitalId], references: [id])
+
+  @@index([professionalId])
+  @@index([hospitalId])
+  @@map("schedules")
+}
+
+model Appointment {
+  id                 String   @id @default(uuid()) @db.Uuid
+  patientId          String   @map("patient_id") @db.Uuid
+  professionalId     String   @map("professional_id") @db.Uuid
+  hospitalId         String   @map("hospital_id") @db.Uuid
+  createdById        String   @map("created_by") @db.Uuid
+  startsAt           DateTime @map("starts_at") @db.Timestamptz(6)
+  endsAt             DateTime @map("ends_at") @db.Timestamptz(6)
+  status             String   @db.VarChar(30)
+  reason             String?  @db.Text
+  cancellationReason String?  @map("cancellation_reason") @db.Text
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  patient      Patient              @relation(fields: [patientId], references: [id])
+  professional Professional         @relation(fields: [professionalId], references: [id])
+  hospital     Hospital             @relation(fields: [hospitalId], references: [id])
+  createdBy    User                 @relation("AppointmentCreatedBy", fields: [createdById], references: [id])
+  history      AppointmentHistory[]
+
+  @@index([patientId])
+  @@index([professionalId])
+  @@index([hospitalId])
+  @@index([createdById])
+  @@index([status])
+  @@index([startsAt])
+  @@map("appointments")
+}
+
+model AppointmentHistory {
+  id             String   @id @default(uuid()) @db.Uuid
+  appointmentId  String   @map("appointment_id") @db.Uuid
+  changedById    String   @map("changed_by") @db.Uuid
+  previousStatus String?  @map("previous_status") @db.VarChar(30)
+  newStatus      String   @map("new_status") @db.VarChar(30)
+  comment        String?  @db.Text
+  changedAt      DateTime @default(now()) @map("changed_at") @db.Timestamptz(6)
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+  changedBy   User        @relation("AppointmentHistoryChangedBy", fields: [changedById], references: [id])
+
+  @@index([appointmentId])
+  @@index([changedById])
+  @@map("appointment_history")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String?  @map("user_id") @db.Uuid
+  action     String   @db.VarChar(100)
+  entityType String   @map("entity_type") @db.VarChar(80)
+  entityId   String?  @map("entity_id") @db.Uuid
+  metadata   Json?    @db.JsonB
+  ipAddress  String?  @map("ip_address") @db.VarChar(45)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
