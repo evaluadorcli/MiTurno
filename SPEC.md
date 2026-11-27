@@ -269,7 +269,7 @@ Es la entidad central del sistema.
 |---|---|---|
 | id | UUID | PK |
 | patient_id | UUID | FK |
-| professional_id | UUID | FK, NULL |
+| professional_id | UUID | FK |
 | hospital_id | UUID | FK |
 | created_by | UUID | FK users |
 | starts_at | TIMESTAMPTZ | NOT NULL |
@@ -294,11 +294,11 @@ Reglas:
 
 - ends_at debe ser posterior a starts_at.
 - El paciente debe existir.
-- `professional_id` puede ser NULL únicamente cuando `status = 'PENDING'`. En cualquier otro estado es obligatorio.
-- Cuando `professional_id` esté definido, el profesional debe estar activo.
+- `professional_id` es obligatorio en todos los estados.
+- El profesional debe estar activo.
 - El hospital debe estar activo.
-- Cuando `professional_id` esté definido, la especialidad del profesional debe corresponder a la configuración de disponibilidad.
-- Una cita activa con `professional_id` asignado no puede superponerse con otra cita activa del mismo profesional.
+- La especialidad del profesional debe corresponder a la configuración de disponibilidad.
+- Una cita activa no puede superponerse con otra cita activa del mismo profesional.
 - No se puede modificar una cita completada como si fuera una cita pendiente.
 - Las cancelaciones deben conservarse en el historial.
 - Toda reprogramación debe dejar trazabilidad.
@@ -310,7 +310,7 @@ Se consideran ocupados los siguientes estados:
 - CONFIRMED
 - IN_PROGRESS
 
-Una cita `PENDING` sin `professional_id` no bloquea la agenda de ningún profesional, porque la restricción de exclusión ignora las filas con `professional_id` NULL. Los estados CANCELLED, COMPLETED y NO_SHOW no bloquean nuevas reservas.
+Los estados CANCELLED, COMPLETED y NO_SHOW no bloquean nuevas reservas.
 
 La política definitiva de transición de estados debe centralizarse en AppointmentService.
 
@@ -420,15 +420,7 @@ Esta restricción evita reservas simultáneas para el mismo profesional, incluso
 
 La instalación y migración de la extensión deben verificarse en el entorno PostgreSQL.
 
-Además, debe garantizarse que el profesional esté asignado salvo en estado PENDING:
-
-```sql
-ALTER TABLE appointments
-ADD CONSTRAINT appointments_professional_required
-CHECK (status = 'PENDING' OR professional_id IS NOT NULL);
-```
-
-Esta restricción es compatible con la exclusión GiST: las filas con `professional_id` NULL no participan en la comparación de solapamientos.
+El profesional es obligatorio en todos los estados (`professional_id NOT NULL`), por lo que la restricción de exclusión cubre cualquier cita activa sin excepciones.
 
 Si se necesita impedir también la duplicación de pacientes en un mismo horario, esa regla deberá definirse expresamente y añadirse como una restricción independiente.
 

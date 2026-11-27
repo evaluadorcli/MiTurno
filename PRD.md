@@ -477,7 +477,7 @@ Las notificaciones deben evitar exponer información clínica sensible.
 
 1. Una cita siempre debe pertenecer a un paciente.
 2. Una cita siempre debe estar asociada a una institución.
-3. Una cita debe estar asignada a un especialista cuando sea confirmada.
+3. Una cita debe estar asignada a un especialista en todos los estados.
 4. Un especialista no puede tener citas activas superpuestas.
 5. Una cita cancelada no ocupa disponibilidad.
 6. Una cita completada no puede eliminarse físicamente.
