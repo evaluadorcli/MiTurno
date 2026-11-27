@@ -19,6 +19,7 @@
 </p>
 
 <p align="center">
+  <a href="#estado-actual-del-proyecto">Estado</a> •
   <a href="#1-descripción-general-del-proyecto">Descripción</a> •
   <a href="#3-funcionalidades-principales">Funcionalidades</a> •
   <a href="#4-arquitectura-del-sistema">Arquitectura</a> •
@@ -29,7 +30,45 @@
 
 ---
 
-> **Estado:** MiTurno está en desarrollo activo. El repositorio contiene el prototipo del frontend en Vue 3; el backend (NestJS + Prisma + PostgreSQL) es parte de la arquitectura objetivo y aún no está implementado. Este README es el índice operativo del proyecto; la documentación especializada vive en los documentos enlazados.
+> **Estado:** MiTurno está en desarrollo activo. El repositorio contiene el prototipo del frontend en Vue 3 y la base del backend (NestJS + Prisma + PostgreSQL) con autenticación y gestión de usuarios; los módulos de pacientes, profesionales, horarios y citas están pendientes. Este README es el índice operativo del proyecto; la documentación especializada vive en los documentos enlazados.
+
+---
+
+## Estado actual del proyecto
+
+> Última revisión: 2026-11-26
+
+Esta sección permite a cualquier agente identificar **qué existe realmente** y **qué falta**. No asumir que una funcionalidad está implementada porque aparezca en la documentación.
+
+| Área | Estado | Evidencia |
+|---|---|---|
+| Documentación | ✅ Completa (v1.0) | `CONTEXT.md`, `PRD.md`, `ARCHITECTURE.md`, `SPEC.md`, `SECURITY.md`, `AGENTS.md` |
+| Frontend | 🟡 Prototipo | `vue-project/` en Vue 3 + JavaScript |
+| Estilos | 🟡 Parcial | Tailwind CSS vía CDN en `vue-project/index.html` |
+| Navegación | ❌ No implementada | Sin Vue Router; solo `HomeView` está montada |
+| TypeScript | 🟡 Parcial (backend) | Backend en TypeScript; frontend sigue en JavaScript |
+| Backend / API REST | 🟡 Scaffold | `backend/` NestJS con módulos auth y users; pacientes, profesionales, horarios y citas pendientes |
+| Base de datos | 🟡 Esquema + migración | `backend/prisma/schema.prisma` y migración inicial con exclusión GiST |
+| Autenticación / autorización | 🟡 Base | JWT + Argon2id + RBAC en auth/users; pruebas de alcance institucional pendientes |
+| Pruebas | 🟡 Parcial | `npm test` (Jest) con pruebas unitarias de `AuthService` |
+| CI/CD / Docker | 🟡 Docker local | `backend/Dockerfile` y `docker-compose.yml`; CI pendiente |
+
+**Estado del prototipo:**
+
+- El flujo de reserva (`BookingModal`) es visual: no persiste datos ni llama a una API.
+- Las vistas de paciente e institución existen, pero no están conectadas por navegación.
+- Hay datos de demostración hardcodeados; no deben tratarse como persistencia real.
+
+**Punto de partida para un agente:**
+
+1. Leer `AGENTS.md` y `ARCHITECTURE.md` antes de escribir código.
+2. Revisar `SPEC.md` para el contrato funcional y de datos.
+3. No implementar reglas de negocio únicamente en el frontend.
+4. No simular persistencia con datos locales o ficticios.
+5. No crear tablas, relaciones ni endpoints fuera de lo definido en `SPEC.md`.
+6. Siguiente hito del MVP: módulos de pacientes, profesionales, horarios y citas; luego migración del frontend a TypeScript.
+
+**Fuente de verdad ante contradicciones:** `PRD.md` → `ARCHITECTURE.md` → `SPEC.md` → código existente. Documentar el conflicto y solicitar decisión antes de improvisar.
 
 ---
 
@@ -97,12 +136,12 @@ Referencia obligatoria: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 | Vue 3 (Composition API) | Interfaz de usuario | Implementado (JavaScript) |
 | Vite | Desarrollo y compilación | Implementado |
 | Tailwind CSS | Sistema de estilos | Implementado vía CDN |
-| TypeScript | Tipado estático | Objetivo |
+| TypeScript | Tipado estático | Backend implementado; frontend objetivo |
 | Vue Router / TanStack Vue Query / VeeValidate + Zod | Navegación, estado remoto y formularios | Objetivo |
-| NestJS | API REST | Objetivo |
-| Prisma ORM | Persistencia y migraciones | Objetivo |
-| PostgreSQL | Base de datos relacional | Objetivo |
-| JWT + Argon2id | Autenticación y hash de contraseñas | Objetivo |
+| NestJS | API REST | Implementado (base: auth y users) |
+| Prisma ORM | Persistencia y migraciones | Implementado (esquema + migración inicial) |
+| PostgreSQL | Base de datos relacional | Esquema y migración inicial definidos |
+| JWT + Argon2id | Autenticación y hash de contraseñas | Implementado (base) |
 
 Justificación y reglas de dependencias en [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
@@ -110,6 +149,18 @@ Justificación y reglas de dependencias en [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ```text
 MiTurno
+├── backend/                # API NestJS + Prisma
+│   ├── prisma/
+│   │   ├── schema.prisma   # Esquema de datos
+│   │   ├── migrations/     # Migración inicial con exclusión GiST
+│   │   └── seed.ts         # Roles y especialidades
+│   ├── src/
+│   │   ├── common/         # Filtros, interceptores, guards y DTOs
+│   │   ├── config/         # Validación de entorno
+│   │   ├── database/       # PrismaService
+│   │   └── modules/        # auth, users
+│   ├── Dockerfile
+│   └── package.json
 ├── vue-project/            # Frontend Vue 3 + Vite
 │   ├── public/
 │   ├── src/
@@ -121,6 +172,7 @@ MiTurno
 │   ├── index.html
 │   ├── vite.config.js
 │   └── package.json
+├── docker-compose.yml      # PostgreSQL + backend
 ├── ARCHITECTURE.md         # Arquitectura técnica oficial
 ├── SPEC.md                 # Especificación funcional y de datos
 ├── PRD.md                  # Requerimientos del producto
@@ -138,7 +190,7 @@ MiTurno
 - **Node.js** `^20.19.0` o `>=22.12.0`.
 - **npm** (incluido con Node.js).
 - **Git**.
-- Backend objetivo: PostgreSQL 16 y Docker (pendiente de incorporación).
+- **PostgreSQL 16** o Docker para el backend.
 
 ## 8. Instalación
 
@@ -163,24 +215,55 @@ npm run build
 npm run preview
 ```
 
+### Backend
+
+```bash
+cd backend
+
+# 1. Instalar dependencias
+npm install
+
+# 2. Copiar variables de entorno
+cp .env.example .env
+
+# 3. Generar el cliente Prisma
+npm run prisma:generate
+
+# 4. Aplicar migraciones (requiere PostgreSQL disponible)
+npm run prisma:migrate
+
+# 5. Cargar roles y especialidades
+npm run prisma:seed
+
+# 6. Ejecutar en desarrollo
+npm run start:dev
+```
+
+Alternativa con Docker Compose (desde la raíz, con `backend/.env` configurado):
+
+```bash
+docker compose up --build
+```
+
 ## 9. Variables de entorno
 
-Actualmente **no existen variables de entorno** en el repositorio (no hay archivos `.env`).
-
-Previstas según la arquitectura objetivo (nombres y valores por definir):
+El backend incluye `backend/.env.example`. Copiarlo a `backend/.env` y ajustar los valores locales. Ningún archivo `.env` se versiona.
 
 | Variable | Propósito | Ámbito |
 |---|---|---|
 | `VITE_API_URL` | URL base de la API REST | Frontend |
 | `DATABASE_URL` | Conexión a PostgreSQL | Backend |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | Credenciales locales de PostgreSQL | Docker Compose |
 | `JWT_SECRET` / `JWT_EXPIRES_IN` | Firma y expiración de tokens | Backend |
+| `CORS_ORIGIN` | Orígenes permitidos, separados por coma | Backend |
 | `PORT` / `NODE_ENV` | Puerto y entorno de ejecución | Backend |
+| `SEED_ADMIN_USERNAME` / `SEED_ADMIN_PASSWORD` | Administrador general opcional del seed | Backend |
 
 Nunca se deben versionar secretos ni credenciales. Ver [`SECURITY.md`](SECURITY.md).
 
 ## 10. Base de datos
 
-Aún **no existe `schema.prisma` ni migraciones**. El modelo objetivo definido en [`SPEC.md`](SPEC.md) incluye:
+El esquema Prisma y la migración inicial están definidos en `backend/prisma/`. La migración debe aplicarse en un entorno con PostgreSQL 16; no hay una base de datos operativa versionada en el repositorio. El modelo definido en [`SPEC.md`](SPEC.md) incluye:
 
 | Entidad | Propósito |
 |---|---|
@@ -195,7 +278,7 @@ Aún **no existe `schema.prisma` ni migraciones**. El modelo objetivo definido e
 | `appointment_history` | Trazabilidad de estados |
 | `audit_logs` | Operaciones sensibles |
 
-Reglas: UUID como PK/FK, `TIMESTAMPTZ` para instantes, `DATE` para fechas de nacimiento, migraciones Prisma versionadas y restricción de exclusión GiST para evitar solapamientos de citas.
+Reglas: UUID como PK/FK, `TIMESTAMPTZ` para instantes, `DATE` para fechas de nacimiento, migraciones versionadas y restricción de exclusión GiST para evitar solapamientos de citas. La migración inicial incluye `btree_gist`, la exclusión de solapamientos activos y restricciones `CHECK` de horarios y duración de citas.
 
 ## 11. Flujo de la aplicación
 
@@ -213,29 +296,35 @@ Reglas: UUID como PK/FK, `TIMESTAMPTZ` para instantes, `DATE` para fechas de nac
 
 ## 12. Documentación de la API
 
-La API aún **no está implementada**. Contrato objetivo (prefijo `/api/v1`) según [`SPEC.md`](SPEC.md):
+La API base está implementada en `backend/` (prefijo `/api/v1`). Swagger/OpenAPI se expone en `/api/docs` fuera de producción.
 
-| Recurso | Endpoints previstos |
-|---|---|
-| Autenticación | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
-| Pacientes | `POST/GET /patients`, `GET/PATCH /patients/:id` |
-| Profesionales | `POST/GET /professionals`, `GET/PATCH /professionals/:id` |
-| Especialidades | `POST/GET /specialties`, `GET /specialties/:id` |
-| Horarios | `POST/GET /schedules`, `GET/PATCH /schedules/:id` |
-| Citas | `POST/GET /appointments`, `GET/PATCH /appointments/:id`, `POST /appointments/:id/cancel`, `POST /appointments/:id/reschedule`, `GET /appointments/availability` |
+| Recurso | Endpoints | Estado |
+|---|---|---|
+| Autenticación | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` | Implementado |
+| Usuarios | `POST/GET /users`, `GET/PATCH /users/:id` | Implementado (SUPER_ADMIN / INSTITUTION_ADMIN) |
+| Pacientes | `POST/GET /patients`, `GET/PATCH /patients/:id` | Pendiente |
+| Profesionales | `POST/GET /professionals`, `GET/PATCH /professionals/:id` | Pendiente |
+| Especialidades | `POST/GET /specialties`, `GET /specialties/:id` | Pendiente |
+| Horarios | `POST/GET /schedules`, `GET/PATCH /schedules/:id` | Pendiente |
+| Citas | `POST/GET /appointments`, `GET/PATCH /appointments/:id`, `POST /appointments/:id/cancel`, `POST /appointments/:id/reschedule`, `GET /appointments/availability` | Pendiente |
 
-Los contratos deberán documentarse con Swagger/OpenAPI.
+Los contratos se documentan con Swagger/OpenAPI.
 
 ## 13. Autenticación y autorización
 
-**Objetivo (pendiente de implementación):**
+**Implementado (base):**
 
-- Autenticación mediante JWT.
+- Autenticación mediante JWT (`POST /auth/login`, `GET /auth/me`).
 - Contraseñas con hash **Argon2id**; nunca en texto plano ni en logs.
 - Autorización basada en roles: `SUPER_ADMIN`, `INSTITUTION_ADMIN`, `RECEPTIONIST`, `DOCTOR`, `PATIENT`.
-- Verificación de permisos y alcance institucional en el backend.
-- Protección contra acceso horizontal no autorizado.
+- Verificación de alcance institucional en el módulo de usuarios.
+- Validación de DTOs, rate limiting en login y respuestas de error normalizadas.
+
+**Pendiente:**
+
+- Revocación de sesiones y cierre de sesión con estado.
 - Auditoría de operaciones sensibles.
+- Pruebas de acceso permitido/denegado entre instituciones.
 
 Las protecciones del frontend no sustituyen la autorización del backend. Ver [`SECURITY.md`](SECURITY.md).
 
@@ -252,7 +341,7 @@ Reglas completas en [`AGENTS.md`](AGENTS.md).
 
 ## 15. Pruebas
 
-Actualmente **no hay framework de pruebas configurado** ni script `test` en `package.json`.
+El backend usa **Jest** con `ts-jest` (`cd backend && npm test`). El frontend aún no tiene framework de pruebas.
 
 Estrategia objetivo:
 
@@ -263,7 +352,7 @@ Estrategia objetivo:
 
 ## 16. Despliegue
 
-Aún **no hay configuración de despliegue**.
+El backend incluye `backend/Dockerfile` y `docker-compose.yml` para desarrollo local. La integración continua aún no está configurada.
 
 Objetivo según [`ARCHITECTURE.md`](ARCHITECTURE.md):
 
