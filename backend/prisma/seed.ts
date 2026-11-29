@@ -62,6 +62,55 @@ async function main(): Promise<void> {
     );
   }
 
+  const patientUsername = process.env.SEED_PATIENT_USERNAME?.trim();
+  const patientPassword = process.env.SEED_PATIENT_PASSWORD;
+
+  if (patientUsername && patientPassword) {
+    const patientRole = await prisma.role.findUniqueOrThrow({
+      where: { name: 'PATIENT' },
+    });
+    const passwordHash = await argon2.hash(patientPassword);
+    const patientEmail = process.env.SEED_PATIENT_EMAIL?.trim() || null;
+
+    const user = await prisma.user.upsert({
+      where: { username: patientUsername },
+      update: { passwordHash, roleId: patientRole.id, isActive: true },
+      create: {
+        username: patientUsername,
+        email: patientEmail,
+        passwordHash,
+        roleId: patientRole.id,
+        isActive: true,
+      },
+    });
+
+    const existingLink = await prisma.userPatient.findFirst({
+      where: { userId: user.id },
+      select: { id: true },
+    });
+
+    if (!existingLink) {
+      const patient = await prisma.patient.create({
+        data: {
+          firstName: process.env.SEED_PATIENT_FIRST_NAME?.trim() || 'Paciente',
+          lastName: process.env.SEED_PATIENT_LAST_NAME?.trim() || 'Portal',
+          birthDate: new Date('1990-01-01'),
+          email: patientEmail,
+        },
+      });
+
+      await prisma.userPatient.create({
+        data: { userId: user.id, patientId: patient.id },
+      });
+    }
+
+    console.log(`Paciente de portal "${patientUsername}" creado o actualizado.`);
+  } else {
+    console.log(
+      'SEED_PATIENT_USERNAME/SEED_PATIENT_PASSWORD no definidos; no se creó paciente de portal.',
+    );
+  }
+
   console.log(`Roles: ${roles.length}. Especialidades: ${specialties.length}.`);
 }
 
