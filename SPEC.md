@@ -74,20 +74,20 @@ Permisos:
 
 ### PATIENT
 
-Usuario paciente, si se habilita el portal de autoservicio.
+Usuario paciente con acceso al portal de autoservicio.
 
 Permisos:
 
 - Consultar sus propias citas.
 - Solicitar citas.
 - Consultar su información personal.
-- Cancelar solicitudes según las reglas configuradas.
+- Cancelar y reprogramar sus propias citas según las reglas configuradas.
 
-El acceso del paciente a la plataforma es una funcionalidad prevista, no debe considerarse implementada automáticamente.
+El acceso del paciente requiere una cuenta de usuario con rol `PATIENT` vinculada a uno o más registros de `patients` mediante `user_patients`. Una misma cuenta puede gestionar varios pacientes (por ejemplo, un tutor).
 
 ## 3. Modelo de base de datos
 
-Este modelo corresponde al alcance del MVP definido en `PRD.md` §10: 10 tablas.
+Este modelo corresponde al alcance del MVP definido en `PRD.md` §10: 12 tablas.
 
 Quedan diferidos a fases posteriores (P1/P2): servicios clínicos, ubicaciones geográficas, expedientes clínicos, notificaciones, lista de espera y reportes. No deben crearse sus tablas hasta que se apruebe formalmente su incorporación al esquema.
 
@@ -189,6 +189,31 @@ Reglas:
 - No duplicar datos del paciente en la tabla de citas.
 - Los datos personales deben tener controles de acceso.
 
+### 3.4.1 Tabla: user_patients
+
+Vincula cuentas de acceso con registros de pacientes. Permite que un usuario `PATIENT` consulte las citas y los datos de uno o varios pacientes vinculados.
+
+| Campo | Tipo | Restricción |
+|---|---|---|
+| id | UUID | PK |
+| user_id | UUID | FK users |
+| patient_id | UUID | FK patients |
+| created_at | TIMESTAMPTZ | NOT NULL |
+| updated_at | TIMESTAMPTZ | NOT NULL |
+
+Restricciones:
+
+- UNIQUE (user_id, patient_id).
+- No duplicar el mismo vínculo.
+
+Reglas:
+
+- Un usuario puede estar vinculado a varios pacientes.
+- Un paciente puede estar vinculado a varias cuentas autorizadas.
+- Las citas visibles para un usuario `PATIENT` son únicamente las de sus pacientes vinculados.
+- La cancelación y reprogramación se limitan a citas activas de los pacientes vinculados.
+- No eliminar vínculos con historial de citas; deshabilitarlos o conservarlos.
+
 ### 3.5 Tabla: specialties
 
 Representa las especialidades médicas.
@@ -219,7 +244,6 @@ Representa a los profesionales médicos.
 |---|---|---|
 | id | UUID | PK |
 | user_id | UUID | FK, UNIQUE |
-| hospital_id | UUID | FK |
 | specialty_id | UUID | FK |
 | first_name | VARCHAR(100) | NOT NULL |
 | last_name | VARCHAR(100) | NOT NULL |
@@ -230,12 +254,38 @@ Representa a los profesionales médicos.
 
 Reglas:
 
-- Un profesional pertenece a un hospital.
+- Un profesional puede estar habilitado en uno o varios hospitales mediante `professional_hospitals`.
 - Un profesional tiene una especialidad principal en esta versión.
 - Un profesional puede tener una cuenta de acceso asociada.
 - No todos los profesionales necesitan utilizar directamente el sistema.
 
-### 3.7 Tabla: schedules
+### 3.7 Tabla: professional_hospitals
+
+Define las asignaciones habilitadas entre profesionales y hospitales.
+
+| Campo | Tipo | Restricción |
+|---|---|---|
+| id | UUID | PK |
+| professional_id | UUID | FK |
+| hospital_id | UUID | FK |
+| is_active | BOOLEAN | DEFAULT TRUE |
+| created_at | TIMESTAMPTZ | NOT NULL |
+| updated_at | TIMESTAMPTZ | NOT NULL |
+
+Restricciones:
+
+- UNIQUE (professional_id, hospital_id).
+- Un profesional no puede tener dos asignaciones al mismo hospital.
+
+Reglas:
+
+- Un profesional puede trabajar en varios hospitales.
+- La asignación puede habilitarse o deshabilitarse con `is_active`.
+- No eliminar asignaciones con historial; deshabilitarlas.
+- Un horario solo puede pertenecer a una asignación profesional-hospital.
+- Una cita conserva el hospital donde se atendió, aunque la asignación se deshabilite después.
+
+### 3.8 Tabla: schedules
 
 Define los horarios de disponibilidad de los profesionales.
 
@@ -257,11 +307,12 @@ Reglas:
 - day_of_week utiliza ISO 8601: lunes = 1, domingo = 7.
 - end_time debe ser posterior a start_time.
 - slot_duration_minutes debe ser mayor que cero.
+- La pareja (professional_id, hospital_id) debe existir en `professional_hospitals`.
 - No permitir intervalos de disponibilidad contradictorios para el mismo profesional.
 - Los horarios semanales son plantillas de disponibilidad, no citas confirmadas.
 - Las excepciones, vacaciones y cierres extraordinarios deben modelarse mediante una entidad específica cuando se implemente esa funcionalidad.
 
-### 3.8 Tabla: appointments
+### 3.9 Tabla: appointments
 
 Es la entidad central del sistema.
 
@@ -269,7 +320,7 @@ Es la entidad central del sistema.
 |---|---|---|
 | id | UUID | PK |
 | patient_id | UUID | FK |
-| professional_id | UUID | FK, NULL |
+| professional_id | UUID | FK |
 | hospital_id | UUID | FK |
 | created_by | UUID | FK users |
 | starts_at | TIMESTAMPTZ | NOT NULL |
@@ -294,11 +345,14 @@ Reglas:
 
 - ends_at debe ser posterior a starts_at.
 - El paciente debe existir.
-- `professional_id` puede ser NULL únicamente cuando `status = 'PENDING'`. En cualquier otro estado es obligatorio.
-- Cuando `professional_id` esté definido, el profesional debe estar activo.
+- `professional_id` es obligatorio en todos los estados.
+- El profesional debe estar activo.
 - El hospital debe estar activo.
-- Cuando `professional_id` esté definido, la especialidad del profesional debe corresponder a la configuración de disponibilidad.
-- Una cita activa con `professional_id` asignado no puede superponerse con otra cita activa del mismo profesional.
+- La pareja (professional_id, hospital_id) debe existir en `professional_hospitals`.
+- `hospital_id` es un snapshot histórico del lugar donde se atendió; no se actualiza automáticamente si el profesional cambia de hospital.
+- La asignación profesional-hospital puede deshabilitarse después; las citas históricas se conservan.
+- La especialidad del profesional debe corresponder a la configuración de disponibilidad.
+- Una cita activa no puede superponerse con otra cita activa del mismo profesional.
 - No se puede modificar una cita completada como si fuera una cita pendiente.
 - Las cancelaciones deben conservarse en el historial.
 - Toda reprogramación debe dejar trazabilidad.
@@ -310,11 +364,11 @@ Se consideran ocupados los siguientes estados:
 - CONFIRMED
 - IN_PROGRESS
 
-Una cita `PENDING` sin `professional_id` no bloquea la agenda de ningún profesional, porque la restricción de exclusión ignora las filas con `professional_id` NULL. Los estados CANCELLED, COMPLETED y NO_SHOW no bloquean nuevas reservas.
+Los estados CANCELLED, COMPLETED y NO_SHOW no bloquean nuevas reservas.
 
 La política definitiva de transición de estados debe centralizarse en AppointmentService.
 
-### 3.9 Tabla: appointment_history
+### 3.10 Tabla: appointment_history
 
 Registra los cambios de estado de una cita.
 
@@ -334,7 +388,7 @@ Reglas:
 - No eliminar el historial al cancelar o reprogramar.
 - El historial no debe modificarse mediante operaciones ordinarias de usuario.
 
-### 3.10 Tabla: audit_logs
+### 3.11 Tabla: audit_logs
 
 Registra operaciones administrativas y acciones sensibles.
 
@@ -356,7 +410,7 @@ No guardar contraseñas, tokens, datos clínicos innecesarios ni información se
 ```text
 HOSPITALS
   ├── USERS
-  ├── PROFESSIONALS
+  ├── PROFESSIONAL_HOSPITALS
   ├── SCHEDULES
   └── APPOINTMENTS
 
@@ -365,6 +419,7 @@ ROLES
 
 USERS
   ├── PROFESSIONALS
+  ├── USER_PATIENTS
   ├── APPOINTMENTS (created_by)
   ├── APPOINTMENT_HISTORY
   └── AUDIT_LOGS
@@ -373,9 +428,15 @@ SPECIALTIES
   └── PROFESSIONALS
 
 PATIENTS
+  ├── USER_PATIENTS
   └── APPOINTMENTS
 
 PROFESSIONALS
+  ├── PROFESSIONAL_HOSPITALS
+  ├── SCHEDULES
+  └── APPOINTMENTS
+
+PROFESSIONAL_HOSPITALS
   ├── SCHEDULES
   └── APPOINTMENTS
 
@@ -392,6 +453,13 @@ Todas las relaciones deben tener claves foráneas reales en PostgreSQL.
 - UUID para todas las claves primarias.
 - Claves foráneas UUID.
 - Índices para las columnas utilizadas en búsquedas frecuentes.
+
+### Asignaciones profesional-hospital
+
+- `professional_hospitals` es la fuente de verdad para habilitar o deshabilitar la atención de un profesional en un hospital.
+- UNIQUE (professional_id, hospital_id).
+- `schedules` y `appointments` referencian la pareja (professional_id, hospital_id) contra `professional_hospitals`.
+- `appointments.hospital_id` conserva el hospital histórico; la asignación puede deshabilitarse sin alterar citas pasadas.
 
 ### Citas
 
@@ -420,15 +488,7 @@ Esta restricción evita reservas simultáneas para el mismo profesional, incluso
 
 La instalación y migración de la extensión deben verificarse en el entorno PostgreSQL.
 
-Además, debe garantizarse que el profesional esté asignado salvo en estado PENDING:
-
-```sql
-ALTER TABLE appointments
-ADD CONSTRAINT appointments_professional_required
-CHECK (status = 'PENDING' OR professional_id IS NOT NULL);
-```
-
-Esta restricción es compatible con la exclusión GiST: las filas con `professional_id` NULL no participan en la comparación de solapamientos.
+El profesional es obligatorio en todos los estados (`professional_id NOT NULL`), por lo que la restricción de exclusión cubre cualquier cita activa sin excepciones.
 
 Si se necesita impedir también la duplicación de pacientes en un mismo horario, esa regla deberá definirse expresamente y añadirse como una restricción independiente.
 
@@ -540,6 +600,18 @@ POST /api/v1/appointments/:id/cancel
 POST /api/v1/appointments/:id/reschedule
 
 GET /api/v1/appointments/availability
+```
+
+### Portal del paciente
+
+Requieren autenticación con rol `PATIENT` y solo operan sobre los pacientes vinculados mediante `user_patients`.
+
+```text
+GET  /api/v1/patients/me
+GET  /api/v1/appointments/me
+GET  /api/v1/appointments/me/:id
+POST /api/v1/appointments/me/:id/cancel
+POST /api/v1/appointments/me/:id/reschedule
 ```
 
 Los contratos de solicitud y respuesta deben documentarse mediante Swagger.

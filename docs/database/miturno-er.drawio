@@ -1,0 +1,91 @@
+<mxfile host="app.diagrams.net" agent="opencode" version="24.0.0" type="device">
+  <diagram id="miturno-er" name="MiTurno ER">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hospitals" value="&lt;b&gt;HOSPITALS&lt;/b&gt;&lt;br&gt;id UUID PK&lt;br&gt;name VARCHAR(150)&lt;br&gt;code VARCHAR(30) UK&lt;br&gt;address TEXT&lt;br&gt;phone VARCHAR(30)&lt;br&gt;is_active BOOLEAN&lt;br&gt;created_at TIMESTAMPTZ&lt;br&gt;updated_at TIMESTAMPTZ" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fontSize=11;fontFamily=Helvetica;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="300" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="roles" value="&lt;b&gt;ROLES&lt;/b&gt;&lt;br&gt;id UUID PK&lt;br&gt;name VARCHAR(50) UK&lt;br&gt;description TEXT&lt;br&gt;created_at TIMESTAMPTZ" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fontSize=11;fontFamily=Helvetica;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="specialties" value="&lt;b&gt;SPECIALTIES&lt;/b&gt;&lt;br&gt;id UUID PK&lt;br&gt;name VARCHAR(100) UK&lt;br&gt;description TEXT&lt;br&gt;is_active BOOLEAN&lt;br&gt;created_at TIMESTAMPTZ" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fontSize=11;fontFamily=Helvetica;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="560" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="patients" value="&lt;b&gt;PATIENTS&lt;/b&gt;&lt;br&gt;id UUID PK&lt;br&gt;first_name VARCHAR(100)&lt;br&gt;middle_name VARCHAR(100)&lt;br&gt;last_name VARCHAR(100)&lt;br&gt;second_last_name VARCHAR(100)&lt;br&gt;national_id VARCHAR(30)&lt;br&gt;birth_date DATE&lt;br&gt;sex VARCHAR(20)&lt;br&gt;phone VARCHAR(30)&lt;br&gt;email VARCHAR(150)&lt;br&gt;address TEXT&lt;br&gt;created_at TIMESTAMPTZ&lt;br&gt;updated_at TIMESTAMPTZ" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fontSize=11;fontFamily=Helvetica;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="780" width="300" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="users" value="&lt;b&gt;USERS&lt;/b&gt;&lt;br&gt;id UUID PK&lt;br&gt;hospital_id UUID FK NULL&lt;br&gt;role_id UUID FK&lt;br&gt;email VARCHAR(150) UK NULL&lt;br&gt;username VARCHAR(80) UK&lt;br&gt;password_hash TEXT&lt;br&gt;is_active BOOLEAN&lt;br&gt;last_login_at TIMESTAMPTZ&lt;br&gt;created_at TIMESTAMPTZ&lt;br&gt;updated_at TIMESTAMPTZ" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fontSize=11;fontFamily=Helvetica;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="420" y="40" width="340" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="professionals" value="&lt;b&gt;PROFESSIONALS&lt;/b&gt;&lt;br&gt;id UUID PK&lt;br&gt;user_id UUID FK UK&lt;br&gt;specialty_id UUID FK&lt;br&gt;first_name VARCHAR(100)&lt;br&gt;last_name VARCHAR(100)&lt;br&gt;license_number VARCHAR(50) UK&lt;br&gt;is_active BOOLEAN&lt;br&gt;created_at TIMESTAMPTZ&lt;br&gt;updated_at TIMESTAMPTZ" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fontSize=11;fontFamily=Helvetica;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="420" y="400" width="340" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="professional_hospitals" value="&lt;b&gt;PROFESSIONAL_HOSPITALS&lt;/b&gt;&lt;br&gt;id UUID PK&lt;br&gt;professional_id UUID FK&lt;br&gt;hospital_id UUID FK&lt;br&gt;is_active BOOLEAN&lt;br&gt;created_at TIMESTAMPTZ&lt;br&gt;updated_at TIMESTAMPTZ&lt;br&gt;UK (professional_id, hospital_id)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fontSize=11;fontFamily=Helvetica;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="420" y="700" width="340" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="schedules" value="&lt;b&gt;SCHEDULES&lt;/b&gt;&lt;br&gt;id UUID PK&lt;br&gt;professional_id UUID FK&lt;br&gt;hospital_id UUID FK&lt;br&gt;day_of_week SMALLINT&lt;br&gt;start_time TIME&lt;br&gt;end_time TIME&lt;br&gt;slot_duration_minutes INTEGER&lt;br&gt;is_active BOOLEAN&lt;br&gt;created_at TIMESTAMPTZ&lt;br&gt;updated_at TIMESTAMPTZ" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fontSize=11;fontFamily=Helvetica;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="820" y="720" width="340" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="appointments" value="&lt;b&gt;APPOINTMENTS&lt;/b&gt;&lt;br&gt;id UUID PK&lt;br&gt;patient_id UUID FK&lt;br&gt;professional_id UUID FK&lt;br&gt;hospital_id UUID FK (snapshot)&lt;br&gt;created_by UUID FK users&lt;br&gt;starts_at TIMESTAMPTZ&lt;br&gt;ends_at TIMESTAMPTZ&lt;br&gt;status VARCHAR(30)&lt;br&gt;reason TEXT&lt;br&gt;cancellation_reason TEXT&lt;br&gt;created_at TIMESTAMPTZ&lt;br&gt;updated_at TIMESTAMPTZ" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fontSize=11;fontFamily=Helvetica;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="820" y="340" width="360" height="320" as="geometry" />
+        </mxCell>
+        <mxCell id="appointment_history" value="&lt;b&gt;APPOINTMENT_HISTORY&lt;/b&gt;&lt;br&gt;id UUID PK&lt;br&gt;appointment_id UUID FK&lt;br&gt;changed_by UUID FK users&lt;br&gt;previous_status VARCHAR(30)&lt;br&gt;new_status VARCHAR(30)&lt;br&gt;comment TEXT&lt;br&gt;changed_at TIMESTAMPTZ" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fontSize=11;fontFamily=Helvetica;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="340" width="340" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="audit_logs" value="&lt;b&gt;AUDIT_LOGS&lt;/b&gt;&lt;br&gt;id UUID PK&lt;br&gt;user_id UUID FK NULL&lt;br&gt;action VARCHAR(100)&lt;br&gt;entity_type VARCHAR(80)&lt;br&gt;entity_id UUID&lt;br&gt;metadata JSONB&lt;br&gt;ip_address VARCHAR(45)&lt;br&gt;created_at TIMESTAMPTZ" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fontSize=11;fontFamily=Helvetica;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="40" width="320" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="note_snapshot" value="appointments.hospital_id es un snapshot historico. La asignacion puede deshabilitarse sin alterar citas pasadas." style="shape=note;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fontSize=10;fontFamily=Helvetica;backgroundOutline=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="820" y="160" width="360" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="note_fk" value="schedules y appointments tienen FK compuesta (professional_id, hospital_id) contra professional_hospitals. Tambien existen FKs directas a professionals y hospitals." style="shape=note;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fontSize=10;fontFamily=Helvetica;backgroundOutline=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="820" y="1020" width="360" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="note_flex" value="professional_hospitals permite habilitar o deshabilitar la atencion de un profesional en cada hospital." style="shape=note;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fontSize=10;fontFamily=Helvetica;backgroundOutline=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="420" y="960" width="340" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="hospitals_users" value="emplea" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERzeroToOne;endArrow=ERzeroToMany;endFill=0;startFill=0;exitX=1;exitY=0.15;entryX=0;entryY=0.15;" edge="1" parent="1" source="hospitals" target="users">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="380" y="76" /><mxPoint x="380" y="85" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="roles_users" value="asigna" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;endArrow=ERzeroToMany;endFill=0;startFill=0;exitX=1;exitY=0.5;entryX=0;entryY=0.7;" edge="1" parent="1" source="roles" target="users">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="380" y="420" /><mxPoint x="380" y="250" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="specialties_professionals" value="clasifica" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;endArrow=ERzeroToMany;endFill=0;startFill=0;exitX=1;exitY=0.5;entryX=0;entryY=0.8;" edge="1" parent="1" source="specialties" target="professionals">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="380" y="640" /><mxPoint x="380" y="592" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="users_professionals" value="perfil" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;endArrow=ERzeroToOne;endFill=0;startFill=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="users" target="professionals">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="hospitals_professional_hospitals" value="habilita" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;endArrow=ERzeroToMany;endFill=0;startFill=0;exitX=1;exitY=0.85;entryX=0;entryY=0.2;" edge="1" parent="1" source="hospitals" target="professional_hospitals">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="380" y="244" /><mxPoint x="380" y="744" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="professionals_professional_hospitals" value="trabaja en" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;endArrow=ERzeroToMany;endFill=0;startFill=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="professionals" target="professional_hospitals">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="professional_hospitals_schedules" value="define" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;endArrow=ERzeroToMany;endFill=0;startFill=0;exitX=1;exitY=0.3;entryX=0;entryY=0.3;" edge="1" parent="1" source="professional_hospitals" target="schedules">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="professional_hospitals_appointments" value="respalda" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;endArrow=ERzeroToMany;endFill=0;startFill=0;exitX=1;exitY=0.7;entryX=0;entryY=0.9;" edge="1" parent="1" source="professional_hospitals" target="appointments">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="800" y="854" /><mxPoint x="800" y="628" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="patients_appointments" value="reserva" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;endArrow=ERzeroToMany;endFill=0;startFill=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="patients" target="appointments">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="380" y="930" /><mxPoint x="380" y="500" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="users_appointments" value="crea" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;endArrow=ERzeroToMany;endFill=0;startFill=0;exitX=1;exitY=0.8;entryX=0;entryY=0.2;" edge="1" parent="1" source="users" target="appointments">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="800" y="280" /><mxPoint x="800" y="404" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="appointments_history" value="historial" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;endArrow=ERzeroToMany;endFill=0;startFill=0;exitX=1;exitY=0.3;entryX=0;entryY=0.3;" edge="1" parent="1" source="appointments" target="appointment_history">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="users_history" value="cambia" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;endArrow=ERzeroToMany;endFill=0;startFill=0;exitX=1;exitY=0.95;entryX=0;entryY=0.8;" edge="1" parent="1" source="users" target="appointment_history">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1200" y="325" /><mxPoint x="1200" y="532" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="users_audit" value="genera" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERzeroToOne;endArrow=ERzeroToMany;endFill=0;startFill=0;exitX=1;exitY=0.1;entryX=0;entryY=0.5;" edge="1" parent="1" source="users" target="audit_logs">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1200" y="70" /><mxPoint x="1200" y="170" /></Array></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,35 +1,163 @@
-<script setup>
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
 import AppointmentCard from '@/components/AppointmentCard.vue'
-import BaseButton from '@/components/BaseButton.vue'
+import AppointmentDetailModal from '@/components/AppointmentDetailModal.vue'
+import CancelAppointmentModal from '@/features/appointments/components/CancelAppointmentModal.vue'
+import RescheduleAppointmentModal from '@/features/appointments/components/RescheduleAppointmentModal.vue'
+import { useMyAppointments } from '@/features/appointments/composables/useMyAppointments'
+import type { Appointment } from '@/features/appointments/types'
+import {
+  toAppointmentView,
+  type AppointmentView,
+} from '@/features/appointments/utils/appointment-format'
 
-defineProps({
-  appointments: {
-    type: Array,
-    required: true
-  }
+const { items, upcoming, loading, error, ensureLoaded, cancel, reschedule } =
+  useMyAppointments()
+
+const selected = ref<Appointment | null>(null)
+const detailOpen = ref(false)
+const rescheduleOpen = ref(false)
+const cancelOpen = ref(false)
+const submitting = ref(false)
+const actionError = ref('')
+
+onMounted(() => {
+  void ensureLoaded()
 })
 
-defineEmits(['view-details', 'reschedule', 'open-booking'])
+const upcomingViews = computed(() => upcoming.value.map(toAppointmentView))
+
+function findAppointment(id: string): Appointment | undefined {
+  return items.value.find((appointment) => appointment.id === id)
+}
+
+function openDetails(view: AppointmentView): void {
+  const appointment = findAppointment(view.id)
+  if (!appointment) {
+    return
+  }
+  selected.value = appointment
+  detailOpen.value = true
+}
+
+function openReschedule(view: AppointmentView): void {
+  const appointment = findAppointment(view.id)
+  if (!appointment) {
+    return
+  }
+  selected.value = appointment
+  actionError.value = ''
+  rescheduleOpen.value = true
+}
+
+function openCancel(view: AppointmentView): void {
+  const appointment = findAppointment(view.id)
+  if (!appointment) {
+    return
+  }
+  selected.value = appointment
+  actionError.value = ''
+  cancelOpen.value = true
+}
+
+async function onReschedule(payload: { startsAt: string; endsAt: string }): Promise<void> {
+  if (!selected.value) {
+    return
+  }
+  submitting.value = true
+  actionError.value = ''
+  try {
+    await reschedule(selected.value.id, payload.startsAt, payload.endsAt)
+    rescheduleOpen.value = false
+  } catch (exception) {
+    actionError.value =
+      exception instanceof Error ? exception.message : 'No se pudo reprogramar la cita'
+  } finally {
+    submitting.value = false
+  }
+}
+
+async function onCancel(reason: string): Promise<void> {
+  if (!selected.value) {
+    return
+  }
+  submitting.value = true
+  actionError.value = ''
+  try {
+    await cancel(selected.value.id, reason || undefined)
+    cancelOpen.value = false
+  } catch (exception) {
+    actionError.value =
+      exception instanceof Error ? exception.message : 'No se pudo cancelar la cita'
+  } finally {
+    submitting.value = false
+  }
+}
 </script>
 
 <template>
   <div class="space-y-6 pb-12">
-    <div class="flex items-center justify-between">
-      <div>
-        <h2 class="text-2xl font-bold text-gray-900">Mis Citas Médicas</h2>
-        <p class="text-sm text-gray-500">Gestiona y consulta todas tus citas programadas.</p>
-      </div>
-      <BaseButton buttonText="Agendar nueva cita" @click="$emit('open-booking')" />
+    <div>
+      <h2 class="text-2xl font-bold text-gray-900">Mis Citas Médicas</h2>
+      <p class="text-sm text-gray-500">Consulta y gestiona tus citas programadas.</p>
     </div>
 
-    <div class="space-y-4">
-      <AppointmentCard 
-        v-for="app in appointments" 
-        :key="app.id" 
-        :appointment="app"
-        @view-details="$emit('view-details', $event)"
-        @reschedule="$emit('reschedule', $event)"
-      />
+    <div
+      v-if="error"
+      class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+      role="alert"
+    >
+      {{ error }}
     </div>
+
+    <div v-if="loading" class="bg-white p-8 rounded-3xl border border-gray-100 text-center text-sm text-gray-500">
+      Cargando tus citas…
+    </div>
+
+    <div v-else-if="upcomingViews.length === 0" class="bg-white p-8 rounded-3xl border border-gray-100 text-center">
+      <p class="text-gray-500">No tienes citas próximas programadas.</p>
+    </div>
+
+    <div v-else class="space-y-4">
+      <div v-for="appointment in upcomingViews" :key="appointment.id" class="space-y-2">
+        <AppointmentCard
+          :appointment="appointment"
+          @view-details="openDetails"
+          @reschedule="openReschedule"
+        />
+        <div class="flex justify-end">
+          <button
+            class="text-xs font-semibold text-red-600 hover:text-red-800 px-2 py-1 rounded-lg hover:bg-red-50 transition-colors"
+            @click="openCancel(appointment)"
+          >
+            Cancelar cita
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <AppointmentDetailModal
+      :is-open="detailOpen"
+      :appointment="selected ? toAppointmentView(selected) : undefined"
+      @close="detailOpen = false"
+    />
+
+    <RescheduleAppointmentModal
+      :is-open="rescheduleOpen"
+      :appointment="selected"
+      :submitting="submitting"
+      :error="actionError"
+      @close="rescheduleOpen = false"
+      @submit="onReschedule"
+    />
+
+    <CancelAppointmentModal
+      :is-open="cancelOpen"
+      :appointment="selected"
+      :submitting="submitting"
+      :error="actionError"
+      @close="cancelOpen = false"
+      @confirm="onCancel"
+    />
   </div>
 </template>

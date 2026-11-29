@@ -231,7 +231,7 @@ No crear entidades duplicadas ni estructuras paralelas.
 
 1. Una cita pertenece a un paciente.
 2. Una cita pertenece a una institución.
-3. Una cita debe estar asociada a un especialista cuando sea confirmada.
+3. Una cita debe estar asociada a un especialista en todos los estados.
 4. Un especialista no puede tener citas activas superpuestas.
 5. Las citas canceladas no ocupan disponibilidad.
 6. Las citas completadas deben conservarse.

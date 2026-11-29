@@ -173,7 +173,7 @@ function closeModal() {
 
           <div>
             <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Teléfono Móvil</label>
-            <input type="tel" v-model="form.phone" placeholder="+54 9 11 1234 5678" class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
+            <input type="tel" v-model="form.phone" placeholder="+505 8888 8888" class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
           </div>
 
           <div class="pt-4 flex justify-between">

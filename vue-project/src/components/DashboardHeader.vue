@@ -4,11 +4,19 @@ import { ref } from 'vue'
 defineProps({
   userName: {
     type: String,
-    default: 'María'
+    default: 'Paciente'
+  },
+  userInitials: {
+    type: String,
+    default: 'PA'
+  },
+  roleLabel: {
+    type: String,
+    default: 'Paciente'
   }
 })
 
-defineEmits(['toggle-mobile'])
+defineEmits(['toggle-mobile', 'logout', 'navigate'])
 
 const showNotifications = ref(false)
 const showUserMenu = ref(false)
@@ -29,7 +37,7 @@ const notifications = [
       </button>
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">Hola, {{ userName }} 👋</h1>
-        <p class="text-xs sm:text-sm text-gray-500">Bienvenida a tu panel personal de salud</p>
+        <p class="text-xs sm:text-sm text-gray-500">Bienvenido a tu panel personal de salud</p>
       </div>
     </div>
 
@@ -68,20 +76,20 @@ const notifications = [
           class="flex items-center space-x-3 p-1.5 rounded-xl hover:bg-gray-50 transition-colors"
         >
           <div class="w-10 h-10 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm">
-            MG
+            {{ userInitials }}
           </div>
-          <span class="hidden sm:inline font-semibold text-sm text-gray-700">María G.</span>
+          <span class="hidden sm:inline font-semibold text-sm text-gray-700">{{ userName }}</span>
         </button>
 
         <div v-if="showUserMenu" class="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50">
           <div class="px-4 py-2 border-b border-gray-100">
-            <p class="text-sm font-bold text-gray-900">María González</p>
-            <p class="text-xs text-gray-500">ID: #MT-84920</p>
+            <p class="text-sm font-bold text-gray-900">{{ userName }}</p>
+            <p class="text-xs text-gray-500">{{ roleLabel }}</p>
           </div>
-          <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Mi Perfil</a>
-          <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Configuración</a>
+          <button @click="$emit('navigate', 'profile'); showUserMenu = false" class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Mi Perfil</button>
+          <button @click="$emit('navigate', 'settings'); showUserMenu = false" class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Configuración</button>
           <div class="border-t border-gray-100 my-1"></div>
-          <a href="#" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50">Cerrar sesión</a>
+          <button @click="$emit('logout')" class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">Cerrar sesión</button>
         </div>
       </div>
     </div>

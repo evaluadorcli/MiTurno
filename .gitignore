@@ -1,0 +1,23 @@
+lista.css
+base.css
+form.html
+login.html
+.vscode
+
+context.md
+reference.md
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Local tooling and build metadata
+herdr/
+*.tsbuildinfo

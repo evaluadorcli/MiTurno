@@ -1,4 +1,9 @@
 <script setup>
+import { useBookingModal } from '@/features/appointments/composables/useBookingModal'
+
+const { open: openBooking } = useBookingModal()
+
+const specialties = ['Cardiología', 'Pediatría', 'Dermatología', 'Medicina General', 'Oftalmología']
 </script>
 
 <template>
@@ -32,20 +37,20 @@
         <div>
           <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Especialidades</h4>
           <ul class="space-y-2.5 text-sm">
-            <li><a href="#" class="hover:text-emerald-400 transition-colors">Cardiología</a></li>
-            <li><a href="#" class="hover:text-emerald-400 transition-colors">Pediatría</a></li>
-            <li><a href="#" class="hover:text-emerald-400 transition-colors">Dermatología</a></li>
-            <li><a href="#" class="hover:text-emerald-400 transition-colors">Medicina General</a></li>
-            <li><a href="#" class="hover:text-emerald-400 transition-colors">Odontología</a></li>
+            <li v-for="specialty in specialties" :key="specialty">
+              <button type="button" class="hover:text-emerald-400 transition-colors" @click="openBooking(specialty)">
+                {{ specialty }}
+              </button>
+            </li>
           </ul>
         </div>
 
         <div>
           <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Enlaces Útiles</h4>
           <ul class="space-y-2.5 text-sm">
-            <li><a href="#" class="hover:text-emerald-400 transition-colors">Sobre Nosotros</a></li>
-            <li><a href="#" class="hover:text-emerald-400 transition-colors">Nuestros Profesionales</a></li>
-            <li><a href="#" class="hover:text-emerald-400 transition-colors">Preguntas Frecuentes</a></li>
+            <li><a href="#beneficios" class="hover:text-emerald-400 transition-colors">Sobre Nosotros</a></li>
+            <li><a href="#especialidades" class="hover:text-emerald-400 transition-colors">Nuestros Profesionales</a></li>
+            <li><a href="#faq" class="hover:text-emerald-400 transition-colors">Preguntas Frecuentes</a></li>
             <li><a href="#" class="hover:text-emerald-400 transition-colors">Política de Privacidad</a></li>
             <li><a href="#" class="hover:text-emerald-400 transition-colors">Términos y Condiciones</a></li>
           </ul>
@@ -54,8 +59,8 @@
         <div>
           <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Contacto y Soporte</h4>
           <ul class="space-y-2.5 text-sm text-gray-400">
-            <li>📍 Av. Libertador 1420, Buenos Aires</li>
-            <li>📞 +54 11 5555-8877</li>
+            <li>📍 Pista Juan Pablo II, Managua, Nicaragua</li>
+            <li>📞 +505 2222-8877</li>
             <li>✉️ soporte@miturno.com</li>
             <li>🕒 Lun - Sáb: 8:00 - 20:00</li>
           </ul>

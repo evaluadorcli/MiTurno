@@ -1,5 +1,7 @@
 <script setup>
-defineProps({
+import { computed } from 'vue'
+
+const props = defineProps({
   currentView: {
     type: String,
     required: true
@@ -7,10 +9,28 @@ defineProps({
   isMobileOpen: {
     type: Boolean,
     default: false
+  },
+  user: {
+    type: Object,
+    default: null
+  },
+  hospitalName: {
+    type: String,
+    default: 'Clínica Central'
+  },
+  roleLabel: {
+    type: String,
+    default: 'Administrador'
   }
 })
 
 defineEmits(['navigate', 'close-mobile'])
+
+const displayName = computed(() => props.user?.username ?? 'Administrador')
+const initials = computed(() => {
+  const value = props.user?.username ?? 'AD'
+  return value.slice(0, 2).toUpperCase()
+})
 
 const navItems = [
   { id: 'dashboard', label: 'Dashboard', icon: '📊' },
@@ -37,7 +57,7 @@ const navItems = [
         <img src="@/assets/logoMI.png" class="h-8 w-auto" alt="Logo MiTurno" />
         <div>
           <span class="text-base font-extrabold tracking-tight text-gray-950 block leading-none">MiTurno</span>
-          <span class="text-[11px] font-semibold text-blue-600 uppercase tracking-wider">Clínica Central</span>
+          <span class="text-[11px] font-semibold text-blue-600 uppercase tracking-wider">{{ hospitalName }}</span>
         </div>
       </div>
       <button @click="$emit('close-mobile')" class="lg:hidden text-gray-400 hover:text-gray-600">
@@ -67,11 +87,11 @@ const navItems = [
     <div class="p-4 border-t border-gray-100">
       <div class="bg-gray-50 p-3 rounded-xl flex items-center space-x-3">
         <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-sm">
-          CM
+          {{ initials }}
         </div>
         <div class="overflow-hidden">
-          <p class="text-xs font-bold text-gray-900 truncate">Carlos Mendoza</p>
-          <p class="text-[10px] text-blue-600 font-semibold truncate">Administrador</p>
+          <p class="text-xs font-bold text-gray-900 truncate">{{ displayName }}</p>
+          <p class="text-[10px] text-blue-600 font-semibold truncate">{{ roleLabel }}</p>
         </div>
       </div>
     </div>

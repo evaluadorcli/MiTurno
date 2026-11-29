@@ -1,5 +1,7 @@
 <script setup>
-defineProps({
+import { computed } from 'vue'
+
+const props = defineProps({
   currentView: {
     type: String,
     required: true
@@ -7,10 +9,21 @@ defineProps({
   isMobileOpen: {
     type: Boolean,
     default: false
+  },
+  user: {
+    type: Object,
+    default: null
   }
 })
 
-defineEmits(['navigate', 'close-mobile', 'open-booking'])
+defineEmits(['navigate', 'close-mobile'])
+
+const displayName = computed(() => props.user?.username ?? 'Paciente')
+const displayEmail = computed(() => props.user?.email ?? 'Sin correo registrado')
+const initials = computed(() => {
+  const value = props.user?.username ?? 'P'
+  return value.slice(0, 2).toUpperCase()
+})
 
 const navItems = [
   { id: 'dashboard', label: 'Inicio', icon: '🏠' },
@@ -40,17 +53,6 @@ const navItems = [
       </button>
     </div>
 
-    <!-- Quick Action: Agendar nueva cita -->
-    <div class="p-4">
-      <button 
-        @click="$emit('open-booking')"
-        class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold py-3 px-4 rounded-xl shadow-md transition-all duration-200 flex items-center justify-center space-x-2 cursor-pointer"
-      >
-        <span>+</span>
-        <span>Agendar nueva cita</span>
-      </button>
-    </div>
-
     <!-- Navigation Links -->
     <nav class="flex-1 px-4 py-2 space-y-1 overflow-y-auto">
       <button
@@ -73,11 +75,11 @@ const navItems = [
     <div class="p-4 border-t border-gray-100">
       <div class="bg-gray-50 p-3 rounded-xl flex items-center space-x-3">
         <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center">
-          M
+          {{ initials }}
         </div>
         <div class="overflow-hidden">
-          <p class="text-sm font-semibold text-gray-900 truncate">María González</p>
-          <p class="text-xs text-gray-500 truncate">maria@ejemplo.com</p>
+          <p class="text-sm font-semibold text-gray-900 truncate">{{ displayName }}</p>
+          <p class="text-xs text-gray-500 truncate">{{ displayEmail }}</p>
         </div>
       </div>
     </div>
