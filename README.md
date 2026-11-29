@@ -30,7 +30,7 @@
 
 ---
 
-> **Estado:** MiTurno está en desarrollo activo. El repositorio contiene el prototipo del frontend en Vue 3 y la base del backend (NestJS + Prisma + PostgreSQL) con autenticación y gestión de usuarios; los módulos de pacientes, profesionales, horarios y citas están pendientes. Este README es el índice operativo del proyecto; la documentación especializada vive en los documentos enlazados.
+> **Estado:** MiTurno está en desarrollo activo. El repositorio contiene el frontend en Vue 3 + TypeScript con inicio de sesión y la base del backend (NestJS + Prisma + PostgreSQL) con autenticación, gestión de usuarios, consulta de pacientes y citas (portal del paciente con cancelación/reprogramación y portal institucional con consulta por hospital); profesionales y horarios están pendientes. Este README es el índice operativo del proyecto; la documentación especializada vive en los documentos enlazados.
 
 ---
 
@@ -43,21 +43,23 @@ Esta sección permite a cualquier agente identificar **qué existe realmente** y
 | Área | Estado | Evidencia |
 |---|---|---|
 | Documentación | ✅ Completa (v1.0) | `CONTEXT.md`, `PRD.md`, `ARCHITECTURE.md`, `SPEC.md`, `SECURITY.md`, `AGENTS.md` |
-| Frontend | 🟡 Prototipo | `vue-project/` en Vue 3 + JavaScript |
-| Estilos | 🟡 Parcial | Tailwind CSS vía CDN en `vue-project/index.html` |
-| Navegación | ❌ No implementada | Sin Vue Router; solo `HomeView` está montada |
-| TypeScript | 🟡 Parcial (backend) | Backend en TypeScript; frontend sigue en JavaScript |
-| Backend / API REST | 🟡 Scaffold | `backend/` NestJS con módulos auth y users; pacientes, profesionales, horarios y citas pendientes |
-| Base de datos | 🟡 Esquema + migración | `backend/prisma/schema.prisma` y migración inicial con exclusión GiST |
+| Frontend | 🟡 Prototipo | `vue-project/` en Vue 3 + TypeScript; login implementado y portales heredados en JavaScript |
+| Estilos | 🟡 Parcial | Tailwind CSS v4 compilado con `@tailwindcss/vite` (sin CDN) |
+| Navegación | 🟡 Parcial | Vue Router con `/`, `/login`, `/portal/paciente` y `/portal/clinica`; los portales del paciente e institucional consumen la API real |
+| TypeScript | 🟡 Parcial | Backend y capa de autenticación frontend en TypeScript; vistas heredadas en JavaScript |
+| Backend / API REST | 🟡 Parcial | `backend/` NestJS con auth, users, pacientes (portal) y citas (consulta institucional y portal del paciente con cancelar/reprogramar); profesionales y horarios pendientes |
+| Base de datos | 🟡 Esquema + migración | `backend/prisma/schema.prisma` y migraciones con exclusión GiST y asignaciones profesional-hospital |
 | Autenticación / autorización | 🟡 Base | JWT + Argon2id + RBAC en auth/users; pruebas de alcance institucional pendientes |
-| Pruebas | 🟡 Parcial | `npm test` (Jest) con pruebas unitarias de `AuthService` |
+| Pruebas | 🟡 Parcial | `npm test` (Jest) con pruebas unitarias de `AuthService` y `AppointmentsService` |
 | CI/CD / Docker | 🟡 Docker local | `backend/Dockerfile` y `docker-compose.yml`; CI pendiente |
 
 **Estado del prototipo:**
 
+- El inicio de sesión (`/login`) consume `POST /api/v1/auth/login`, conserva el token en `sessionStorage` y restaura la sesión con `GET /api/v1/auth/me`.
 - El flujo de reserva (`BookingModal`) es visual: no persiste datos ni llama a una API.
-- Las vistas de paciente e institución existen, pero no están conectadas por navegación.
-- Hay datos de demostración hardcodeados; no deben tratarse como persistencia real.
+- El portal del paciente (`/portal/paciente`) consume `GET /api/v1/patients/me` y `GET /api/v1/appointments/me`, con cancelación y reprogramación reales.
+- El portal institucional (`/portal/clinica`) consume `GET /api/v1/appointments` con alcance por hospital; las secciones de pacientes, sala de espera, personal, reportes y configuración siguen usando vistas heredadas.
+- Para cargar datos de demostración en desarrollo, ejecutar `npx ts-node prisma/seed-demo.ts` dentro de `backend/` después de `npm run prisma:seed` (requiere `SEED_DEMO_PASSWORD` o `SEED_ADMIN_PASSWORD`).
 
 **Punto de partida para un agente:**
 
@@ -66,7 +68,7 @@ Esta sección permite a cualquier agente identificar **qué existe realmente** y
 3. No implementar reglas de negocio únicamente en el frontend.
 4. No simular persistencia con datos locales o ficticios.
 5. No crear tablas, relaciones ni endpoints fuera de lo definido en `SPEC.md`.
-6. Siguiente hito del MVP: módulos de pacientes, profesionales, horarios y citas; luego migración del frontend a TypeScript.
+6. Siguiente hito del MVP: módulos de profesionales y horarios; migrar progresivamente las vistas heredadas del frontend a TypeScript.
 
 **Fuente de verdad ante contradicciones:** `PRD.md` → `ARCHITECTURE.md` → `SPEC.md` → código existente. Documentar el conflicto y solicitar decisión antes de improvisar.
 
@@ -90,18 +92,19 @@ Detalle completo en [`CONTEXT.md`](CONTEXT.md), [`PRD.md`](PRD.md) y [`SECURITY.
 
 ## 3. Funcionalidades principales
 
-**Implementadas en el prototipo frontend:**
+**Implementadas en el frontend:**
 
+- Autenticación: inicio y cierre de sesión, restauración de sesión y protección de rutas.
 - Portal del paciente: panel, citas, historial, perfil y configuración.
 - Portal institucional: panel, agenda, citas, pacientes, sala de espera, personal, reportes y configuración.
 - Flujo de agendamiento y modales de gestión de citas.
 - Formulario de registro de pacientes.
 - Interfaz responsive.
 
-**Objetivo funcional (backend pendiente):**
+**Objetivo funcional (backend en progreso):**
 
-- Autenticación y autorización por roles.
-- Gestión de usuarios, hospitales, especialidades y profesionales.
+- Autenticación y autorización por roles (base implementada).
+- Gestión de usuarios (base implementada), hospitales, especialidades y profesionales.
 - Configuración de horarios y consulta de disponibilidad.
 - Creación, cancelación y reprogramación de citas con historial.
 - Auditoría de operaciones sensibles.
@@ -133,11 +136,11 @@ Referencia obligatoria: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 | Tecnología | Rol | Estado |
 |---|---|---|
-| Vue 3 (Composition API) | Interfaz de usuario | Implementado (JavaScript) |
+| Vue 3 (Composition API) | Interfaz de usuario | Implementado (TypeScript en auth; vistas heredadas en JavaScript) |
 | Vite | Desarrollo y compilación | Implementado |
-| Tailwind CSS | Sistema de estilos | Implementado vía CDN |
-| TypeScript | Tipado estático | Backend implementado; frontend objetivo |
-| Vue Router / TanStack Vue Query / VeeValidate + Zod | Navegación, estado remoto y formularios | Objetivo |
+| Tailwind CSS | Sistema de estilos | Implementado con `@tailwindcss/vite` |
+| TypeScript | Tipado estático | Backend y capa auth frontend implementados; migración gradual del resto |
+| Vue Router / TanStack Vue Query / VeeValidate + Zod | Navegación, estado remoto y formularios | Vue Router y VeeValidate + Zod implementados en login; TanStack Vue Query pendiente |
 | NestJS | API REST | Implementado (base: auth y users) |
 | Prisma ORM | Persistencia y migraciones | Implementado (esquema + migración inicial) |
 | PostgreSQL | Base de datos relacional | Esquema y migración inicial definidos |
@@ -152,7 +155,7 @@ MiTurno
 ├── backend/                # API NestJS + Prisma
 │   ├── prisma/
 │   │   ├── schema.prisma   # Esquema de datos
-│   │   ├── migrations/     # Migración inicial con exclusión GiST
+│   │   ├── migrations/     # Migraciones versionadas
 │   │   └── seed.ts         # Roles y especialidades
 │   ├── src/
 │   │   ├── common/         # Filtros, interceptores, guards y DTOs
@@ -161,17 +164,28 @@ MiTurno
 │   │   └── modules/        # auth, users
 │   ├── Dockerfile
 │   └── package.json
-├── vue-project/            # Frontend Vue 3 + Vite
+├── vue-project/            # Frontend Vue 3 + TypeScript + Vite
 │   ├── public/
 │   ├── src/
+│   │   ├── app/            # Router
 │   │   ├── assets/         # Recursos estáticos
 │   │   ├── components/     # Componentes reutilizables y de layout
+│   │   ├── features/       # Módulos por dominio (auth)
+│   │   ├── lib/            # Utilidades y almacenamiento de token
+│   │   ├── services/       # Cliente HTTP y servicios de API
+│   │   ├── styles/         # Entrada de Tailwind CSS
+│   │   ├── types/          # Tipos compartidos
 │   │   ├── views/          # Vistas por dominio (paciente e institución)
 │   │   ├── App.vue
-│   │   └── main.js
+│   │   └── main.ts
 │   ├── index.html
-│   ├── vite.config.js
+│   ├── tsconfig.json
+│   ├── vite.config.ts
 │   └── package.json
+├── docs/
+│   └── database/           # Diagramas y documentación de datos
+│       ├── miturno-er.md
+│       └── miturno-er.drawio
 ├── docker-compose.yml      # PostgreSQL + backend
 ├── ARCHITECTURE.md         # Arquitectura técnica oficial
 ├── SPEC.md                 # Especificación funcional y de datos
@@ -183,7 +197,7 @@ MiTurno
 └── README.md
 ```
 
-> La documentación especializada se mantiene actualmente en la raíz. La estructura objetivo contempla `docs/` para arquitectura, módulos, API y onboarding.
+> La documentación especializada se mantiene actualmente en la raíz; el diagrama de base de datos está en `docs/database/`. La estructura objetivo contempla `docs/` para arquitectura, módulos, API y onboarding.
 
 ## 7. Requisitos previos
 
@@ -202,18 +216,26 @@ cd MiTurno
 # 2. Entrar al frontend
 cd vue-project
 
-# 3. Instalar dependencias
+# 3. Configurar variables de entorno
+cp .env.example .env
+
+# 4. Instalar dependencias
 npm install
 
-# 4. Ejecutar en desarrollo
+# 5. Ejecutar en desarrollo
 npm run dev
 
-# 5. Compilar para producción
+# 6. Compilar para producción
 npm run build
 
-# 6. Previsualizar la compilación
+# 7. Verificar tipos
+npm run typecheck
+
+# 8. Previsualizar la compilación
 npm run preview
 ```
+
+El frontend consume la API en `VITE_API_URL` (por defecto `http://localhost:3000/api/v1`).
 
 ### Backend
 
@@ -263,7 +285,7 @@ Nunca se deben versionar secretos ni credenciales. Ver [`SECURITY.md`](SECURITY.
 
 ## 10. Base de datos
 
-El esquema Prisma y la migración inicial están definidos en `backend/prisma/`. La migración debe aplicarse en un entorno con PostgreSQL 16; no hay una base de datos operativa versionada en el repositorio. El modelo definido en [`SPEC.md`](SPEC.md) incluye:
+El esquema Prisma y la migración inicial están definidos en `backend/prisma/`. La migración debe aplicarse en un entorno con PostgreSQL 16; no hay una base de datos operativa versionada en el repositorio. El diagrama ER está en [`docs/database/miturno-er.md`](docs/database/miturno-er.md) y su versión editable en [`docs/database/miturno-er.drawio`](docs/database/miturno-er.drawio). El modelo definido en [`SPEC.md`](SPEC.md) incluye:
 
 | Entidad | Propósito |
 |---|---|
@@ -271,18 +293,20 @@ El esquema Prisma y la migración inicial están definidos en `backend/prisma/`.
 | `roles` | Roles del sistema |
 | `users` | Cuentas de acceso |
 | `patients` | Datos de identificación de pacientes |
+| `user_patients` | Vínculo entre cuentas y pacientes autorizados |
 | `specialties` | Catálogo de especialidades |
 | `professionals` | Profesionales médicos |
+| `professional_hospitals` | Asignaciones habilitadas profesional-hospital |
 | `schedules` | Disponibilidad horaria |
 | `appointments` | Citas médicas |
 | `appointment_history` | Trazabilidad de estados |
 | `audit_logs` | Operaciones sensibles |
 
-Reglas: UUID como PK/FK, `TIMESTAMPTZ` para instantes, `DATE` para fechas de nacimiento, migraciones versionadas y restricción de exclusión GiST para evitar solapamientos de citas. La migración inicial incluye `btree_gist`, la exclusión de solapamientos activos y restricciones `CHECK` de horarios y duración de citas.
+Reglas: UUID como PK/FK, `TIMESTAMPTZ` para instantes, `DATE` para fechas de nacimiento, migraciones versionadas y restricción de exclusión GiST para evitar solapamientos de citas. La migración inicial incluye `btree_gist`, la exclusión de solapamientos activos y restricciones `CHECK` de horarios y duración de citas. La migración `20261126120000_professional_hospitals` agrega asignaciones flexibles profesional-hospital, FKs compuestas para horarios y citas, y conserva `appointments.hospital_id` como snapshot histórico.
 
 ## 11. Flujo de la aplicación
 
-**Estado actual:** `App.vue` monta `AppHeader`, `HomeView` y el `BookingModal`. Las vistas de paciente e institución existen pero aún no están conectadas mediante router.
+**Estado actual:** Vue Router monta `PublicLayout` con `HomeView` en `/` y `LoginView` en `/login`; el login consume la API y redirige al portal según el rol. El portal del paciente (`/portal/paciente`) consume la API real; el portal institucional (`/portal/clinica`) consume `GET /api/v1/appointments` con alcance por hospital.
 
 **Flujo objetivo:**
 
@@ -374,7 +398,7 @@ No implementada. Objetivo:
 
 ## 18. Manejo de errores
 
-**Actual:** el frontend no cuenta con manejo centralizado de errores.
+**Actual:** el cliente HTTP centraliza los errores de la API y el login muestra el mensaje devuelto por el backend; falta un manejador global de errores de interfaz.
 
 **Objetivo:** respuestas consistentes de la API:
 
@@ -393,8 +417,9 @@ No exponer trazas internas ni información sensible. La interfaz debe mostrar es
 | Problema | Causa probable | Solución |
 |---|---|---|
 | `npm install` falla | Versión de Node incompatible | Usar Node `^20.19.0` o `>=22.12.0` |
-| Estilos no se aplican | Tailwind se carga por CDN en `index.html` | Verificar conexión a red o migrar a Tailwind integrado |
-| Vistas no navegables | No hay Vue Router configurado | Solo `HomeView` está montada actualmente |
+| Estilos no se aplican | Tailwind no compilado o falta el import | Verificar `src/styles/main.css` y el plugin `@tailwindcss/vite` |
+| Vistas no navegables | Ruta no registrada en Vue Router | Revisar `src/app/router/index.ts`; `/` y `/login` están definidas |
+| Login falla por red | Backend no disponible o `VITE_API_URL` incorrecta | Levantar el backend y revisar `vue-project/.env` |
 | Puerto ocupado en `npm run dev` | Otro proceso usa el puerto | Detener el proceso o ejecutar Vite con otro puerto |
 | Cambios no reflejados | Caché de dependencias | Eliminar `node_modules` y reinstalar |
 
@@ -402,10 +427,10 @@ No exponer trazas internas ni información sensible. La interfaz debe mostrar es
 
 **Limitaciones conocidas:**
 
-- Backend, base de datos y API no implementados.
-- Frontend en JavaScript, sin TypeScript ni Tailwind integrado.
-- Sin Vue Router, gestión de estado remoto ni validación de formularios.
-- Sin autenticación, autorización, pruebas ni CI/CD.
+- Backend base implementado (auth/users/pacientes/citas); profesionales y horarios pendientes.
+- Vistas heredadas del frontend en JavaScript; la capa de autenticación está en TypeScript y Tailwind está integrado.
+- Vue Router y validación de formularios implementados en login; falta gestión de estado remoto.
+- Autenticación JWT implementada en backend y login frontend; faltan pruebas E2E y CI/CD.
 
 **Hoja de ruta (según [`PRD.md`](PRD.md)):**
 
