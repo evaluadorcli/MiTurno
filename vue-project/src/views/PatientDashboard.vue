@@ -1,80 +1,211 @@
-<script setup>
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
 import NextAppointmentCard from '@/components/NextAppointmentCard.vue'
 import AppointmentCard from '@/components/AppointmentCard.vue'
-import BaseButton from '@/components/BaseButton.vue'
+import AppointmentDetailModal from '@/components/AppointmentDetailModal.vue'
+import CancelAppointmentModal from '@/features/appointments/components/CancelAppointmentModal.vue'
+import RescheduleAppointmentModal from '@/features/appointments/components/RescheduleAppointmentModal.vue'
+import { useMyAppointments } from '@/features/appointments/composables/useMyAppointments'
+import type { Appointment } from '@/features/appointments/types'
+import {
+  toAppointmentView,
+  type AppointmentView,
+} from '@/features/appointments/utils/appointment-format'
 
-defineProps({
-  appointments: {
-    type: Array,
-    required: true
-  }
+const { items, upcoming, past, loading, error, ensureLoaded, cancel, reschedule } =
+  useMyAppointments()
+
+const selected = ref<Appointment | null>(null)
+const detailOpen = ref(false)
+const rescheduleOpen = ref(false)
+const cancelOpen = ref(false)
+const submitting = ref(false)
+const actionError = ref('')
+
+onMounted(() => {
+  void ensureLoaded()
 })
 
-defineEmits(['view-details', 'reschedule', 'cancel', 'open-booking', 'navigate'])
+const nextAppointment = computed(() => upcoming.value[0] ?? null)
+const nextView = computed<AppointmentView | null>(() =>
+  nextAppointment.value ? toAppointmentView(nextAppointment.value) : null,
+)
+const upcomingViews = computed(() => upcoming.value.slice(1, 4).map(toAppointmentView))
+const pastViews = computed(() => past.value.slice(0, 3).map(toAppointmentView))
+
+function findAppointment(id: string): Appointment | undefined {
+  return items.value.find((appointment) => appointment.id === id)
+}
+
+function openDetails(view: AppointmentView): void {
+  const appointment = findAppointment(view.id)
+  if (!appointment) {
+    return
+  }
+  selected.value = appointment
+  detailOpen.value = true
+}
+
+function openReschedule(view: AppointmentView): void {
+  const appointment = findAppointment(view.id)
+  if (!appointment) {
+    return
+  }
+  selected.value = appointment
+  actionError.value = ''
+  rescheduleOpen.value = true
+}
+
+function openCancel(view: AppointmentView): void {
+  const appointment = findAppointment(view.id)
+  if (!appointment) {
+    return
+  }
+  selected.value = appointment
+  actionError.value = ''
+  cancelOpen.value = true
+}
+
+async function onReschedule(payload: { startsAt: string; endsAt: string }): Promise<void> {
+  if (!selected.value) {
+    return
+  }
+  submitting.value = true
+  actionError.value = ''
+  try {
+    await reschedule(selected.value.id, payload.startsAt, payload.endsAt)
+    rescheduleOpen.value = false
+  } catch (exception) {
+    actionError.value =
+      exception instanceof Error ? exception.message : 'No se pudo reprogramar la cita'
+  } finally {
+    submitting.value = false
+  }
+}
+
+async function onCancel(reason: string): Promise<void> {
+  if (!selected.value) {
+    return
+  }
+  submitting.value = true
+  actionError.value = ''
+  try {
+    await cancel(selected.value.id, reason || undefined)
+    cancelOpen.value = false
+  } catch (exception) {
+    actionError.value =
+      exception instanceof Error ? exception.message : 'No se pudo cancelar la cita'
+  } finally {
+    submitting.value = false
+  }
+}
 </script>
 
 <template>
   <div class="space-y-8 pb-12">
-    <!-- Next Appointment Section -->
-    <section>
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-bold text-gray-900">Próxima cita</h2>
-        <button @click="$emit('navigate', 'appointments')" class="text-xs font-semibold text-emerald-600 hover:underline">Ver todas</button>
-      </div>
+    <div
+      v-if="error"
+      class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+      role="alert"
+    >
+      {{ error }}
+    </div>
 
-      <NextAppointmentCard 
-        v-if="appointments.length > 0" 
-        :appointment="appointments[0]" 
-        @view-details="$emit('view-details', $event)"
-        @reschedule="$emit('reschedule', $event)"
-        @cancel="$emit('cancel', $event)"
-      />
-      <div v-else class="bg-white p-8 rounded-3xl border border-gray-100 text-center space-y-3">
-        <p class="text-gray-500">No tienes citas próximas programadas.</p>
-        <BaseButton buttonText="Agendar nueva cita" @click="$emit('open-booking')" />
-      </div>
-    </section>
+    <div v-if="loading" class="bg-white p-8 rounded-3xl border border-gray-100 text-center text-sm text-gray-500">
+      Cargando tus citas…
+    </div>
 
-    <!-- Upcoming Appointments List -->
-    <section>
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-bold text-gray-900">Mis próximas citas</h2>
-        <BaseButton buttonText="+ Agendar cita" size="sm" @click="$emit('open-booking')" />
-      </div>
-
-      <div class="space-y-4">
-        <AppointmentCard 
-          v-for="app in appointments.slice(1, 3)" 
-          :key="app.id" 
-          :appointment="app"
-          @view-details="$emit('view-details', $event)"
-          @reschedule="$emit('reschedule', $event)"
-        />
-        <p v-if="appointments.length <= 1" class="text-sm text-gray-500 bg-white p-6 rounded-2xl border border-gray-100 text-center">
-          No hay más citas próximas registradas.
-        </p>
-      </div>
-    </section>
-
-    <!-- Past Appointments Preview -->
-    <section>
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-bold text-gray-900">Citas anteriores</h2>
-        <button @click="$emit('navigate', 'history')" class="text-xs font-semibold text-emerald-600 hover:underline">Ver historial completo</button>
-      </div>
-
-      <div class="space-y-3">
-        <div class="bg-white p-4 rounded-2xl border border-gray-100 flex items-center justify-between text-sm">
-          <div class="flex items-center space-x-3">
-            <span class="text-2xl">📋</span>
-            <div>
-              <p class="font-bold text-gray-900">Dermatología - Dr. Alejandro Silva</p>
-              <p class="text-xs text-gray-500">12 Ene 2026 • Clínica Central</p>
-            </div>
-          </div>
-          <span class="text-xs font-semibold text-gray-600 bg-gray-100 px-2.5 py-1 rounded-full">Completada</span>
+    <template v-else>
+      <section>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-gray-900">Próxima cita</h2>
+          <RouterLink to="/portal/paciente/citas" class="text-xs font-semibold text-emerald-600 hover:underline">
+            Ver todas
+          </RouterLink>
         </div>
-      </div>
-    </section>
+
+        <NextAppointmentCard
+          v-if="nextView"
+          :appointment="nextView"
+          @view-details="openDetails"
+          @reschedule="openReschedule"
+          @cancel="openCancel"
+        />
+        <div v-else class="bg-white p-8 rounded-3xl border border-gray-100 text-center">
+          <p class="text-gray-500">No tienes citas próximas programadas.</p>
+        </div>
+      </section>
+
+      <section>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-gray-900">Mis próximas citas</h2>
+        </div>
+
+        <div class="space-y-4">
+          <AppointmentCard
+            v-for="appointment in upcomingViews"
+            :key="appointment.id"
+            :appointment="appointment"
+            @view-details="openDetails"
+            @reschedule="openReschedule"
+          />
+          <p
+            v-if="upcomingViews.length === 0"
+            class="text-sm text-gray-500 bg-white p-6 rounded-2xl border border-gray-100 text-center"
+          >
+            No hay más citas próximas registradas.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-gray-900">Citas anteriores</h2>
+          <RouterLink to="/portal/paciente/historial" class="text-xs font-semibold text-emerald-600 hover:underline">
+            Ver historial completo
+          </RouterLink>
+        </div>
+
+        <div class="space-y-3">
+          <AppointmentCard
+            v-for="appointment in pastViews"
+            :key="appointment.id"
+            :appointment="appointment"
+            is-past
+            @view-details="openDetails"
+          />
+          <p
+            v-if="pastViews.length === 0"
+            class="text-sm text-gray-500 bg-white p-6 rounded-2xl border border-gray-100 text-center"
+          >
+            Aún no tienes citas anteriores registradas.
+          </p>
+        </div>
+      </section>
+    </template>
+
+    <AppointmentDetailModal
+      :is-open="detailOpen"
+      :appointment="selected ? toAppointmentView(selected) : undefined"
+      @close="detailOpen = false"
+    />
+
+    <RescheduleAppointmentModal
+      :is-open="rescheduleOpen"
+      :appointment="selected"
+      :submitting="submitting"
+      :error="actionError"
+      @close="rescheduleOpen = false"
+      @submit="onReschedule"
+    />
+
+    <CancelAppointmentModal
+      :is-open="cancelOpen"
+      :appointment="selected"
+      :submitting="submitting"
+      :error="actionError"
+      @close="cancelOpen = false"
+      @confirm="onCancel"
+    />
   </div>
 </template>
