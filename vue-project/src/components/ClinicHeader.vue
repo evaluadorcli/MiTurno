@@ -1,7 +1,22 @@
 <script setup>
 import { ref } from 'vue'
 
-defineEmits(['toggle-mobile', 'open-new-appointment'])
+defineProps({
+  userName: {
+    type: String,
+    default: 'Administrador'
+  },
+  userInitials: {
+    type: String,
+    default: 'AD'
+  },
+  roleLabel: {
+    type: String,
+    default: 'Administrador'
+  }
+})
+
+defineEmits(['toggle-mobile', 'open-new-appointment', 'logout'])
 
 const searchQuery = ref('')
 const showNotifications = ref(false)
@@ -80,12 +95,19 @@ const alerts = [
       <!-- User Info -->
       <div class="flex items-center space-x-3 pl-2 border-l border-gray-200">
         <div class="w-9 h-9 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm shadow-xs">
-          CM
+          {{ userInitials }}
         </div>
         <div class="hidden md:block">
-          <p class="text-xs font-bold text-gray-900 leading-tight">Carlos Mendoza</p>
-          <p class="text-[10px] text-gray-500 font-medium">Administrador</p>
+          <p class="text-xs font-bold text-gray-900 leading-tight">{{ userName }}</p>
+          <p class="text-[10px] text-gray-500 font-medium">{{ roleLabel }}</p>
         </div>
+        <button
+          type="button"
+          class="text-xs font-semibold text-gray-500 hover:text-red-600 px-2 py-1 rounded-lg hover:bg-red-50 transition-colors"
+          @click="$emit('logout')"
+        >
+          Salir
+        </button>
       </div>
     </div>
   </header>

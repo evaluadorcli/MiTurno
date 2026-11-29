@@ -1,10 +1,8 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { todayDateKey } from '@/features/clinic/composables/useClinicAppointments'
 
-const currentViewMode = ref('dia')
-const selectedDate = ref('2026-10-06')
-
-defineProps({
+const props = defineProps({
   appointments: {
     type: Array,
     required: true
@@ -12,6 +10,14 @@ defineProps({
 })
 
 defineEmits(['view-appointment', 'new-appointment'])
+
+const selectedDate = ref(todayDateKey())
+
+const dayAppointments = computed(() =>
+  props.appointments
+    .filter(appointment => appointment.dateKey === selectedDate.value)
+    .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
+)
 </script>
 
 <template>
@@ -19,59 +25,59 @@ defineEmits(['view-appointment', 'new-appointment'])
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h2 class="text-2xl font-bold text-gray-900">Agenda Médica</h2>
-        <p class="text-sm text-gray-500">Vista detallada de la agenda por día, semana o mes.</p>
+        <p class="text-sm text-gray-500">Citas de la institución para el día seleccionado.</p>
       </div>
 
       <div class="flex items-center space-x-3">
-        <div class="bg-gray-100 p-1 rounded-xl flex">
-          <button 
-            @click="currentViewMode = 'dia'" 
-            :class="['px-3 py-1.5 text-xs font-semibold rounded-lg transition-all', currentViewMode === 'dia' ? 'bg-white text-blue-600 shadow-xs' : 'text-gray-600']"
-          >
-            Día
-          </button>
-          <button 
-            @click="currentViewMode = 'semana'" 
-            :class="['px-3 py-1.5 text-xs font-semibold rounded-lg transition-all', currentViewMode === 'semana' ? 'bg-white text-blue-600 shadow-xs' : 'text-gray-600']"
-          >
-            Semana
-          </button>
-          <button 
-            @click="currentViewMode = 'mes'" 
-            :class="['px-3 py-1.5 text-xs font-semibold rounded-lg transition-all', currentViewMode === 'mes' ? 'bg-white text-blue-600 shadow-xs' : 'text-gray-600']"
-          >
-            Mes
-          </button>
-        </div>
-
-        <input type="date" v-model="selectedDate" class="px-3 py-1.5 bg-white border border-gray-200 rounded-xl text-sm font-medium" />
-      </div>
-    </div>
-
-    <!-- Timeline / Schedule Grid -->
-    <div class="bg-white rounded-3xl shadow-xs border border-gray-100 p-6 space-y-4">
-      <div class="flex items-center justify-between pb-4 border-b border-gray-100">
-        <h3 class="font-bold text-gray-900">Consultorios Activos - {{ selectedDate }}</h3>
-        <button @click="$emit('new-appointment')" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-xl">
+        <input
+          type="date"
+          v-model="selectedDate"
+          class="px-3 py-1.5 bg-white border border-gray-200 rounded-xl text-sm font-medium"
+        />
+        <button
+          @click="$emit('new-appointment')"
+          class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-xl"
+        >
           + Programar Cita
         </button>
       </div>
+    </div>
 
-      <div class="space-y-4">
-        <div v-for="hour in ['08:00 AM', '09:00 AM', '10:00 AM', '11:00 AM', '12:00 PM', '02:00 PM', '04:00 PM']" :key="hour" class="flex items-start border-b border-gray-50 pb-4">
-          <div class="w-24 text-xs font-bold text-gray-400 pt-1">{{ hour }}</div>
-          <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="bg-blue-50 border border-blue-100 p-3 rounded-xl">
-              <p class="text-xs font-bold text-blue-900">Dr. Roberto Gómez (Cardiología)</p>
-              <p class="text-xs text-blue-700 mt-0.5">Paciente: María González ({{ hour }})</p>
-            </div>
-            <div class="bg-emerald-50 border border-emerald-100 p-3 rounded-xl">
-              <p class="text-xs font-bold text-emerald-900">Dra. Sofía Martínez (Pediatría)</p>
-              <p class="text-xs text-emerald-700 mt-0.5">Paciente: Lucas Pérez ({{ hour }})</p>
+    <div class="bg-white rounded-3xl shadow-xs border border-gray-100 overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-100">
+        <h3 class="font-bold text-gray-900">Agenda del día - {{ selectedDate }}</h3>
+      </div>
+
+      <div v-if="dayAppointments.length === 0" class="px-6 py-12 text-center text-sm text-gray-500">
+        No hay citas registradas para esta fecha.
+      </div>
+
+      <ul v-else class="divide-y divide-gray-100">
+        <li
+          v-for="app in dayAppointments"
+          :key="app.id"
+          class="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div class="flex items-center space-x-4">
+            <span class="text-sm font-bold text-gray-900 w-20">{{ app.time }}</span>
+            <div>
+              <p class="text-sm font-semibold text-gray-900">{{ app.patientName }}</p>
+              <p class="text-xs text-gray-500">{{ app.doctor }} · {{ app.specialty }}</p>
             </div>
           </div>
-        </div>
-      </div>
+          <div class="flex items-center space-x-3">
+            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-blue-100 text-blue-700">
+              {{ app.status }}
+            </span>
+            <button
+              @click="$emit('view-appointment', app)"
+              class="text-blue-600 hover:text-blue-800 font-semibold text-xs bg-blue-50 px-3 py-1.5 rounded-lg transition-colors"
+            >
+              Ver
+            </button>
+          </div>
+        </li>
+      </ul>
     </div>
   </div>
 </template>

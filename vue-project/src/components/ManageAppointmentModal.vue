@@ -21,7 +21,7 @@ const statuses = ['Confirmada', 'En espera', 'En consulta', 'Completada', 'Cance
       <div class="bg-gray-900 px-6 py-4 text-white flex items-center justify-between">
         <div>
           <h3 class="font-bold text-lg">Detalles y Gestión de Cita</h3>
-          <p class="text-xs text-gray-400">ID: #MT-{{ 1000 + appointment.id }}</p>
+          <p class="text-xs text-gray-400">ID: #{{ appointment.code ?? appointment.id }}</p>
         </div>
         <button @click="$emit('close')" class="text-gray-400 hover:text-white">✕</button>
       </div>

@@ -16,6 +16,23 @@ const filteredAppointments = computed(() => {
   if (statusFilter.value === 'todos') return props.appointments
   return props.appointments.filter(a => a.status.toLowerCase() === statusFilter.value.toLowerCase())
 })
+
+const totalToday = computed(() => props.appointments.length)
+const attended = computed(
+  () => props.appointments.filter(a => ['COMPLETED', 'IN_PROGRESS'].includes(a.statusCode)).length,
+)
+const pending = computed(
+  () => props.appointments.filter(a => ['PENDING', 'SCHEDULED'].includes(a.statusCode)).length,
+)
+const cancelled = computed(
+  () => props.appointments.filter(a => a.statusCode === 'CANCELLED').length,
+)
+const waiting = computed(
+  () => props.appointments.filter(a => a.statusCode === 'CONFIRMED').length,
+)
+const doctorsCount = computed(
+  () => new Set(props.appointments.map(a => a.doctor)).size,
+)
 </script>
 
 <template>
@@ -29,8 +46,8 @@ const filteredAppointments = computed(() => {
             <span class="text-xl">📅</span>
           </div>
           <div class="mt-4">
-            <h3 class="text-2xl font-black text-gray-900">24</h3>
-            <p class="text-xs text-blue-600 font-medium mt-1">100% programadas</p>
+            <h3 class="text-2xl font-black text-gray-900">{{ totalToday }}</h3>
+            <p class="text-xs text-blue-600 font-medium mt-1">Agenda del día</p>
           </div>
         </div>
 
@@ -40,7 +57,7 @@ const filteredAppointments = computed(() => {
             <span class="text-xl">✅</span>
           </div>
           <div class="mt-4">
-            <h3 class="text-2xl font-black text-emerald-600">8</h3>
+            <h3 class="text-2xl font-black text-emerald-600">{{ attended }}</h3>
             <p class="text-xs text-emerald-600 font-medium mt-1">En curso o finalizadas</p>
           </div>
         </div>
@@ -51,8 +68,8 @@ const filteredAppointments = computed(() => {
             <span class="text-xl">⏳</span>
           </div>
           <div class="mt-4">
-            <h3 class="text-2xl font-black text-amber-500">12</h3>
-            <p class="text-xs text-amber-600 font-medium mt-1">Próximas horas</p>
+            <h3 class="text-2xl font-black text-amber-500">{{ pending }}</h3>
+            <p class="text-xs text-amber-600 font-medium mt-1">Pendientes o programadas</p>
           </div>
         </div>
 
@@ -62,8 +79,8 @@ const filteredAppointments = computed(() => {
             <span class="text-xl">❌</span>
           </div>
           <div class="mt-4">
-            <h3 class="text-2xl font-black text-red-500">2</h3>
-            <p class="text-xs text-red-600 font-medium mt-1">Reprogramables</p>
+            <h3 class="text-2xl font-black text-red-500">{{ cancelled }}</h3>
+            <p class="text-xs text-red-600 font-medium mt-1">Del día</p>
           </div>
         </div>
 
@@ -73,8 +90,8 @@ const filteredAppointments = computed(() => {
             <span class="text-xl">🪑</span>
           </div>
           <div class="mt-4">
-            <h3 class="text-2xl font-black text-blue-600">4</h3>
-            <p class="text-xs text-blue-600 font-medium mt-1">En sala de espera</p>
+            <h3 class="text-2xl font-black text-blue-600">{{ waiting }}</h3>
+            <p class="text-xs text-blue-600 font-medium mt-1">Confirmadas</p>
           </div>
         </div>
 
@@ -84,8 +101,8 @@ const filteredAppointments = computed(() => {
             <span class="text-xl">🩺</span>
           </div>
           <div class="mt-4">
-            <h3 class="text-2xl font-black text-gray-900">10 / 12</h3>
-            <p class="text-xs text-emerald-600 font-medium mt-1">Disponibles hoy</p>
+            <h3 class="text-2xl font-black text-gray-900">{{ doctorsCount }}</h3>
+            <p class="text-xs text-emerald-600 font-medium mt-1">Con citas hoy</p>
           </div>
         </div>
       </div>
@@ -102,11 +119,13 @@ const filteredAppointments = computed(() => {
         <div class="flex items-center space-x-3">
           <select v-model="statusFilter" class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="todos">Todos los estados</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Programada">Programada</option>
             <option value="Confirmada">Confirmada</option>
-            <option value="En espera">En espera</option>
             <option value="En consulta">En consulta</option>
             <option value="Completada">Completada</option>
             <option value="Cancelada">Cancelada</option>
+            <option value="No asistió">No asistió</option>
           </select>
           <button @click="$emit('new-appointment')" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-all">
             + Nueva Cita
@@ -144,7 +163,7 @@ const filteredAppointments = computed(() => {
                 <span :class="[
                   'text-xs font-semibold px-3 py-1 rounded-full inline-block',
                   app.status === 'Confirmada' ? 'bg-blue-100 text-blue-700' :
-                  app.status === 'En espera' ? 'bg-amber-100 text-amber-700' :
+                  app.status === 'Pendiente' || app.status === 'Programada' ? 'bg-amber-100 text-amber-700' :
                   app.status === 'En consulta' ? 'bg-purple-100 text-purple-700' :
                   app.status === 'Completada' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
                 ]">
