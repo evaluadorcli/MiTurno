@@ -1,14 +1,21 @@
 <script setup>
 import { ref } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 import BaseButton from '@/components/BaseButton.vue'
-import BookingModal from '@/components/BookingModal.vue'
 import AppFooter from '@/components/AppFooter.vue'
+import { useBookingModal } from '@/features/appointments/composables/useBookingModal'
 
-const isBookingOpen = ref(false)
-const selectedSpecialty = ref('Cardiología')
+const router = useRouter()
+const { open: openBooking } = useBookingModal()
 
 const searchSpecialty = ref('')
 const searchLocation = ref('')
+
+const portals = [
+  { title: 'Portal del paciente', desc: 'Consulta y gestiona tus citas, historial y perfil personal.', icon: '👤', to: '/portal/paciente', iconClass: 'bg-emerald-50 text-emerald-600', linkClass: 'text-emerald-600' },
+  { title: 'Portal de la clínica', desc: 'Administra agenda, pacientes, personal médico y reportes.', icon: '🏥', to: '/portal/clinica', iconClass: 'bg-blue-50 text-blue-600', linkClass: 'text-blue-600' },
+  { title: 'Administración general', desc: 'Accede a los módulos de supervisión y configuración del sistema.', icon: '🛡️', to: '/portal/admin', iconClass: 'bg-gray-100 text-gray-700', linkClass: 'text-gray-700' }
+]
 
 const specialties = [
   { id: 1, name: 'Cardiología', icon: '❤️', desc: 'Cuidado integral de tu corazón y sistema circulatorio con especialistas top.', doctorsCount: '12 especialistas' },
@@ -35,12 +42,15 @@ const faqs = [
   { q: '¿Es gratuito utilizar MiTurno?', a: 'Sí, para los pacientes el servicio de búsqueda y reserva de turnos médicos es 100% gratuito.' },
   { q: '¿Cómo recibo la confirmación de mi turno?', a: 'Recibirás un correo electrónico con todos los detalles de tu cita, incluyendo dirección, hora y recomendaciones previas.' },
   { q: '¿Puedo cancelar o reprogramar una cita?', a: 'Por supuesto. Desde tu panel o correo de confirmación puedes gestionar tus turnos de forma autónoma con al menos 24 horas de anticipación.' },
-  { q: '¿Trabajan con obras sociales y prepagas?', a: 'Sí, cada profesional e institución indica en su perfil las obras sociales y prepagas con las que opera.' }
+  { q: '¿Trabajan con seguros médicos y convenios?', a: 'Sí, cada profesional e institución indica en su perfil los seguros médicos y convenios con los que opera.' }
 ]
 
-function openBooking(specialty = 'Cardiología') {
-  selectedSpecialty.value = specialty
-  isBookingOpen.value = true
+function scrollTo(sectionId) {
+  document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' })
+}
+
+function goTo(path) {
+  router.push(path)
 }
 </script>
 
@@ -70,7 +80,7 @@ function openBooking(specialty = 'Cardiología') {
 
             <div class="flex flex-wrap gap-4 pt-2">
               <BaseButton buttonText="Reservar Cita Ahora" size="lg" @click="openBooking()" />
-              <BaseButton buttonText="Ver Especialidades" variant="outline" size="lg" class="border-gray-600 text-white hover:bg-gray-800" />
+              <BaseButton buttonText="Ver Especialidades" variant="outline" size="lg" class="border-gray-600 text-white hover:bg-gray-800" @click="scrollTo('especialidades')" />
             </div>
 
             <div class="grid grid-cols-3 gap-6 pt-8 border-t border-gray-800/80 text-gray-400 text-sm">
@@ -102,7 +112,7 @@ function openBooking(specialty = 'Cardiología') {
 
                 <div>
                   <label class="block text-xs font-semibold text-emerald-300 uppercase mb-1">Ubicación / Centro Médico</label>
-                  <input type="text" v-model="searchLocation" placeholder="Ej. Buenos Aires, Centro..." class="w-full px-4 py-3 rounded-xl bg-gray-900/80 border border-gray-700 text-white placeholder-gray-500 focus:ring-2 focus:ring-emerald-400 focus:outline-none" />
+                  <input type="text" v-model="searchLocation" placeholder="Ej. Managua, Centro..." class="w-full px-4 py-3 rounded-xl bg-gray-900/80 border border-gray-700 text-white placeholder-gray-500 focus:ring-2 focus:ring-emerald-400 focus:outline-none" />
                 </div>
 
                 <BaseButton buttonText="Buscar Disponibilidad" block size="lg" @click="openBooking(searchSpecialty || 'Cardiología')" />
@@ -110,6 +120,35 @@ function openBooking(specialty = 'Cardiología') {
             </div>
           </div>
 
+        </div>
+      </div>
+    </section>
+
+    <!-- Portal Access Section -->
+    <section class="py-16 bg-white border-b border-gray-100">
+      <div class="max-w-screen-xl mx-auto px-4 lg:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-10 space-y-3">
+          <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest bg-emerald-100 px-3 py-1 rounded-full">Accesos</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900">Ingresa a tu portal</h2>
+          <p class="text-gray-600">Pacientes, clínicas y administradores acceden con la cuenta asignada por su institución.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <RouterLink
+            v-for="portal in portals"
+            :key="portal.title"
+            :to="portal.to"
+            class="group bg-gray-50 p-6 rounded-2xl border border-gray-100 hover:shadow-lg hover:-translate-y-0.5 transition-all"
+          >
+            <div :class="['w-12 h-12 rounded-2xl flex items-center justify-center text-2xl', portal.iconClass]">
+              {{ portal.icon }}
+            </div>
+            <h3 class="mt-4 text-lg font-bold text-gray-900">{{ portal.title }}</h3>
+            <p class="mt-1 text-sm text-gray-600 leading-relaxed">{{ portal.desc }}</p>
+            <span :class="['mt-4 inline-flex items-center text-sm font-semibold group-hover:translate-x-1 transition-transform', portal.linkClass]">
+              Ingresar &rarr;
+            </span>
+          </RouterLink>
         </div>
       </div>
     </section>
@@ -195,7 +234,7 @@ function openBooking(specialty = 'Cardiología') {
             <p class="text-emerald-100 mb-8 leading-relaxed">
               Optimiza la gestión de pacientes, reduce el ausentismo y digitaliza tu consultorio con nuestras herramientas avanzadas para profesionales.
             </p>
-            <BaseButton buttonText="Unirme como Profesional" variant="white" size="lg" />
+            <BaseButton buttonText="Unirme como Profesional" variant="white" size="lg" @click="goTo('/portal/clinica')" />
           </div>
         </div>
       </div>
@@ -280,9 +319,6 @@ function openBooking(specialty = 'Cardiología') {
 
     <!-- Footer -->
     <AppFooter />
-
-    <!-- Booking Modal Component -->
-    <BookingModal :isOpen="isBookingOpen" :initialSpecialty="selectedSpecialty" @close="isBookingOpen = false" />
 
   </div>
 </template>
