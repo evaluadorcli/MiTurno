@@ -13,6 +13,10 @@ defineProps({
   roleLabel: {
     type: String,
     default: 'Administrador'
+  },
+  canCreateAppointment: {
+    type: Boolean,
+    default: true
   }
 })
 
@@ -52,7 +56,8 @@ const alerts = [
     <!-- Right Actions -->
     <div class="flex items-center space-x-3">
       <!-- Quick Action Button -->
-      <button 
+      <button
+        v-if="canCreateAppointment"
         @click="$emit('open-new-appointment')"
         class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition-all cursor-pointer hidden md:inline-flex items-center space-x-1.5"
       >

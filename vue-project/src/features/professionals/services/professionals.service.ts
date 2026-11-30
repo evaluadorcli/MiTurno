@@ -1,0 +1,39 @@
+import { apiRequest } from '@/services/http'
+import type { ProfessionalsPage } from '../types'
+
+export interface ProfessionalsQuery {
+  page?: number
+  limit?: number
+  search?: string
+  specialtyId?: string
+  isActive?: boolean
+}
+
+function buildQuery(params: ProfessionalsQuery): string {
+  const search = new URLSearchParams()
+
+  if (params.page) {
+    search.set('page', String(params.page))
+  }
+  if (params.limit) {
+    search.set('limit', String(params.limit))
+  }
+  if (params.search) {
+    search.set('search', params.search)
+  }
+  if (params.specialtyId) {
+    search.set('specialtyId', params.specialtyId)
+  }
+  if (params.isActive !== undefined) {
+    search.set('isActive', String(params.isActive))
+  }
+
+  const query = search.toString()
+  return query ? `?${query}` : ''
+}
+
+export const professionalsService = {
+  list(params: ProfessionalsQuery = {}): Promise<ProfessionalsPage> {
+    return apiRequest<ProfessionalsPage>(`/professionals${buildQuery(params)}`)
+  },
+}

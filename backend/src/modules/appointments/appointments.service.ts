@@ -13,12 +13,57 @@ import {
 } from '../../common/enums/appointment-status.enum';
 import { RoleName } from '../../common/enums/role.enum';
 import { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface';
+import {
+  addDaysToDateKey,
+  dateToMinutes,
+  managuaDateTime,
+  managuaDayOfWeek,
+  toManaguaDateKey,
+  toManaguaMinutes,
+} from '../../common/utils/managua-time';
 import { PrismaService } from '../../database/prisma/prisma.service';
 import { AppointmentsQueryDto } from './dto/appointments-query.dto';
 import { AppointmentsSummaryQueryDto } from './dto/appointments-summary-query.dto';
+import { AvailabilityQueryDto } from './dto/availability-query.dto';
 import { CancelAppointmentDto } from './dto/cancel-appointment.dto';
+import { CreateAppointmentDto } from './dto/create-appointment.dto';
 import { MyAppointmentsQueryDto } from './dto/my-appointments-query.dto';
 import { RescheduleAppointmentDto } from './dto/reschedule-appointment.dto';
+import { UpdateAppointmentDto } from './dto/update-appointment.dto';
+
+const ALLOWED_STATUS_TRANSITIONS: Record<AppointmentStatus, AppointmentStatus[]> = {
+  [AppointmentStatus.PENDING]: [
+    AppointmentStatus.SCHEDULED,
+    AppointmentStatus.CONFIRMED,
+  ],
+  [AppointmentStatus.SCHEDULED]: [
+    AppointmentStatus.CONFIRMED,
+    AppointmentStatus.NO_SHOW,
+  ],
+  [AppointmentStatus.CONFIRMED]: [
+    AppointmentStatus.IN_PROGRESS,
+    AppointmentStatus.NO_SHOW,
+  ],
+  [AppointmentStatus.IN_PROGRESS]: [
+    AppointmentStatus.COMPLETED,
+    AppointmentStatus.NO_SHOW,
+  ],
+  [AppointmentStatus.COMPLETED]: [],
+  [AppointmentStatus.CANCELLED]: [],
+  [AppointmentStatus.NO_SHOW]: [],
+};
+
+const DOCTOR_ALLOWED_STATUSES: AppointmentStatus[] = [
+  AppointmentStatus.IN_PROGRESS,
+  AppointmentStatus.COMPLETED,
+  AppointmentStatus.NO_SHOW,
+];
+
+const userSummarySelect = {
+  id: true,
+  username: true,
+  role: { select: { name: true } },
+} satisfies Prisma.UserSelect;
 
 const appointmentSelect = {
   id: true,
@@ -44,6 +89,23 @@ const appointmentSelect = {
     },
   },
   hospital: { select: { id: true, name: true } },
+  createdBy: { select: userSummarySelect },
+} satisfies Prisma.AppointmentSelect;
+
+const appointmentDetailSelect = {
+  ...appointmentSelect,
+  history: {
+    select: {
+      id: true,
+      appointmentId: true,
+      previousStatus: true,
+      newStatus: true,
+      comment: true,
+      changedAt: true,
+      changedBy: { select: userSummarySelect },
+    },
+    orderBy: { changedAt: 'desc' },
+  },
 } satisfies Prisma.AppointmentSelect;
 
 @Injectable()
@@ -78,7 +140,7 @@ export class AppointmentsService {
   async findOne(id: string, actor: AuthenticatedUser) {
     const appointment = await this.prisma.appointment.findFirst({
       where: { id, ...this.buildScopeFilter(actor) },
-      select: appointmentSelect,
+      select: appointmentDetailSelect,
     });
 
     if (!appointment) {
@@ -88,7 +150,342 @@ export class AppointmentsService {
       });
     }
 
-    return appointment;
+    return {
+      ...appointment,
+      allowedTransitions: this.allowedTransitionsFor(appointment.status, actor.role),
+    };
+  }
+
+  async create(dto: CreateAppointmentDto, actor: AuthenticatedUser) {
+    const hospitalId = this.resolveHospitalId(actor, dto.hospitalId);
+    const startsAt = new Date(dto.startsAt);
+    const endsAt = new Date(dto.endsAt);
+
+    this.validateAppointmentRange(startsAt, endsAt);
+
+    const patient = await this.prisma.patient.findUnique({
+      where: { id: dto.patientId },
+      select: { id: true },
+    });
+
+    if (!patient) {
+      throw new BadRequestException({
+        code: 'PATIENT_NOT_FOUND',
+        message: 'El paciente indicado no existe',
+      });
+    }
+
+    await this.assertProfessionalAvailable(dto.professionalId, hospitalId);
+    await this.assertWithinSchedule(dto.professionalId, hospitalId, startsAt, endsAt);
+
+    const overlap = await this.prisma.appointment.findFirst({
+      where: {
+        professionalId: dto.professionalId,
+        status: { in: ACTIVE_APPOINTMENT_STATUSES },
+        startsAt: { lt: endsAt },
+        endsAt: { gt: startsAt },
+      },
+      select: { id: true },
+    });
+
+    if (overlap) {
+      throw new ConflictException({
+        code: 'APPOINTMENT_CONFLICT',
+        message: 'El horario seleccionado no está disponible',
+      });
+    }
+
+    const status = dto.status ?? AppointmentStatus.SCHEDULED;
+
+    try {
+      const created = await this.prisma.$transaction(async (transaction) => {
+        const appointment = await transaction.appointment.create({
+          data: {
+            patientId: dto.patientId,
+            professionalId: dto.professionalId,
+            hospitalId,
+            createdById: actor.id,
+            startsAt,
+            endsAt,
+            status,
+            reason: dto.reason?.trim() || null,
+          },
+          select: { id: true },
+        });
+
+        await transaction.appointmentHistory.create({
+          data: {
+            appointmentId: appointment.id,
+            changedById: actor.id,
+            previousStatus: null,
+            newStatus: status,
+            comment: 'Cita creada',
+          },
+        });
+
+        return appointment;
+      });
+
+      return this.findOne(created.id, actor);
+    } catch (error) {
+      if (this.isOverlapConstraintError(error)) {
+        throw new ConflictException({
+          code: 'APPOINTMENT_CONFLICT',
+          message: 'El horario seleccionado no está disponible',
+        });
+      }
+      throw error;
+    }
+  }
+
+  async availability(query: AvailabilityQueryDto, actor: AuthenticatedUser) {
+    const hospitalId = this.resolveHospitalId(actor, query.hospitalId);
+
+    await this.assertProfessionalAvailable(query.professionalId, hospitalId);
+
+    const dayOfWeek = managuaDayOfWeek(query.date);
+    const schedules = await this.prisma.schedule.findMany({
+      where: {
+        professionalId: query.professionalId,
+        hospitalId,
+        dayOfWeek,
+        isActive: true,
+      },
+      select: {
+        startTime: true,
+        endTime: true,
+        slotDurationMinutes: true,
+      },
+      orderBy: { startTime: 'asc' },
+    });
+
+    if (schedules.length === 0) {
+      return {
+        date: query.date,
+        professionalId: query.professionalId,
+        hospitalId,
+        slots: [],
+      };
+    }
+
+    const dayStart = managuaDateTime(query.date, 0);
+    const dayEnd = managuaDateTime(addDaysToDateKey(query.date, 1), 0);
+    const appointments = await this.prisma.appointment.findMany({
+      where: {
+        professionalId: query.professionalId,
+        hospitalId,
+        status: { in: ACTIVE_APPOINTMENT_STATUSES },
+        startsAt: { lt: dayEnd },
+        endsAt: { gt: dayStart },
+      },
+      select: { startsAt: true, endsAt: true },
+    });
+
+    const now = new Date();
+    const slots: Array<{
+      startsAt: string;
+      endsAt: string;
+      durationMinutes: number;
+    }> = [];
+    const seen = new Set<string>();
+
+    for (const schedule of schedules) {
+      const scheduleStart = dateToMinutes(schedule.startTime);
+      const scheduleEnd = dateToMinutes(schedule.endTime);
+      const duration = schedule.slotDurationMinutes;
+
+      if (duration <= 0 || scheduleEnd <= scheduleStart) {
+        continue;
+      }
+
+      for (
+        let minutes = scheduleStart;
+        minutes + duration <= scheduleEnd;
+        minutes += duration
+      ) {
+        const startsAt = managuaDateTime(query.date, minutes);
+        const endsAt = new Date(startsAt.getTime() + duration * 60_000);
+        const startsAtIso = startsAt.toISOString();
+
+        if (startsAt <= now || seen.has(startsAtIso)) {
+          continue;
+        }
+
+        const overlaps = appointments.some(
+          (appointment) =>
+            appointment.startsAt < endsAt && appointment.endsAt > startsAt,
+        );
+
+        if (overlaps) {
+          continue;
+        }
+
+        seen.add(startsAtIso);
+        slots.push({
+          startsAt: startsAtIso,
+          endsAt: endsAt.toISOString(),
+          durationMinutes: duration,
+        });
+      }
+    }
+
+    slots.sort((left, right) => left.startsAt.localeCompare(right.startsAt));
+
+    return {
+      date: query.date,
+      professionalId: query.professionalId,
+      hospitalId,
+      slots,
+    };
+  }
+
+  async updateStatus(id: string, dto: UpdateAppointmentDto, actor: AuthenticatedUser) {
+    const appointment = await this.findForUpdate(id, actor);
+    const nextStatus = dto.status;
+
+    if (appointment.status === nextStatus) {
+      throw new BadRequestException({
+        code: 'APPOINTMENT_STATUS_UNCHANGED',
+        message: 'La cita ya se encuentra en ese estado',
+      });
+    }
+
+    const allowed = this.allowedTransitionsFor(appointment.status, actor.role);
+    if (!allowed.includes(nextStatus)) {
+      throw new BadRequestException({
+        code: 'APPOINTMENT_STATUS_TRANSITION_NOT_ALLOWED',
+        message: 'La transición de estado solicitada no está permitida',
+      });
+    }
+
+    const comment = dto.comment?.trim() || null;
+
+    await this.prisma.$transaction([
+      this.prisma.appointment.update({
+        where: { id: appointment.id },
+        data: { status: nextStatus },
+      }),
+      this.prisma.appointmentHistory.create({
+        data: {
+          appointmentId: appointment.id,
+          changedById: actor.id,
+          previousStatus: appointment.status,
+          newStatus: nextStatus,
+          comment,
+        },
+      }),
+    ]);
+
+    return this.findOne(id, actor);
+  }
+
+  async cancel(id: string, dto: CancelAppointmentDto, actor: AuthenticatedUser) {
+    const appointment = await this.findForUpdate(id, actor);
+
+    if (!this.isActiveStatus(appointment.status)) {
+      throw new BadRequestException({
+        code: 'APPOINTMENT_NOT_CANCELLABLE',
+        message: 'La cita ya no puede cancelarse en su estado actual',
+      });
+    }
+
+    const reason = dto.cancellationReason?.trim() || null;
+
+    await this.prisma.$transaction([
+      this.prisma.appointment.update({
+        where: { id: appointment.id },
+        data: {
+          status: AppointmentStatus.CANCELLED,
+          cancellationReason: reason,
+        },
+      }),
+      this.prisma.appointmentHistory.create({
+        data: {
+          appointmentId: appointment.id,
+          changedById: actor.id,
+          previousStatus: appointment.status,
+          newStatus: AppointmentStatus.CANCELLED,
+          comment: reason ?? 'Cita cancelada por la institución',
+        },
+      }),
+    ]);
+
+    return this.findOne(id, actor);
+  }
+
+  async reschedule(
+    id: string,
+    dto: RescheduleAppointmentDto,
+    actor: AuthenticatedUser,
+  ) {
+    const appointment = await this.findForUpdate(id, actor);
+
+    if (!this.isActiveStatus(appointment.status)) {
+      throw new BadRequestException({
+        code: 'APPOINTMENT_NOT_RESCHEDULABLE',
+        message: 'La cita ya no puede reprogramarse en su estado actual',
+      });
+    }
+
+    const startsAt = new Date(dto.startsAt);
+    const endsAt = new Date(dto.endsAt);
+
+    if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime())) {
+      throw new BadRequestException({
+        code: 'INVALID_APPOINTMENT_TIME',
+        message: 'La fecha u hora indicada no es válida',
+      });
+    }
+
+    if (endsAt <= startsAt) {
+      throw new BadRequestException({
+        code: 'INVALID_APPOINTMENT_RANGE',
+        message: 'La hora de fin debe ser posterior a la hora de inicio',
+      });
+    }
+
+    if (startsAt <= new Date()) {
+      throw new BadRequestException({
+        code: 'APPOINTMENT_TIME_IN_PAST',
+        message: 'La nueva cita debe programarse en el futuro',
+      });
+    }
+
+    const overlap = await this.prisma.appointment.findFirst({
+      where: {
+        id: { not: appointment.id },
+        professionalId: appointment.professionalId,
+        status: { in: ACTIVE_APPOINTMENT_STATUSES },
+        startsAt: { lt: endsAt },
+        endsAt: { gt: startsAt },
+      },
+      select: { id: true },
+    });
+
+    if (overlap) {
+      throw new ConflictException({
+        code: 'APPOINTMENT_CONFLICT',
+        message: 'El horario seleccionado no está disponible',
+      });
+    }
+
+    await this.prisma.$transaction([
+      this.prisma.appointment.update({
+        where: { id: appointment.id },
+        data: { startsAt, endsAt },
+      }),
+      this.prisma.appointmentHistory.create({
+        data: {
+          appointmentId: appointment.id,
+          changedById: actor.id,
+          previousStatus: appointment.status,
+          newStatus: appointment.status,
+          comment: `Reprogramada de ${appointment.startsAt.toISOString()} a ${startsAt.toISOString()}`,
+        },
+      }),
+    ]);
+
+    return this.findOne(id, actor);
   }
 
   async summary(query: AppointmentsSummaryQueryDto, actor: AuthenticatedUser) {
@@ -277,6 +674,147 @@ export class AppointmentsService {
     return this.findMineOne(userId, id);
   }
 
+  private resolveHospitalId(
+    actor: AuthenticatedUser,
+    requestedHospitalId?: string,
+  ): string {
+    if (actor.role === RoleName.SUPER_ADMIN) {
+      if (!requestedHospitalId) {
+        throw new BadRequestException({
+          code: 'HOSPITAL_REQUIRED',
+          message: 'Debe indicar la institución de la cita',
+        });
+      }
+      return requestedHospitalId;
+    }
+
+    if (!actor.hospitalId) {
+      throw new ForbiddenException({
+        code: 'HOSPITAL_SCOPE_REQUIRED',
+        message: 'El usuario no tiene institución asignada',
+      });
+    }
+
+    if (requestedHospitalId && requestedHospitalId !== actor.hospitalId) {
+      throw new ForbiddenException({
+        code: 'HOSPITAL_SCOPE_FORBIDDEN',
+        message: 'No puede gestionar citas de otra institución',
+      });
+    }
+
+    return actor.hospitalId;
+  }
+
+  private async assertProfessionalAvailable(
+    professionalId: string,
+    hospitalId: string,
+  ): Promise<void> {
+    const assignment = await this.prisma.professionalHospital.findUnique({
+      where: {
+        professionalId_hospitalId: { professionalId, hospitalId },
+      },
+      select: {
+        isActive: true,
+        professional: { select: { isActive: true } },
+        hospital: { select: { isActive: true } },
+      },
+    });
+
+    if (
+      !assignment ||
+      !assignment.isActive ||
+      !assignment.professional.isActive ||
+      !assignment.hospital.isActive
+    ) {
+      throw new BadRequestException({
+        code: 'PROFESSIONAL_NOT_AVAILABLE',
+        message: 'El profesional no está habilitado en la institución',
+      });
+    }
+  }
+
+  private async assertWithinSchedule(
+    professionalId: string,
+    hospitalId: string,
+    startsAt: Date,
+    endsAt: Date,
+  ): Promise<void> {
+    const dateKey = toManaguaDateKey(startsAt);
+
+    if (toManaguaDateKey(endsAt) !== dateKey) {
+      throw new BadRequestException({
+        code: 'APPOINTMENT_OUTSIDE_SCHEDULE',
+        message: 'La cita debe estar dentro de un horario de atención',
+      });
+    }
+
+    const startMinutes = toManaguaMinutes(startsAt);
+    const endMinutes = toManaguaMinutes(endsAt);
+    const duration = endMinutes - startMinutes;
+    const dayOfWeek = managuaDayOfWeek(dateKey);
+    const schedules = await this.prisma.schedule.findMany({
+      where: { professionalId, hospitalId, dayOfWeek, isActive: true },
+      select: {
+        startTime: true,
+        endTime: true,
+        slotDurationMinutes: true,
+      },
+    });
+
+    const matchesSchedule = schedules.some((schedule) => {
+      const scheduleStart = dateToMinutes(schedule.startTime);
+      const scheduleEnd = dateToMinutes(schedule.endTime);
+      const offset = startMinutes - scheduleStart;
+
+      return (
+        schedule.slotDurationMinutes > 0 &&
+        offset >= 0 &&
+        endMinutes <= scheduleEnd &&
+        duration === schedule.slotDurationMinutes &&
+        offset % schedule.slotDurationMinutes === 0
+      );
+    });
+
+    if (!matchesSchedule) {
+      throw new BadRequestException({
+        code: 'APPOINTMENT_OUTSIDE_SCHEDULE',
+        message: 'La cita debe estar dentro de un horario de atención',
+      });
+    }
+  }
+
+  private validateAppointmentRange(startsAt: Date, endsAt: Date): void {
+    if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime())) {
+      throw new BadRequestException({
+        code: 'INVALID_APPOINTMENT_TIME',
+        message: 'La fecha u hora indicada no es válida',
+      });
+    }
+
+    if (endsAt <= startsAt) {
+      throw new BadRequestException({
+        code: 'INVALID_APPOINTMENT_RANGE',
+        message: 'La hora de fin debe ser posterior a la hora de inicio',
+      });
+    }
+
+    if (startsAt <= new Date()) {
+      throw new BadRequestException({
+        code: 'APPOINTMENT_TIME_IN_PAST',
+        message: 'La cita debe programarse en el futuro',
+      });
+    }
+  }
+
+  private isOverlapConstraintError(error: unknown): boolean {
+    if (!(error instanceof Error)) {
+      return false;
+    }
+
+    const code = (error as { code?: string }).code;
+    return code === '23P01' || error.message.includes('appointments_no_overlap');
+  }
+
   private buildWhere(
     query: AppointmentsQueryDto,
     actor: AuthenticatedUser,
@@ -398,6 +936,40 @@ export class AppointmentsService {
     }
 
     return appointment;
+  }
+
+  private async findForUpdate(id: string, actor: AuthenticatedUser) {
+    const appointment = await this.prisma.appointment.findFirst({
+      where: { id, ...this.buildScopeFilter(actor) },
+      select: {
+        id: true,
+        patientId: true,
+        professionalId: true,
+        hospitalId: true,
+        status: true,
+        startsAt: true,
+        endsAt: true,
+      },
+    });
+
+    if (!appointment) {
+      throw new NotFoundException({
+        code: 'APPOINTMENT_NOT_FOUND',
+        message: 'Cita no encontrada',
+      });
+    }
+
+    return appointment;
+  }
+
+  private allowedTransitionsFor(status: string, role: string): AppointmentStatus[] {
+    const transitions = ALLOWED_STATUS_TRANSITIONS[status as AppointmentStatus] ?? [];
+
+    if (role === RoleName.DOCTOR) {
+      return transitions.filter((next) => DOCTOR_ALLOWED_STATUSES.includes(next));
+    }
+
+    return transitions;
   }
 
   private isActiveStatus(status: string): boolean {
