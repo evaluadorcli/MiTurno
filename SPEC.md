@@ -368,6 +368,25 @@ Los estados CANCELLED, COMPLETED y NO_SHOW no bloquean nuevas reservas.
 
 La política definitiva de transición de estados debe centralizarse en AppointmentService.
 
+Política implementada por el portal institucional:
+
+| Estado actual | Estados destino permitidos |
+|---|---|
+| PENDING | SCHEDULED, CONFIRMED |
+| SCHEDULED | CONFIRMED, NO_SHOW |
+| CONFIRMED | IN_PROGRESS, NO_SHOW |
+| IN_PROGRESS | COMPLETED, NO_SHOW |
+| COMPLETED | — |
+| CANCELLED | — |
+| NO_SHOW | — |
+
+- La cancelación se realiza mediante `POST /api/v1/appointments/:id/cancel`; no se acepta CANCELLED en la actualización de estado.
+- `INSTITUTION_ADMIN` y `RECEPTIONIST` pueden consultar, reprogramar y cancelar citas de su institución.
+- `DOCTOR` solo puede actualizar el estado de atención de sus propias citas hacia `IN_PROGRESS`, `COMPLETED` o `NO_SHOW`.
+- `SUPER_ADMIN` conserva acceso global.
+- Las respuestas de consulta incluyen `createdBy` y el detalle incluye `history.changedBy` para identificar quién registró la cita y quién realizó cada cambio.
+- La API devuelve `allowedTransitions` en el detalle para que la interfaz presente únicamente las acciones válidas; la autorización definitiva permanece en el backend.
+
 ### 3.10 Tabla: appointment_history
 
 Registra los cambios de estado de una cita.
@@ -608,6 +627,8 @@ PATCH /api/v1/appointments/:id
 
 POST /api/v1/appointments/:id/cancel
 POST /api/v1/appointments/:id/reschedule
+
+GET  /api/v1/appointments/availability?professionalId=:professionalId&date=YYYY-MM-DD
 ```
 
 ### Portal del paciente

@@ -30,6 +30,24 @@ export interface AppointmentHospital {
   name: string
 }
 
+export interface AppointmentUser {
+  id: string
+  username: string
+  role: {
+    name: string
+  }
+}
+
+export interface AppointmentHistoryEntry {
+  id: string
+  appointmentId: string
+  previousStatus: AppointmentStatus | null
+  newStatus: AppointmentStatus
+  comment: string | null
+  changedAt: string
+  changedBy: AppointmentUser
+}
+
 export interface Appointment {
   id: string
   patientId: string
@@ -45,6 +63,9 @@ export interface Appointment {
   patient: AppointmentPatient
   professional: AppointmentProfessional
   hospital: AppointmentHospital
+  createdBy: AppointmentUser
+  history?: AppointmentHistoryEntry[]
+  allowedTransitions?: AppointmentStatus[]
 }
 
 export interface AppointmentsPage {
@@ -79,10 +100,18 @@ export interface AvailabilityProfessional {
 export interface AvailabilitySlot {
   startsAt: string
   endsAt: string
+  durationMinutes?: number
 }
 
 export interface AvailabilitySlots {
   date: string
+  slots: AvailabilitySlot[]
+}
+
+export interface AvailabilityResponse {
+  date: string
+  professionalId: string
+  hospitalId: string
   slots: AvailabilitySlot[]
 }
 
@@ -91,6 +120,16 @@ export interface CreateMyAppointmentPayload {
   hospitalId: string
   professionalId: string
   startsAt: string
+  reason?: string
+}
+
+export interface CreateAppointmentPayload {
+  patientId: string
+  professionalId: string
+  hospitalId?: string
+  startsAt: string
+  endsAt: string
+  status?: 'PENDING' | 'SCHEDULED' | 'CONFIRMED'
   reason?: string
 }
 

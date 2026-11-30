@@ -5,6 +5,10 @@ const props = defineProps({
   appointments: {
     type: Array,
     required: true
+  },
+  canCreate: {
+    type: Boolean,
+    default: true
   }
 })
 
@@ -127,7 +131,11 @@ const doctorsCount = computed(
             <option value="Cancelada">Cancelada</option>
             <option value="No asistió">No asistió</option>
           </select>
-          <button @click="$emit('new-appointment')" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-all">
+          <button
+            v-if="canCreate"
+            @click="$emit('new-appointment')"
+            class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-all"
+          >
             + Nueva Cita
           </button>
         </div>

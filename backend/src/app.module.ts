@@ -9,6 +9,8 @@ import { PrismaModule } from './database/prisma/prisma.module';
 import { AppointmentsModule } from './modules/appointments/appointments.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { PatientsModule } from './modules/patients/patients.module';
+import { ProfessionalsModule } from './modules/professionals/professionals.module';
+import { SchedulesModule } from './modules/schedules/schedules.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -23,6 +25,8 @@ import { UsersModule } from './modules/users/users.module';
     AuthModule,
     UsersModule,
     PatientsModule,
+    ProfessionalsModule,
+    SchedulesModule,
     AppointmentsModule,
   ],
   providers: [

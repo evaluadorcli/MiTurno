@@ -15,6 +15,16 @@ const TIME_FORMATTER = new Intl.DateTimeFormat('es-NI', {
   hour12: true,
 })
 
+const DATE_TIME_FORMATTER = new Intl.DateTimeFormat('es-NI', {
+  timeZone: 'America/Managua',
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: true,
+})
+
 export interface AppointmentView {
   id: string
   specialty: string
@@ -35,6 +45,10 @@ export function formatAppointmentDate(iso: string): string {
 
 export function formatAppointmentTime(iso: string): string {
   return TIME_FORMATTER.format(new Date(iso))
+}
+
+export function formatAppointmentDateTime(iso: string): string {
+  return DATE_TIME_FORMATTER.format(new Date(iso))
 }
 
 export function toAppointmentView(appointment: Appointment): AppointmentView {
@@ -75,7 +89,7 @@ export function managuaInputToIso(value: string): string {
   return new Date(`${value}:00-06:00`).toISOString()
 }
 
-export function appointmentDurationMinutes(appointment: Appointment): number {
+export function appointmentDurationMinutes(appointment: Pick<Appointment, 'startsAt' | 'endsAt'>): number {
   const startsAt = new Date(appointment.startsAt).getTime()
   const endsAt = new Date(appointment.endsAt).getTime()
   return Math.max(15, Math.round((endsAt - startsAt) / 60_000))

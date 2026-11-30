@@ -16,10 +16,20 @@ const PATIENT_THREE_ID = '44444444-4444-4444-8444-444444444443';
 const PATIENT_USER_ID = '22222222-2222-4222-8222-222222222225';
 
 function at(hours: number, minutes: number, dayOffset = 0): Date {
-  const date = new Date();
-  date.setDate(date.getDate() + dayOffset);
-  date.setHours(hours, minutes, 0, 0);
-  return date;
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Managua',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const date = new Date(`${values.year}-${values.month}-${values.day}T00:00:00.000-06:00`);
+  date.setUTCDate(date.getUTCDate() + dayOffset);
+  return new Date(date.getTime() + (hours * 60 + minutes) * 60_000);
+}
+
+function timeAt(hours: number, minutes: number): Date {
+  return new Date(Date.UTC(1970, 0, 1, hours, minutes));
 }
 
 async function main(): Promise<void> {
@@ -200,16 +210,16 @@ async function main(): Promise<void> {
             professionalId: professional.id,
             hospitalId: hospital.id,
             dayOfWeek,
-            startTime: new Date('1970-01-01T08:00:00.000Z'),
-            endTime: new Date('1970-01-01T12:00:00.000Z'),
+            startTime: timeAt(8, 0),
+            endTime: timeAt(12, 0),
             slotDurationMinutes: 30,
           },
           {
             professionalId: professional.id,
             hospitalId: hospital.id,
             dayOfWeek,
-            startTime: new Date('1970-01-01T13:00:00.000Z'),
-            endTime: new Date('1970-01-01T17:00:00.000Z'),
+            startTime: timeAt(13, 0),
+            endTime: timeAt(17, 0),
             slotDurationMinutes: 30,
           },
         ],
@@ -328,7 +338,7 @@ async function main(): Promise<void> {
       id: '55555555-5555-4555-8555-555555555555',
       patientId: PATIENT_TWO_ID,
       professionalId: professionalOne.id,
-      startsAt: at(12, 0),
+      startsAt: at(11, 30),
       status: 'COMPLETED',
       reason: 'Electrocardiograma',
     },
@@ -394,6 +404,9 @@ async function main(): Promise<void> {
   );
   console.log(
     'El usuario paciente.demo está vinculado a los pacientes María González y Juan Pérez.',
+  );
+  console.log(
+    'Horarios: todos los días, 08:00-12:00 y 13:00-17:00 (turnos de 30 minutos)',
   );
   console.log('La contraseña es la indicada en SEED_DEMO_PASSWORD o SEED_ADMIN_PASSWORD.');
 }

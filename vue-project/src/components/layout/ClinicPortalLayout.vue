@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ClinicSidebar from '@/components/ClinicSidebar.vue'
@@ -12,22 +12,54 @@ import ClinicStaff from '@/views/ClinicStaff.vue'
 import ClinicReports from '@/views/ClinicReports.vue'
 import ClinicSettings from '@/views/ClinicSettings.vue'
 import ManageAppointmentModal from '@/components/ManageAppointmentModal.vue'
+import NewClinicAppointmentModal from '@/components/NewClinicAppointmentModal.vue'
+import RegisterPatientModal from '@/components/RegisterPatientModal.vue'
 import { useAuth } from '@/features/auth/composables/useAuth'
 import { roleLabel } from '@/features/auth/portal'
-import { useClinicAppointments } from '@/features/clinic/composables/useClinicAppointments'
+import type { Appointment, AppointmentStatus } from '@/features/appointments/types'
+import {
+  useClinicAppointments,
+  type ClinicAppointmentRow,
+} from '@/features/clinic/composables/useClinicAppointments'
+import { useClinicPatients } from '@/features/clinic/composables/useClinicPatients'
+import type { Patient } from '@/features/patients/types'
+import { ApiError } from '@/services/http'
 
 const route = useRoute()
 const router = useRouter()
 const { user, logout } = useAuth()
-const { appointments, todayAppointments, loading, error, ensureLoaded } =
-  useClinicAppointments()
+const {
+  appointments,
+  todayAppointments,
+  loading,
+  error,
+  ensureLoaded,
+  fetchDetail,
+  addAppointment,
+  updateStatus,
+  cancel,
+  reschedule,
+} = useClinicAppointments()
+const {
+  patients,
+  loading: patientsLoading,
+  error: patientsError,
+  ensureLoaded: ensurePatientsLoaded,
+  addPatient,
+} = useClinicPatients()
 
 const isMobileOpen = ref(false)
 const isManageOpen = ref(false)
-const selectedAppointment = ref(null)
+const isNewAppointmentOpen = ref(false)
+const isRegisterPatientOpen = ref(false)
+const selectedAppointment = ref<ClinicAppointmentRow | null>(null)
+const detailLoading = ref(false)
+const actionLoading = ref(false)
+const actionError = ref('')
 const notice = ref('')
+const noticeType = ref<'success' | 'error'>('success')
 
-const sectionRoutes = {
+const sectionRoutes: Record<string, { name: string }> = {
   dashboard: { name: 'clinic-dashboard' },
   agenda: { name: 'clinic-agenda' },
   appointments: { name: 'clinic-appointments' },
@@ -38,24 +70,31 @@ const sectionRoutes = {
   settings: { name: 'clinic-settings' },
 }
 
-const currentSection = computed(() => route.meta.section ?? 'dashboard')
+const currentSection = computed(() => (route.meta.section as string | undefined) ?? 'dashboard')
 const displayName = computed(() => user.value?.username ?? 'Administrador')
 const userRole = computed(() => roleLabel(user.value?.role))
 const initials = computed(() => (user.value?.username ?? 'AD').slice(0, 2).toUpperCase())
 const hospitalName = computed(() => user.value?.hospital?.name ?? 'Institución de salud')
+const canManageAppointments = computed(() =>
+  ['SUPER_ADMIN', 'INSTITUTION_ADMIN', 'RECEPTIONIST'].includes(
+    user.value?.role ?? '',
+  ),
+)
 
 onMounted(() => {
   void ensureLoaded()
+  void ensurePatientsLoaded()
 })
 
-function navigate(section) {
+function navigate(section: string): void {
   const target = sectionRoutes[section] ?? sectionRoutes.dashboard
-  router.push(target)
+  void router.push(target)
   isMobileOpen.value = false
 }
 
-function showNotice(message) {
+function showNotice(message: string, type: 'success' | 'error' = 'success'): void {
   notice.value = message
+  noticeType.value = type
   window.setTimeout(() => {
     if (notice.value === message) {
       notice.value = ''
@@ -63,30 +102,102 @@ function showNotice(message) {
   }, 4000)
 }
 
-function openNewAppointment() {
-  showNotice('La creación de citas desde el portal estará disponible próximamente.')
+function openNewAppointment(): void {
+  isNewAppointmentOpen.value = true
 }
 
-function viewAppointment(appointment) {
+function handleAppointmentCreated(appointment: Appointment): void {
+  addAppointment(appointment)
+  isNewAppointmentOpen.value = false
+  showNotice('Cita creada correctamente.')
+}
+
+async function viewAppointment(appointment: ClinicAppointmentRow): Promise<void> {
   selectedAppointment.value = appointment
   isManageOpen.value = true
+  detailLoading.value = true
+  actionError.value = ''
+
+  try {
+    const detail = await fetchDetail(appointment.id)
+    if (isManageOpen.value && selectedAppointment.value?.id === detail.id) {
+      selectedAppointment.value = detail
+    }
+  } catch (exception) {
+    showNotice(
+      exception instanceof ApiError
+        ? exception.message
+        : 'No se pudo cargar el detalle de la cita',
+      'error',
+    )
+  } finally {
+    detailLoading.value = false
+  }
 }
 
-function handleChangeStatus() {
-  isManageOpen.value = false
-  showNotice('La actualización de estados se habilitará cuando la API de gestión esté disponible.')
+async function runAction(
+  action: () => Promise<ClinicAppointmentRow>,
+  successMessage: string,
+): Promise<void> {
+  actionLoading.value = true
+  actionError.value = ''
+
+  try {
+    selectedAppointment.value = await action()
+    showNotice(successMessage)
+  } catch (exception) {
+    actionError.value =
+      exception instanceof ApiError
+        ? exception.message
+        : 'No se pudo actualizar la cita'
+    showNotice(actionError.value, 'error')
+  } finally {
+    actionLoading.value = false
+  }
 }
 
-function handleCancelAppointment() {
-  isManageOpen.value = false
-  showNotice('La cancelación desde el portal se habilitará cuando la API de gestión esté disponible.')
+function handleChangeStatus(payload: {
+  appointment: ClinicAppointmentRow
+  status: AppointmentStatus
+}): void {
+  void runAction(
+    () => updateStatus(payload.appointment.id, payload.status),
+    'Estado de la cita actualizado correctamente.',
+  )
 }
 
-function handleRegisterPatient() {
-  showNotice('El registro de pacientes desde el portal estará disponible próximamente.')
+function handleCancelAppointment(payload: {
+  appointment: ClinicAppointmentRow
+  reason: string
+}): void {
+  void runAction(
+    () => cancel(payload.appointment.id, payload.reason || undefined),
+    'Cita cancelada correctamente.',
+  )
 }
 
-async function handleLogout() {
+function handleRescheduleAppointment(payload: {
+  appointment: ClinicAppointmentRow
+  startsAt: string
+  endsAt: string
+}): void {
+  void runAction(
+    () => reschedule(payload.appointment.id, payload.startsAt, payload.endsAt),
+    'Cita reprogramada correctamente.',
+  )
+}
+
+function handleRegisterPatient(): void {
+  isRegisterPatientOpen.value = true
+}
+
+function handlePatientRegistered(patient: Patient): void {
+  addPatient(patient)
+  isRegisterPatientOpen.value = false
+  showNotice('Paciente registrado correctamente.')
+}
+
+async function handleLogout(): Promise<void> {
   await logout()
   await router.replace({ name: 'home' })
 }
@@ -97,7 +208,7 @@ async function handleLogout() {
     <ClinicSidebar
       :current-view="currentSection"
       :is-mobile-open="isMobileOpen"
-      :user="user"
+      :user="user ?? undefined"
       :hospital-name="hospitalName"
       :role-label="userRole"
       @navigate="navigate"
@@ -109,6 +220,7 @@ async function handleLogout() {
         :user-name="displayName"
         :user-initials="initials"
         :role-label="userRole"
+        :can-create-appointment="canManageAppointments"
         @toggle-mobile="isMobileOpen = !isMobileOpen"
         @open-new-appointment="openNewAppointment"
         @logout="handleLogout"
@@ -131,7 +243,12 @@ async function handleLogout() {
         </div>
         <div
           v-if="notice"
-          class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800"
+          :class="[
+            'mb-4 rounded-xl border px-4 py-3 text-sm font-medium',
+            noticeType === 'success'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+              : 'border-amber-200 bg-amber-50 text-amber-800',
+          ]"
           role="status"
         >
           {{ notice }}
@@ -140,23 +257,31 @@ async function handleLogout() {
         <ClinicDashboard
           v-if="currentSection === 'dashboard'"
           :appointments="todayAppointments"
+          :can-create="canManageAppointments"
           @view-appointment="viewAppointment"
           @new-appointment="openNewAppointment"
         />
         <ClinicAgenda
           v-else-if="currentSection === 'agenda'"
           :appointments="appointments"
+          :can-create="canManageAppointments"
           @view-appointment="viewAppointment"
           @new-appointment="openNewAppointment"
         />
         <ClinicAppointments
           v-else-if="currentSection === 'appointments'"
           :appointments="appointments"
+          :loading="loading"
+          :can-create="canManageAppointments"
           @view-appointment="viewAppointment"
           @new-appointment="openNewAppointment"
         />
         <ClinicPatients
           v-else-if="currentSection === 'patients'"
+          :patients="patients"
+          :loading="patientsLoading"
+          :error="patientsError"
+          :can-register="canManageAppointments"
           @register-patient="handleRegisterPatient"
         />
         <ClinicWaitingRoom v-else-if="currentSection === 'waiting-room'" />
@@ -169,9 +294,26 @@ async function handleLogout() {
     <ManageAppointmentModal
       :is-open="isManageOpen"
       :appointment="selectedAppointment"
+      :role="user?.role ?? null"
+      :busy="actionLoading"
+      :detail-loading="detailLoading"
+      :action-error="actionError"
       @close="isManageOpen = false"
       @change-status="handleChangeStatus"
-      @cancel-appointment="handleCancelAppointment"
+      @cancel="handleCancelAppointment"
+      @reschedule="handleRescheduleAppointment"
+    />
+
+    <NewClinicAppointmentModal
+      :is-open="isNewAppointmentOpen"
+      @close="isNewAppointmentOpen = false"
+      @created="handleAppointmentCreated"
+    />
+
+    <RegisterPatientModal
+      :is-open="isRegisterPatientOpen"
+      @close="isRegisterPatientOpen = false"
+      @registered="handlePatientRegistered"
     />
   </div>
 </template>
