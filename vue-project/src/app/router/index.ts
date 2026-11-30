@@ -55,6 +55,12 @@ const router = createRouter({
           meta: { section: 'appointments' },
         },
         {
+          path: 'citas/nueva',
+          name: 'patient-book-appointment',
+          component: RoutePlaceholder,
+          meta: { section: 'book-appointment' },
+        },
+        {
           path: 'historial',
           name: 'patient-history',
           component: RoutePlaceholder,

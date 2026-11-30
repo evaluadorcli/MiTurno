@@ -13,6 +13,7 @@ const PROFESSIONAL_TWO_ID = '33333333-3333-4333-8333-333333333332';
 const PATIENT_ONE_ID = '44444444-4444-4444-8444-444444444441';
 const PATIENT_TWO_ID = '44444444-4444-4444-8444-444444444442';
 const PATIENT_THREE_ID = '44444444-4444-4444-8444-444444444443';
+const PATIENT_USER_ID = '22222222-2222-4222-8222-222222222225';
 
 function at(hours: number, minutes: number, dayOffset = 0): Date {
   const date = new Date();
@@ -32,10 +33,11 @@ async function main(): Promise<void> {
 
   const passwordHash = await argon2.hash(password);
 
-  const [adminRole, receptionRole, doctorRole] = await Promise.all([
+  const [adminRole, receptionRole, doctorRole, patientRole] = await Promise.all([
     prisma.role.findUniqueOrThrow({ where: { name: 'INSTITUTION_ADMIN' } }),
     prisma.role.findUniqueOrThrow({ where: { name: 'RECEPTIONIST' } }),
     prisma.role.findUniqueOrThrow({ where: { name: 'DOCTOR' } }),
+    prisma.role.findUniqueOrThrow({ where: { name: 'PATIENT' } }),
   ]);
 
   const [cardiology, generalMedicine] = await Promise.all([
@@ -186,6 +188,33 @@ async function main(): Promise<void> {
         hospitalId: hospital.id,
       },
     });
+
+    await prisma.schedule.deleteMany({
+      where: { professionalId: professional.id, hospitalId: hospital.id },
+    });
+
+    await prisma.schedule.createMany({
+      data: Array.from({ length: 7 }, (_, index) => index + 1).flatMap(
+        (dayOfWeek) => [
+          {
+            professionalId: professional.id,
+            hospitalId: hospital.id,
+            dayOfWeek,
+            startTime: new Date('1970-01-01T08:00:00.000Z'),
+            endTime: new Date('1970-01-01T12:00:00.000Z'),
+            slotDurationMinutes: 30,
+          },
+          {
+            professionalId: professional.id,
+            hospitalId: hospital.id,
+            dayOfWeek,
+            startTime: new Date('1970-01-01T13:00:00.000Z'),
+            endTime: new Date('1970-01-01T17:00:00.000Z'),
+            slotDurationMinutes: 30,
+          },
+        ],
+      ),
+    });
   }
 
   const patients = [
@@ -226,6 +255,39 @@ async function main(): Promise<void> {
         birthDate: patient.birthDate,
       },
       create: patient,
+    });
+  }
+
+  const patientUser = await prisma.user.upsert({
+    where: { username: 'paciente.demo' },
+    update: {
+      email: 'paciente.demo@example.com',
+      passwordHash,
+      roleId: patientRole.id,
+      isActive: true,
+    },
+    create: {
+      id: PATIENT_USER_ID,
+      username: 'paciente.demo',
+      email: 'paciente.demo@example.com',
+      passwordHash,
+      roleId: patientRole.id,
+    },
+  });
+
+  for (const patientId of [PATIENT_ONE_ID, PATIENT_TWO_ID]) {
+    await prisma.userPatient.upsert({
+      where: {
+        userId_patientId: {
+          userId: patientUser.id,
+          patientId,
+        },
+      },
+      update: {},
+      create: {
+        userId: patientUser.id,
+        patientId,
+      },
     });
   }
 
@@ -327,7 +389,12 @@ async function main(): Promise<void> {
 
   console.log('Datos de demostración creados o actualizados.');
   console.log(`Hospital: ${hospital.name} (${hospital.code})`);
-  console.log('Usuarios: clinica.admin, recepcion.demo, doctor.roberto, doctor.sofia');
+  console.log(
+    'Usuarios: clinica.admin, recepcion.demo, doctor.roberto, doctor.sofia, paciente.demo',
+  );
+  console.log(
+    'El usuario paciente.demo está vinculado a los pacientes María González y Juan Pérez.',
+  );
   console.log('La contraseña es la indicada en SEED_DEMO_PASSWORD o SEED_ADMIN_PASSWORD.');
 }
 

@@ -47,7 +47,7 @@ Esta sección permite a cualquier agente identificar **qué existe realmente** y
 | Estilos | 🟡 Parcial | Tailwind CSS v4 compilado con `@tailwindcss/vite` (sin CDN) |
 | Navegación | 🟡 Parcial | Vue Router con `/`, `/login`, `/portal/paciente` y `/portal/clinica`; los portales del paciente e institucional consumen la API real |
 | TypeScript | 🟡 Parcial | Backend y capa de autenticación frontend en TypeScript; vistas heredadas en JavaScript |
-| Backend / API REST | 🟡 Parcial | `backend/` NestJS con auth, users, pacientes (portal) y citas (consulta institucional y portal del paciente con cancelar/reprogramar); profesionales y horarios pendientes |
+| Backend / API REST | 🟡 Parcial | `backend/` NestJS con auth, users, pacientes (portal) y citas (consulta institucional, disponibilidad y portal del paciente con agendar/cancelar/reprogramar); módulos administrativos de profesionales y horarios pendientes |
 | Base de datos | 🟡 Esquema + migración | `backend/prisma/schema.prisma` y migraciones con exclusión GiST y asignaciones profesional-hospital |
 | Autenticación / autorización | 🟡 Base | JWT + Argon2id + RBAC en auth/users; pruebas de alcance institucional pendientes |
 | Pruebas | 🟡 Parcial | `npm test` (Jest) con pruebas unitarias de `AuthService` y `AppointmentsService` |
@@ -56,8 +56,8 @@ Esta sección permite a cualquier agente identificar **qué existe realmente** y
 **Estado del prototipo:**
 
 - El inicio de sesión (`/login`) consume `POST /api/v1/auth/login`, conserva el token en `sessionStorage` y restaura la sesión con `GET /api/v1/auth/me`.
-- El flujo de reserva (`BookingModal`) es visual: no persiste datos ni llama a una API.
-- El portal del paciente (`/portal/paciente`) consume `GET /api/v1/patients/me` y `GET /api/v1/appointments/me`, con cancelación y reprogramación reales.
+- El modal de reserva del landing (`BookingModal`) sigue siendo visual; la reserva persistente se realiza desde el portal del paciente.
+- El portal del paciente (`/portal/paciente`) consume `GET /api/v1/patients/me` y `GET /api/v1/appointments/me`, con agendamiento, cancelación y reprogramación reales. El flujo de reserva permite elegir clínica, especialidad, profesional, fecha y turno disponible, y muestra la clínica seleccionada en el resumen y en el comprobante.
 - El portal institucional (`/portal/clinica`) consume `GET /api/v1/appointments` con alcance por hospital; las secciones de pacientes, sala de espera, personal, reportes y configuración siguen usando vistas heredadas.
 - Para cargar datos de demostración en desarrollo, ejecutar `npx ts-node prisma/seed-demo.ts` dentro de `backend/` después de `npm run prisma:seed` (requiere `SEED_DEMO_PASSWORD` o `SEED_ADMIN_PASSWORD`).
 

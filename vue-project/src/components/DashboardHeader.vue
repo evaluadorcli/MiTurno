@@ -43,6 +43,14 @@ const notifications = [
 
     <!-- Right Side Actions -->
     <div class="flex items-center space-x-4 relative">
+      <RouterLink
+        :to="{ name: 'patient-book-appointment' }"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors shadow-sm"
+      >
+        <span class="text-base leading-none">+</span>
+        <span class="hidden sm:inline">Agendar cita</span>
+      </RouterLink>
+
       <!-- Notifications dropdown -->
       <div class="relative">
         <button 

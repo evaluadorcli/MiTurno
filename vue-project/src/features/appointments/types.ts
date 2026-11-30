@@ -57,6 +57,43 @@ export interface AppointmentsPage {
   }
 }
 
+export interface AvailabilityHospital {
+  id: string
+  name: string
+  code: string
+  address: string
+  phone: string | null
+  professionalsCount: number
+}
+
+export interface AvailabilityProfessional {
+  id: string
+  firstName: string
+  lastName: string
+  specialty: {
+    id: string
+    name: string
+  }
+}
+
+export interface AvailabilitySlot {
+  startsAt: string
+  endsAt: string
+}
+
+export interface AvailabilitySlots {
+  date: string
+  slots: AvailabilitySlot[]
+}
+
+export interface CreateMyAppointmentPayload {
+  patientId: string
+  hospitalId: string
+  professionalId: string
+  startsAt: string
+  reason?: string
+}
+
 export const ACTIVE_STATUSES: AppointmentStatus[] = [
   'PENDING',
   'SCHEDULED',
