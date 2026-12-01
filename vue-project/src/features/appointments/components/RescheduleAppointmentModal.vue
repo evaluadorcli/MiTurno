@@ -10,6 +10,7 @@ import {
   managuaInputToIso,
   toManaguaInputValue,
 } from '../utils/appointment-format'
+import IconClose from '~icons/mdi/close'
 
 const props = withDefaults(
   defineProps<{
@@ -85,7 +86,9 @@ function onSubmit(): void {
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-100">
       <div class="bg-gray-900 px-6 py-4 text-white flex items-center justify-between">
         <h3 class="font-bold text-lg">Reprogramar cita</h3>
-        <button class="text-gray-400 hover:text-white p-1" @click="emit('close')">✕</button>
+        <button class="text-gray-400 hover:text-white p-1" aria-label="Cerrar" @click="emit('close')">
+          <IconClose class="h-5 w-5" />
+        </button>
       </div>
 
       <form class="p-6 space-y-5" @submit.prevent="onSubmit">

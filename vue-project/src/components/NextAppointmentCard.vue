@@ -1,5 +1,8 @@
 <script setup>
 import BaseButton from '@/components/BaseButton.vue'
+import IconCalendarMonthOutline from '~icons/mdi/calendar-month-outline'
+import IconClockOutline from '~icons/mdi/clock-outline'
+import IconMapMarkerOutline from '~icons/mdi/map-marker-outline'
 
 defineProps({
   appointment: {
@@ -30,15 +33,15 @@ defineEmits(['view-details', 'reschedule', 'cancel'])
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 text-sm text-emerald-100">
           <div class="flex items-center space-x-2">
-            <span>📅</span>
+            <IconCalendarMonthOutline class="h-4 w-4 shrink-0" />
             <span>{{ appointment.date }}</span>
           </div>
           <div class="flex items-center space-x-2">
-            <span>⏰</span>
+            <IconClockOutline class="h-4 w-4 shrink-0" />
             <span>{{ appointment.time }}</span>
           </div>
           <div class="flex items-center space-x-2">
-            <span>📍</span>
+            <IconMapMarkerOutline class="h-4 w-4 shrink-0" />
             <span>{{ appointment.clinic }}</span>
           </div>
         </div>

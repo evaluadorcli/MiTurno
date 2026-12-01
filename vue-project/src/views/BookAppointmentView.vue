@@ -17,6 +17,7 @@ import {
   formatAppointmentDate,
   formatAppointmentTime,
 } from '@/features/appointments/utils/appointment-format'
+import IconCheckBold from '~icons/mdi/check-bold'
 
 const { create } = useMyAppointments()
 
@@ -301,8 +302,8 @@ function errorMessage(exception: unknown, fallback: string): string {
   <div class="space-y-6 pb-12">
     <div v-if="created" class="max-w-2xl mx-auto bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
       <div class="bg-gradient-to-r from-emerald-600 to-teal-700 px-6 py-8 text-white text-center">
-        <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center text-3xl font-bold mx-auto">
-          ✓
+        <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto">
+          <IconCheckBold class="h-8 w-8" />
         </div>
         <h2 class="mt-4 text-2xl font-black tracking-tight">¡Cita agendada correctamente!</h2>
         <p class="mt-1 text-sm text-emerald-100">Tu turno quedó registrado en la clínica seleccionada.</p>
