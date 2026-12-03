@@ -1,5 +1,8 @@
 <script setup>
 import { ref } from 'vue'
+import IconMagnify from '~icons/mdi/magnify'
+import IconBellOutline from '~icons/mdi/bell-outline'
+import IconPlus from '~icons/mdi/plus'
 
 defineProps({
   userName: {
@@ -13,6 +16,10 @@ defineProps({
   roleLabel: {
     type: String,
     default: 'Administrador'
+  },
+  canCreateAppointment: {
+    type: Boolean,
+    default: true
   }
 })
 
@@ -39,7 +46,9 @@ const alerts = [
 
       <!-- Global Search -->
       <div class="relative w-full max-w-md hidden sm:block">
-        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">🔍</span>
+        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
+          <IconMagnify class="h-5 w-5" />
+        </span>
         <input 
           type="text" 
           v-model="searchQuery"
@@ -52,11 +61,12 @@ const alerts = [
     <!-- Right Actions -->
     <div class="flex items-center space-x-3">
       <!-- Quick Action Button -->
-      <button 
+      <button
+        v-if="canCreateAppointment"
         @click="$emit('open-new-appointment')"
         class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition-all cursor-pointer hidden md:inline-flex items-center space-x-1.5"
       >
-        <span>+</span>
+        <IconPlus class="h-4 w-4" />
         <span>Nueva Cita</span>
       </button>
 
@@ -67,7 +77,7 @@ const alerts = [
           class="relative p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 transition-colors cursor-pointer"
           aria-label="Notificaciones"
         >
-          🔔
+          <IconBellOutline class="h-5 w-5" />
           <span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-white"></span>
         </button>
 

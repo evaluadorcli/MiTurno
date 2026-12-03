@@ -1,6 +1,7 @@
 <script setup>
 import { ref, reactive, watch } from 'vue'
 import BaseButton from '@/components/BaseButton.vue'
+import IconCheckBold from '~icons/mdi/check-bold'
 
 const props = defineProps({
   isOpen: {
@@ -184,8 +185,8 @@ function closeModal() {
 
         <!-- Step 4: Success confirmation -->
         <div v-if="step === 4" class="text-center py-6 space-y-4">
-          <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-3xl font-bold">
-            ✓
+          <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+            <IconCheckBold class="h-8 w-8" />
           </div>
           <h4 class="text-xl font-bold text-gray-900">¡Cita Reservada con Éxito!</h4>
           <p class="text-sm text-gray-600 max-w-sm mx-auto">

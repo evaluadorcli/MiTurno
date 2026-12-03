@@ -5,6 +5,7 @@ import DashboardSidebar from '@/components/DashboardSidebar.vue'
 import DashboardHeader from '@/components/DashboardHeader.vue'
 import PatientDashboard from '@/views/PatientDashboard.vue'
 import AppointmentsView from '@/views/AppointmentsView.vue'
+import BookAppointmentView from '@/views/BookAppointmentView.vue'
 import HistoryView from '@/views/HistoryView.vue'
 import ProfileView from '@/views/ProfileView.vue'
 import SettingsView from '@/views/SettingsView.vue'
@@ -22,6 +23,7 @@ const isMobileOpen = ref(false)
 const sectionRoutes: Record<string, { name: string }> = {
   dashboard: { name: 'patient-dashboard' },
   appointments: { name: 'patient-appointments' },
+  'book-appointment': { name: 'patient-book-appointment' },
   history: { name: 'patient-history' },
   profile: { name: 'patient-profile' },
   settings: { name: 'patient-settings' },
@@ -68,6 +70,7 @@ async function handleLogout(): Promise<void> {
       <main class="flex-1 p-4 sm:p-6 lg:p-8">
         <PatientDashboard v-if="currentSection === 'dashboard'" />
         <AppointmentsView v-else-if="currentSection === 'appointments'" />
+        <BookAppointmentView v-else-if="currentSection === 'book-appointment'" />
         <HistoryView v-else-if="currentSection === 'history'" />
         <ProfileView v-else-if="currentSection === 'profile'" />
         <SettingsView v-else-if="currentSection === 'settings'" />

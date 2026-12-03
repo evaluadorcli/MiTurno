@@ -41,6 +41,7 @@ Estas fuentes son las referencias obligatorias del proyecto.
 - Crear pruebas.
 - Actualizar documentación cuando cambie el comportamiento.
 - Utilizar Vue 3, TypeScript y Tailwind CSS en el frontend.
+- Utilizar iconos de Iconify (Material Design Icons) mediante `unplugin-icons` con imports `~icons/mdi/*`. No utilizar emojis como iconos en la interfaz.
 - Utilizar NestJS, Prisma y PostgreSQL en el backend.
 - Mantener los componentes y funcionalidades organizados por dominio.
 - Verificar que los cambios no rompan funcionalidades existentes.

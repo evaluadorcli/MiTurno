@@ -1,8 +1,11 @@
 import {
+  Body,
   Controller,
   Get,
   Param,
   ParseUUIDPipe,
+  Patch,
+  Post,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -17,6 +20,11 @@ import { AuthenticatedUser } from '../../common/interfaces/authenticated-user.in
 import { AppointmentsService } from './appointments.service';
 import { AppointmentsQueryDto } from './dto/appointments-query.dto';
 import { AppointmentsSummaryQueryDto } from './dto/appointments-summary-query.dto';
+import { AvailabilityQueryDto } from './dto/availability-query.dto';
+import { CancelAppointmentDto } from './dto/cancel-appointment.dto';
+import { CreateAppointmentDto } from './dto/create-appointment.dto';
+import { RescheduleAppointmentDto } from './dto/reschedule-appointment.dto';
+import { UpdateAppointmentDto } from './dto/update-appointment.dto';
 
 @ApiTags('appointments')
 @ApiBearerAuth()
@@ -40,6 +48,15 @@ export class AppointmentsController {
     return this.appointmentsService.summary(query, actor);
   }
 
+  @Get('availability')
+  @ResponseMessage('Disponibilidad obtenida correctamente')
+  availability(
+    @Query() query: AvailabilityQueryDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.appointmentsService.availability(query, actor);
+  }
+
   @Get()
   @ResponseMessage('Citas obtenidas correctamente')
   findAll(
@@ -49,6 +66,16 @@ export class AppointmentsController {
     return this.appointmentsService.findAll(query, actor);
   }
 
+  @Post()
+  @Roles(RoleName.SUPER_ADMIN, RoleName.INSTITUTION_ADMIN, RoleName.RECEPTIONIST)
+  @ResponseMessage('Cita creada correctamente')
+  create(
+    @Body() dto: CreateAppointmentDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.appointmentsService.create(dto, actor);
+  }
+
   @Get(':id')
   @ResponseMessage('Cita obtenida correctamente')
   findOne(
@@ -56,5 +83,37 @@ export class AppointmentsController {
     @CurrentUser() actor: AuthenticatedUser,
   ) {
     return this.appointmentsService.findOne(id, actor);
+  }
+
+  @Patch(':id')
+  @ResponseMessage('Cita actualizada correctamente')
+  update(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: UpdateAppointmentDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.appointmentsService.updateStatus(id, dto, actor);
+  }
+
+  @Post(':id/cancel')
+  @Roles(RoleName.SUPER_ADMIN, RoleName.INSTITUTION_ADMIN, RoleName.RECEPTIONIST)
+  @ResponseMessage('Cita cancelada correctamente')
+  cancel(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: CancelAppointmentDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.appointmentsService.cancel(id, dto, actor);
+  }
+
+  @Post(':id/reschedule')
+  @Roles(RoleName.SUPER_ADMIN, RoleName.INSTITUTION_ADMIN, RoleName.RECEPTIONIST)
+  @ResponseMessage('Cita reprogramada correctamente')
+  reschedule(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: RescheduleAppointmentDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.appointmentsService.reschedule(id, dto, actor);
   }
 }

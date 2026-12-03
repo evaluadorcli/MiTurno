@@ -1,5 +1,14 @@
 <script setup>
 import { computed } from 'vue'
+import IconViewDashboardOutline from '~icons/mdi/view-dashboard-outline'
+import IconCalendarMonthOutline from '~icons/mdi/calendar-month-outline'
+import IconClipboardCheckOutline from '~icons/mdi/clipboard-check-outline'
+import IconAccountGroupOutline from '~icons/mdi/account-group-outline'
+import IconTimerSand from '~icons/mdi/timer-sand'
+import IconStethoscope from '~icons/mdi/stethoscope'
+import IconChartLine from '~icons/mdi/chart-line'
+import IconCogOutline from '~icons/mdi/cog-outline'
+import IconClose from '~icons/mdi/close'
 
 const props = defineProps({
   currentView: {
@@ -33,14 +42,14 @@ const initials = computed(() => {
 })
 
 const navItems = [
-  { id: 'dashboard', label: 'Dashboard', icon: '📊' },
-  { id: 'agenda', label: 'Agenda', icon: '📅' },
-  { id: 'appointments', label: 'Citas', icon: '📝' },
-  { id: 'patients', label: 'Pacientes', icon: '👥' },
-  { id: 'waiting-room', label: 'Sala de espera', icon: '⏳' },
-  { id: 'staff', label: 'Médicos y personal', icon: '🩺' },
-  { id: 'reports', label: 'Reportes', icon: '📈' },
-  { id: 'settings', label: 'Configuración', icon: '⚙️' }
+  { id: 'dashboard', label: 'Dashboard', icon: IconViewDashboardOutline },
+  { id: 'agenda', label: 'Agenda', icon: IconCalendarMonthOutline },
+  { id: 'appointments', label: 'Citas', icon: IconClipboardCheckOutline },
+  { id: 'patients', label: 'Pacientes', icon: IconAccountGroupOutline },
+  { id: 'waiting-room', label: 'Sala de espera', icon: IconTimerSand },
+  { id: 'staff', label: 'Médicos y personal', icon: IconStethoscope },
+  { id: 'reports', label: 'Reportes', icon: IconChartLine },
+  { id: 'settings', label: 'Configuración', icon: IconCogOutline }
 ]
 </script>
 
@@ -60,8 +69,8 @@ const navItems = [
           <span class="text-[11px] font-semibold text-blue-600 uppercase tracking-wider">{{ hospitalName }}</span>
         </div>
       </div>
-      <button @click="$emit('close-mobile')" class="lg:hidden text-gray-400 hover:text-gray-600">
-        ✕
+      <button @click="$emit('close-mobile')" class="lg:hidden text-gray-400 hover:text-gray-600" aria-label="Cerrar menú">
+        <IconClose class="h-5 w-5" />
       </button>
     </div>
 
@@ -78,7 +87,7 @@ const navItems = [
             : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
         ]"
       >
-        <span class="text-lg">{{ item.icon }}</span>
+        <component :is="item.icon" class="h-5 w-5 shrink-0" />
         <span>{{ item.label }}</span>
       </button>
     </nav>

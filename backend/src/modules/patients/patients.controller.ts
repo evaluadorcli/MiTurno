@@ -1,4 +1,14 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
@@ -7,19 +17,63 @@ import { RoleName } from '../../common/enums/role.enum';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface';
+import { CreatePatientDto } from './dto/create-patient.dto';
+import { PatientsQueryDto } from './dto/patients-query.dto';
+import { UpdatePatientDto } from './dto/update-patient.dto';
 import { PatientsService } from './patients.service';
 
 @ApiTags('patients')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(RoleName.PATIENT)
 @Controller('patients')
 export class PatientsController {
   constructor(private readonly patientsService: PatientsService) {}
 
   @Get('me')
+  @Roles(RoleName.PATIENT)
   @ResponseMessage('Paciente obtenido correctamente')
   findMine(@CurrentUser() user: AuthenticatedUser) {
     return this.patientsService.findMine(user.id);
+  }
+
+  @Post()
+  @Roles(RoleName.SUPER_ADMIN, RoleName.INSTITUTION_ADMIN, RoleName.RECEPTIONIST)
+  @ResponseMessage('Paciente registrado correctamente')
+  create(@Body() dto: CreatePatientDto) {
+    return this.patientsService.create(dto);
+  }
+
+  @Get()
+  @Roles(
+    RoleName.SUPER_ADMIN,
+    RoleName.INSTITUTION_ADMIN,
+    RoleName.RECEPTIONIST,
+    RoleName.DOCTOR,
+  )
+  @ResponseMessage('Pacientes obtenidos correctamente')
+  findAll(@Query() query: PatientsQueryDto) {
+    return this.patientsService.findAll(query);
+  }
+
+  @Get(':id')
+  @Roles(
+    RoleName.SUPER_ADMIN,
+    RoleName.INSTITUTION_ADMIN,
+    RoleName.RECEPTIONIST,
+    RoleName.DOCTOR,
+  )
+  @ResponseMessage('Paciente obtenido correctamente')
+  findOne(@Param('id', new ParseUUIDPipe()) id: string) {
+    return this.patientsService.findOne(id);
+  }
+
+  @Patch(':id')
+  @Roles(RoleName.SUPER_ADMIN, RoleName.INSTITUTION_ADMIN, RoleName.RECEPTIONIST)
+  @ResponseMessage('Paciente actualizado correctamente')
+  update(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: UpdatePatientDto,
+  ) {
+    return this.patientsService.update(id, dto);
   }
 }

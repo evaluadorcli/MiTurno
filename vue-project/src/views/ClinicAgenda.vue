@@ -6,6 +6,10 @@ const props = defineProps({
   appointments: {
     type: Array,
     required: true
+  },
+  canCreate: {
+    type: Boolean,
+    default: true
   }
 })
 
@@ -35,6 +39,7 @@ const dayAppointments = computed(() =>
           class="px-3 py-1.5 bg-white border border-gray-200 rounded-xl text-sm font-medium"
         />
         <button
+          v-if="canCreate"
           @click="$emit('new-appointment')"
           class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-xl"
         >

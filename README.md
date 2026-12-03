@@ -30,36 +30,38 @@
 
 ---
 
-> **Estado:** MiTurno está en desarrollo activo. El repositorio contiene el frontend en Vue 3 + TypeScript con inicio de sesión y la base del backend (NestJS + Prisma + PostgreSQL) con autenticación, gestión de usuarios, consulta de pacientes y citas (portal del paciente con cancelación/reprogramación y portal institucional con consulta por hospital); profesionales y horarios están pendientes. Este README es el índice operativo del proyecto; la documentación especializada vive en los documentos enlazados.
+> **Estado:** MiTurno está en desarrollo activo. El repositorio contiene el frontend en Vue 3 + TypeScript con inicio de sesión y la base del backend (NestJS + Prisma + PostgreSQL) con autenticación, gestión de usuarios, pacientes, profesionales, horarios y citas. El portal del paciente permite agendar, consultar, cancelar y reprogramar; el portal institucional permite consultar, crear, gestionar, cancelar y reprogramar citas, además de consultar la disponibilidad y registrar pacientes. La configuración de horarios existe en la API pero aún no tiene interfaz dedicada. Este README es el índice operativo del proyecto; la documentación especializada vive en los documentos enlazados.
 
 ---
 
 ## Estado actual del proyecto
 
-> Última revisión: 2026-11-26
+> Última revisión: 2026-11-29
 
 Esta sección permite a cualquier agente identificar **qué existe realmente** y **qué falta**. No asumir que una funcionalidad está implementada porque aparezca en la documentación.
 
 | Área | Estado | Evidencia |
 |---|---|---|
 | Documentación | ✅ Completa (v1.0) | `CONTEXT.md`, `PRD.md`, `ARCHITECTURE.md`, `SPEC.md`, `SECURITY.md`, `AGENTS.md` |
-| Frontend | 🟡 Prototipo | `vue-project/` en Vue 3 + TypeScript; login implementado y portales heredados en JavaScript |
+| Frontend | 🟡 Prototipo | `vue-project/` en Vue 3 + TypeScript; login, citas institucionales, creación con disponibilidad, directorio y registro de pacientes implementados |
 | Estilos | 🟡 Parcial | Tailwind CSS v4 compilado con `@tailwindcss/vite` (sin CDN) |
 | Navegación | 🟡 Parcial | Vue Router con `/`, `/login`, `/portal/paciente` y `/portal/clinica`; los portales del paciente e institucional consumen la API real |
-| TypeScript | 🟡 Parcial | Backend y capa de autenticación frontend en TypeScript; vistas heredadas en JavaScript |
-| Backend / API REST | 🟡 Parcial | `backend/` NestJS con auth, users, pacientes (portal) y citas (consulta institucional y portal del paciente con cancelar/reprogramar); profesionales y horarios pendientes |
+| TypeScript | 🟡 Parcial | Backend y módulos principales del frontend en TypeScript; vistas heredadas de personal, reportes y configuración en JavaScript |
+| Backend / API REST | 🟡 Parcial | `backend/` NestJS con auth, users, pacientes, profesionales, horarios y citas (consulta institucional, creación, disponibilidad, estados, cancelación/reprogramación y portal del paciente con agendar/cancelar/reprogramar) |
 | Base de datos | 🟡 Esquema + migración | `backend/prisma/schema.prisma` y migraciones con exclusión GiST y asignaciones profesional-hospital |
 | Autenticación / autorización | 🟡 Base | JWT + Argon2id + RBAC en auth/users; pruebas de alcance institucional pendientes |
-| Pruebas | 🟡 Parcial | `npm test` (Jest) con pruebas unitarias de `AuthService` y `AppointmentsService` |
+| Pruebas | 🟡 Parcial | `npm test` (Jest) con pruebas unitarias de `AuthService`, `AppointmentsService`, `PatientsService`, `ProfessionalsService` y `SchedulesService` |
 | CI/CD / Docker | 🟡 Docker local | `backend/Dockerfile` y `docker-compose.yml`; CI pendiente |
 
 **Estado del prototipo:**
 
 - El inicio de sesión (`/login`) consume `POST /api/v1/auth/login`, conserva el token en `sessionStorage` y restaura la sesión con `GET /api/v1/auth/me`.
-- El flujo de reserva (`BookingModal`) es visual: no persiste datos ni llama a una API.
-- El portal del paciente (`/portal/paciente`) consume `GET /api/v1/patients/me` y `GET /api/v1/appointments/me`, con cancelación y reprogramación reales.
-- El portal institucional (`/portal/clinica`) consume `GET /api/v1/appointments` con alcance por hospital; las secciones de pacientes, sala de espera, personal, reportes y configuración siguen usando vistas heredadas.
-- Para cargar datos de demostración en desarrollo, ejecutar `npx ts-node prisma/seed-demo.ts` dentro de `backend/` después de `npm run prisma:seed` (requiere `SEED_DEMO_PASSWORD` o `SEED_ADMIN_PASSWORD`).
+- El modal de reserva del landing (`BookingModal`) sigue siendo visual; la reserva persistente se realiza desde el portal del paciente.
+- El portal del paciente (`/portal/paciente`) consume `GET /api/v1/patients/me` y `GET /api/v1/appointments/me`, con agendamiento, cancelación y reprogramación reales. El flujo de reserva permite elegir clínica, especialidad, profesional, fecha y turno disponible, y muestra la clínica seleccionada en el resumen y en el comprobante.
+- El portal institucional (`/portal/clinica`) consume `GET /api/v1/appointments` con alcance por hospital y permite consultar el detalle con historial, cambiar estados, cancelar, reprogramar y crear citas.
+- La creación institucional de citas usa `GET /api/v1/professionals`, `GET /api/v1/patients`, `GET /api/v1/appointments/availability` y `POST /api/v1/appointments`; el registro de pacientes usa `POST /api/v1/patients` y el directorio `GET /api/v1/patients`.
+- Las secciones de sala de espera, personal, reportes y configuración siguen usando vistas heredadas. La API de horarios (`/api/v1/schedules`) está implementada, pero aún no existe una pantalla para configurarlos.
+- Para cargar datos de demostración en desarrollo, ejecutar `npx ts-node prisma/seed-demo.ts` dentro de `backend/` después de `npm run prisma:seed` (requiere `SEED_DEMO_PASSWORD` o `SEED_ADMIN_PASSWORD`). El seed incluye horarios todos los días, de 08:00 a 12:00 y de 13:00 a 17:00, con turnos de 30 minutos.
 
 **Punto de partida para un agente:**
 
@@ -68,7 +70,7 @@ Esta sección permite a cualquier agente identificar **qué existe realmente** y
 3. No implementar reglas de negocio únicamente en el frontend.
 4. No simular persistencia con datos locales o ficticios.
 5. No crear tablas, relaciones ni endpoints fuera de lo definido en `SPEC.md`.
-6. Siguiente hito del MVP: módulos de profesionales y horarios; migrar progresivamente las vistas heredadas del frontend a TypeScript.
+6. Siguiente hito del MVP: interfaz de configuración de horarios y especialidades; migrar progresivamente las vistas heredadas del frontend a TypeScript.
 
 **Fuente de verdad ante contradicciones:** `PRD.md` → `ARCHITECTURE.md` → `SPEC.md` → código existente. Documentar el conflicto y solicitar decisión antes de improvisar.
 
@@ -85,7 +87,7 @@ Resuelve la gestión manual de agendas, la falta de disponibilidad centralizada 
 - **Mercado inicial:** Nicaragua.
 - **Zona horaria operativa:** `America/Managua`.
 - **Idioma de interfaz:** español.
-- **Actores:** administrador, recepcionista, médico y paciente (portal de autoservicio previsto).
+- **Actores:** administrador, recepcionista, médico y paciente (portal de autoservicio).
 - **Dominio:** salud pública; los datos personales y clínicos son información sensible y requieren controles de acceso y auditoría.
 
 Detalle completo en [`CONTEXT.md`](CONTEXT.md), [`PRD.md`](PRD.md) y [`SECURITY.md`](SECURITY.md).
@@ -97,8 +99,8 @@ Detalle completo en [`CONTEXT.md`](CONTEXT.md), [`PRD.md`](PRD.md) y [`SECURITY.
 - Autenticación: inicio y cierre de sesión, restauración de sesión y protección de rutas.
 - Portal del paciente: panel, citas, historial, perfil y configuración.
 - Portal institucional: panel, agenda, citas, pacientes, sala de espera, personal, reportes y configuración.
-- Flujo de agendamiento y modales de gestión de citas.
-- Formulario de registro de pacientes.
+- Flujo de creación de citas con consulta de disponibilidad y modales de gestión.
+- Directorio y formulario de registro de pacientes conectados a la API.
 - Interfaz responsive.
 
 **Objetivo funcional (backend en progreso):**
@@ -306,7 +308,7 @@ Reglas: UUID como PK/FK, `TIMESTAMPTZ` para instantes, `DATE` para fechas de nac
 
 ## 11. Flujo de la aplicación
 
-**Estado actual:** Vue Router monta `PublicLayout` con `HomeView` en `/` y `LoginView` en `/login`; el login consume la API y redirige al portal según el rol. El portal del paciente (`/portal/paciente`) consume la API real; el portal institucional (`/portal/clinica`) consume `GET /api/v1/appointments` con alcance por hospital.
+**Estado actual:** Vue Router monta `PublicLayout` con `HomeView` en `/` y `LoginView` en `/login`; el login consume la API y redirige al portal según el rol. El portal del paciente (`/portal/paciente`) consume la API real; el portal institucional (`/portal/clinica`) consume `GET /api/v1/appointments` con alcance por hospital y gestiona las citas mediante `PATCH /api/v1/appointments/:id`, `POST /api/v1/appointments/:id/cancel` y `POST /api/v1/appointments/:id/reschedule`.
 
 **Flujo objetivo:**
 
@@ -326,11 +328,12 @@ La API base está implementada en `backend/` (prefijo `/api/v1`). Swagger/OpenAP
 |---|---|---|
 | Autenticación | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` | Implementado |
 | Usuarios | `POST/GET /users`, `GET/PATCH /users/:id` | Implementado (SUPER_ADMIN / INSTITUTION_ADMIN) |
-| Pacientes | `POST/GET /patients`, `GET/PATCH /patients/:id` | Pendiente |
-| Profesionales | `POST/GET /professionals`, `GET/PATCH /professionals/:id` | Pendiente |
+| Pacientes | `POST/GET /patients`, `GET/PATCH /patients/:id` | Implementado (directorio y registro para roles institucionales; `/patients/me` para pacientes) |
+| Profesionales | `GET /professionals`, `GET /professionals/:id` | Implementado (consulta con alcance por hospital); alta y edición pendientes |
 | Especialidades | `POST/GET /specialties`, `GET /specialties/:id` | Pendiente |
-| Horarios | `POST/GET /schedules`, `GET/PATCH /schedules/:id` | Pendiente |
-| Citas | `POST/GET /appointments`, `GET/PATCH /appointments/:id`, `POST /appointments/:id/cancel`, `POST /appointments/:id/reschedule`, `GET /appointments/availability` | Pendiente |
+| Horarios | `POST/GET /schedules`, `GET/PATCH /schedules/:id` | Implementado (API); interfaz pendiente |
+| Citas | `POST/GET /appointments`, `GET/PATCH /appointments/:id`, `GET /appointments/availability`, `POST /appointments/:id/cancel`, `POST /appointments/:id/reschedule` | Implementado (consulta institucional, creación, disponibilidad, estados, cancelación y reprogramación) |
+| Portal del paciente | `GET /appointments/me`, `GET /appointments/me/:id`, `POST /appointments/me`, `POST /appointments/me/:id/cancel`, `POST /appointments/me/:id/reschedule`, `GET /appointments/availability/hospitals`, `GET /appointments/availability/professionals`, `GET /appointments/availability/slots` | Implementado (reserva guiada, cancelación y reprogramación) |
 
 Los contratos se documentan con Swagger/OpenAPI.
 

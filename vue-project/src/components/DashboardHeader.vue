@@ -1,5 +1,8 @@
 <script setup>
 import { ref } from 'vue'
+import IconHandWave from '~icons/mdi/hand-wave'
+import IconBellOutline from '~icons/mdi/bell-outline'
+import IconPlus from '~icons/mdi/plus'
 
 defineProps({
   userName: {
@@ -36,13 +39,24 @@ const notifications = [
         </svg>
       </button>
       <div>
-        <h1 class="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">Hola, {{ userName }} 👋</h1>
+        <h1 class="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">
+          Hola, {{ userName }}
+          <IconHandWave class="inline-block h-6 w-6 text-amber-500 align-text-bottom" />
+        </h1>
         <p class="text-xs sm:text-sm text-gray-500">Bienvenido a tu panel personal de salud</p>
       </div>
     </div>
 
     <!-- Right Side Actions -->
     <div class="flex items-center space-x-4 relative">
+      <RouterLink
+        :to="{ name: 'patient-book-appointment' }"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors shadow-sm"
+      >
+        <IconPlus class="h-4 w-4" />
+        <span class="hidden sm:inline">Agendar cita</span>
+      </RouterLink>
+
       <!-- Notifications dropdown -->
       <div class="relative">
         <button 
@@ -50,7 +64,7 @@ const notifications = [
           class="relative p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 transition-colors"
           aria-label="Notificaciones"
         >
-          🔔
+          <IconBellOutline class="h-5 w-5" />
           <span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-emerald-500 rounded-full ring-2 ring-white"></span>
         </button>
 

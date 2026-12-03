@@ -97,9 +97,17 @@ async function onCancel(reason: string): Promise<void> {
 
 <template>
   <div class="space-y-6 pb-12">
-    <div>
-      <h2 class="text-2xl font-bold text-gray-900">Mis Citas Médicas</h2>
-      <p class="text-sm text-gray-500">Consulta y gestiona tus citas programadas.</p>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-bold text-gray-900">Mis Citas Médicas</h2>
+        <p class="text-sm text-gray-500">Consulta y gestiona tus citas programadas.</p>
+      </div>
+      <RouterLink
+        :to="{ name: 'patient-book-appointment' }"
+        class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition-colors"
+      >
+        + Agendar cita
+      </RouterLink>
     </div>
 
     <div

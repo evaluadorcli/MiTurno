@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import IconTimerOutline from '~icons/mdi/timer-outline'
 
 const waitingPatients = ref([
   { id: 1, name: 'María González', arrivalTime: '09:40 AM', appTime: '10:00 AM', doctor: 'Dr. Roberto Gómez', specialty: 'Cardiología', consultorio: 'Cons. 402', waitTimeMinutes: 35, status: 'En espera' },
@@ -48,10 +49,11 @@ function updateStatus(patient, newStatus) {
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <span :class="[
-              'text-xs font-bold px-2.5 py-1 rounded-full',
+              'text-xs font-bold px-2.5 py-1 rounded-full inline-flex items-center gap-1',
               patient.waitTimeMinutes > 30 ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'
             ]">
-              ⏱️ Espera: {{ patient.waitTimeMinutes }} min
+              <IconTimerOutline class="h-3.5 w-3.5" />
+              Espera: {{ patient.waitTimeMinutes }} min
             </span>
             <span class="text-xs font-semibold text-gray-500">{{ patient.consultorio }}</span>
           </div>

@@ -1,5 +1,13 @@
 import { apiRequest } from '@/services/http'
-import type { Appointment, AppointmentsPage, AppointmentScope } from '../types'
+import type {
+  Appointment,
+  AppointmentsPage,
+  AppointmentScope,
+  AvailabilityHospital,
+  AvailabilityProfessional,
+  AvailabilitySlots,
+  CreateMyAppointmentPayload,
+} from '../types'
 
 interface ListMineParams {
   scope?: AppointmentScope
@@ -25,6 +33,39 @@ function buildQuery(params: ListMineParams): string {
 export const appointmentsService = {
   listMine(params: ListMineParams = {}): Promise<AppointmentsPage> {
     return apiRequest<AppointmentsPage>(`/appointments/me${buildQuery(params)}`)
+  },
+
+  createMine(payload: CreateMyAppointmentPayload): Promise<Appointment> {
+    return apiRequest<Appointment>('/appointments/me', {
+      method: 'POST',
+      body: payload,
+    })
+  },
+
+  listAvailabilityHospitals(): Promise<AvailabilityHospital[]> {
+    return apiRequest<AvailabilityHospital[]>('/appointments/availability/hospitals')
+  },
+
+  listAvailabilityProfessionals(hospitalId: string): Promise<AvailabilityProfessional[]> {
+    const search = new URLSearchParams({ hospitalId })
+    return apiRequest<AvailabilityProfessional[]>(
+      `/appointments/availability/professionals?${search.toString()}`,
+    )
+  },
+
+  listAvailabilitySlots(params: {
+    hospitalId: string
+    professionalId: string
+    date: string
+  }): Promise<AvailabilitySlots> {
+    const search = new URLSearchParams({
+      hospitalId: params.hospitalId,
+      professionalId: params.professionalId,
+      date: params.date,
+    })
+    return apiRequest<AvailabilitySlots>(
+      `/appointments/availability/slots?${search.toString()}`,
+    )
   },
 
   getMine(id: string): Promise<Appointment> {

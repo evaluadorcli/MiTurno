@@ -14,6 +14,29 @@ export interface Patient {
   updatedAt: string
 }
 
+export interface PatientsPage {
+  items: Patient[]
+  meta: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+  }
+}
+
+export interface CreatePatientPayload {
+  firstName: string
+  middleName?: string
+  lastName: string
+  secondLastName?: string
+  nationalId?: string
+  birthDate: string
+  sex?: string
+  phone?: string
+  email?: string
+  address?: string
+}
+
 export function patientFullName(patient: Patient): string {
   return [patient.firstName, patient.middleName, patient.lastName, patient.secondLastName]
     .filter(Boolean)

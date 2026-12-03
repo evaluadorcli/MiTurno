@@ -4,6 +4,18 @@ import { RouterLink, useRouter } from 'vue-router'
 import BaseButton from '@/components/BaseButton.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import { useBookingModal } from '@/features/appointments/composables/useBookingModal'
+import IconAccount from '~icons/mdi/account'
+import IconHospitalBuilding from '~icons/mdi/hospital-building'
+import IconShieldAccount from '~icons/mdi/shield-account'
+import IconHeartPulse from '~icons/mdi/heart-pulse'
+import IconBabyFaceOutline from '~icons/mdi/baby-face-outline'
+import IconShimmer from '~icons/mdi/shimmer'
+import IconStethoscope from '~icons/mdi/stethoscope'
+import IconToothOutline from '~icons/mdi/tooth-outline'
+import IconEyeOutline from '~icons/mdi/eye-outline'
+import IconCheck from '~icons/mdi/check'
+import IconStar from '~icons/mdi/star'
+import IconArrowRight from '~icons/mdi/arrow-right'
 
 const router = useRouter()
 const { open: openBooking } = useBookingModal()
@@ -12,18 +24,18 @@ const searchSpecialty = ref('')
 const searchLocation = ref('')
 
 const portals = [
-  { title: 'Portal del paciente', desc: 'Consulta y gestiona tus citas, historial y perfil personal.', icon: '👤', to: '/portal/paciente', iconClass: 'bg-emerald-50 text-emerald-600', linkClass: 'text-emerald-600' },
-  { title: 'Portal de la clínica', desc: 'Administra agenda, pacientes, personal médico y reportes.', icon: '🏥', to: '/portal/clinica', iconClass: 'bg-blue-50 text-blue-600', linkClass: 'text-blue-600' },
-  { title: 'Administración general', desc: 'Accede a los módulos de supervisión y configuración del sistema.', icon: '🛡️', to: '/portal/admin', iconClass: 'bg-gray-100 text-gray-700', linkClass: 'text-gray-700' }
+  { title: 'Portal del paciente', desc: 'Consulta y gestiona tus citas, historial y perfil personal.', icon: IconAccount, to: '/portal/paciente', iconClass: 'bg-emerald-50 text-emerald-600', linkClass: 'text-emerald-600' },
+  { title: 'Portal de la clínica', desc: 'Administra agenda, pacientes, personal médico y reportes.', icon: IconHospitalBuilding, to: '/portal/clinica', iconClass: 'bg-blue-50 text-blue-600', linkClass: 'text-blue-600' },
+  { title: 'Administración general', desc: 'Accede a los módulos de supervisión y configuración del sistema.', icon: IconShieldAccount, to: '/portal/admin', iconClass: 'bg-gray-100 text-gray-700', linkClass: 'text-gray-700' }
 ]
 
 const specialties = [
-  { id: 1, name: 'Cardiología', icon: '❤️', desc: 'Cuidado integral de tu corazón y sistema circulatorio con especialistas top.', doctorsCount: '12 especialistas' },
-  { id: 2, name: 'Pediatría', icon: '👶', desc: 'Atención cálida y profesional para el crecimiento y salud de tus hijos.', doctorsCount: '15 especialistas' },
-  { id: 3, name: 'Dermatología', icon: '✨', desc: 'Salud de la piel, diagnóstico temprano y tratamientos dermatológicos avanzados.', doctorsCount: '8 especialistas' },
-  { id: 4, name: 'Medicina General', icon: '🩺', desc: 'Consulta primaria, chequeos preventivos y derivación experta.', doctorsCount: '20 especialistas' },
-  { id: 5, name: 'Odontología', icon: '🦷', desc: 'Estética dental, ortodoncia y salud bucal sin dolor ni esperas.', doctorsCount: '10 especialistas' },
-  { id: 6, name: 'Oftalmología', icon: '👁️', desc: 'Exámenes visuales completos, cirugía láser y corrección óptica.', doctorsCount: '9 especialistas' }
+  { id: 1, name: 'Cardiología', icon: IconHeartPulse, desc: 'Cuidado integral de tu corazón y sistema circulatorio con especialistas top.', doctorsCount: '12 especialistas' },
+  { id: 2, name: 'Pediatría', icon: IconBabyFaceOutline, desc: 'Atención cálida y profesional para el crecimiento y salud de tus hijos.', doctorsCount: '15 especialistas' },
+  { id: 3, name: 'Dermatología', icon: IconShimmer, desc: 'Salud de la piel, diagnóstico temprano y tratamientos dermatológicos avanzados.', doctorsCount: '8 especialistas' },
+  { id: 4, name: 'Medicina General', icon: IconStethoscope, desc: 'Consulta primaria, chequeos preventivos y derivación experta.', doctorsCount: '20 especialistas' },
+  { id: 5, name: 'Odontología', icon: IconToothOutline, desc: 'Estética dental, ortodoncia y salud bucal sin dolor ni esperas.', doctorsCount: '10 especialistas' },
+  { id: 6, name: 'Oftalmología', icon: IconEyeOutline, desc: 'Exámenes visuales completos, cirugía láser y corrección óptica.', doctorsCount: '9 especialistas' }
 ]
 
 const steps = [
@@ -33,9 +45,9 @@ const steps = [
 ]
 
 const testimonials = [
-  { name: 'Valeria Martínez', role: 'Paciente verificado', comment: '¡Excelente plataforma! Reservé turno con un cardiólogo en menos de 2 minutos sin tener que llamar por teléfono.', rating: '★★★★★' },
-  { name: 'Dr. Esteban Ruiz', role: 'Médico Pediatra', comment: 'MiTurno ha optimizado la gestión de mi consultorio médico, reduciendo ausencias y mejorando la atención a mis pacientes.', rating: '★★★★★' },
-  { name: 'Lucas Giménez', role: 'Paciente verificado', comment: 'La interfaz es súper limpia e intuitiva. Los recordatorios automáticos me salvan siempre.', rating: '★★★★★' }
+  { name: 'Valeria Martínez', role: 'Paciente verificado', comment: '¡Excelente plataforma! Reservé turno con un cardiólogo en menos de 2 minutos sin tener que llamar por teléfono.', rating: 5 },
+  { name: 'Dr. Esteban Ruiz', role: 'Médico Pediatra', comment: 'MiTurno ha optimizado la gestión de mi consultorio médico, reduciendo ausencias y mejorando la atención a mis pacientes.', rating: 5 },
+  { name: 'Lucas Giménez', role: 'Paciente verificado', comment: 'La interfaz es súper limpia e intuitiva. Los recordatorios automáticos me salvan siempre.', rating: 5 }
 ]
 
 const faqs = [
@@ -141,12 +153,12 @@ function goTo(path) {
             class="group bg-gray-50 p-6 rounded-2xl border border-gray-100 hover:shadow-lg hover:-translate-y-0.5 transition-all"
           >
             <div :class="['w-12 h-12 rounded-2xl flex items-center justify-center text-2xl', portal.iconClass]">
-              {{ portal.icon }}
+              <component :is="portal.icon" class="h-6 w-6" />
             </div>
             <h3 class="mt-4 text-lg font-bold text-gray-900">{{ portal.title }}</h3>
             <p class="mt-1 text-sm text-gray-600 leading-relaxed">{{ portal.desc }}</p>
-            <span :class="['mt-4 inline-flex items-center text-sm font-semibold group-hover:translate-x-1 transition-transform', portal.linkClass]">
-              Ingresar &rarr;
+            <span :class="['mt-4 inline-flex items-center gap-1 text-sm font-semibold group-hover:translate-x-1 transition-transform', portal.linkClass]">
+              Ingresar <IconArrowRight class="h-4 w-4" />
             </span>
           </RouterLink>
         </div>
@@ -171,15 +183,15 @@ function goTo(path) {
           >
             <div class="space-y-4">
               <div class="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center text-3xl group-hover:scale-110 transition-transform">
-                {{ spec.icon }}
+                <component :is="spec.icon" class="h-7 w-7 text-emerald-600" />
               </div>
               <h3 class="text-xl font-bold text-gray-900">{{ spec.name }}</h3>
               <p class="text-sm text-gray-600 leading-relaxed">{{ spec.desc }}</p>
             </div>
             <div class="pt-6 mt-6 border-t border-gray-100 flex items-center justify-between">
               <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">{{ spec.doctorsCount }}</span>
-              <span class="text-sm font-bold text-emerald-600 group-hover:translate-x-1 transition-transform inline-flex items-center">
-                Reservar turno &rarr;
+              <span class="text-sm font-bold text-emerald-600 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
+                Reservar turno <IconArrowRight class="h-4 w-4" />
               </span>
             </div>
           </div>
@@ -202,7 +214,9 @@ function goTo(path) {
 
             <div class="space-y-4 pt-2">
               <div class="flex items-start space-x-4">
-                <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold flex-shrink-0">✓</div>
+                <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold flex-shrink-0">
+                  <IconCheck class="h-4 w-4" />
+                </div>
                 <div>
                   <h4 class="font-bold text-gray-900">Agenda 24/7 en tiempo real</h4>
                   <p class="text-sm text-gray-600">Reserva turnos a cualquier hora del día desde cualquier dispositivo.</p>
@@ -210,7 +224,9 @@ function goTo(path) {
               </div>
 
               <div class="flex items-start space-x-4">
-                <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold flex-shrink-0">✓</div>
+                <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold flex-shrink-0">
+                  <IconCheck class="h-4 w-4" />
+                </div>
                 <div>
                   <h4 class="font-bold text-gray-900">Recordatorios automáticos</h4>
                   <p class="text-sm text-gray-600">Notificaciones inteligentes para que nunca olvides una cita importante.</p>
@@ -218,7 +234,9 @@ function goTo(path) {
               </div>
 
               <div class="flex items-start space-x-4">
-                <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold flex-shrink-0">✓</div>
+                <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold flex-shrink-0">
+                  <IconCheck class="h-4 w-4" />
+                </div>
                 <div>
                   <h4 class="font-bold text-gray-900">Historial y seguimiento médico</h4>
                   <p class="text-sm text-gray-600">Accede a tus citas pasadas y futuras de manera organizada y segura.</p>
@@ -274,7 +292,9 @@ function goTo(path) {
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div v-for="(t, index) in testimonials" :key="index" class="bg-gray-50 p-8 rounded-2xl border border-gray-100 space-y-4 flex flex-col justify-between">
             <div class="space-y-3">
-              <div class="text-amber-400 text-lg tracking-wider">{{ t.rating }}</div>
+              <div class="flex gap-0.5 text-amber-400">
+                <IconStar v-for="star in t.rating" :key="star" class="h-4 w-4" />
+              </div>
               <p class="text-gray-700 italic text-sm leading-relaxed">"{{ t.comment }}"</p>
             </div>
             <div class="pt-4 border-t border-gray-200">

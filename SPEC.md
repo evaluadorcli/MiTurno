@@ -368,6 +368,25 @@ Los estados CANCELLED, COMPLETED y NO_SHOW no bloquean nuevas reservas.
 
 La política definitiva de transición de estados debe centralizarse en AppointmentService.
 
+Política implementada por el portal institucional:
+
+| Estado actual | Estados destino permitidos |
+|---|---|
+| PENDING | SCHEDULED, CONFIRMED |
+| SCHEDULED | CONFIRMED, NO_SHOW |
+| CONFIRMED | IN_PROGRESS, NO_SHOW |
+| IN_PROGRESS | COMPLETED, NO_SHOW |
+| COMPLETED | — |
+| CANCELLED | — |
+| NO_SHOW | — |
+
+- La cancelación se realiza mediante `POST /api/v1/appointments/:id/cancel`; no se acepta CANCELLED en la actualización de estado.
+- `INSTITUTION_ADMIN` y `RECEPTIONIST` pueden consultar, reprogramar y cancelar citas de su institución.
+- `DOCTOR` solo puede actualizar el estado de atención de sus propias citas hacia `IN_PROGRESS`, `COMPLETED` o `NO_SHOW`.
+- `SUPER_ADMIN` conserva acceso global.
+- Las respuestas de consulta incluyen `createdBy` y el detalle incluye `history.changedBy` para identificar quién registró la cita y quién realizó cada cambio.
+- La API devuelve `allowedTransitions` en el detalle para que la interfaz presente únicamente las acciones válidas; la autorización definitiva permanece en el backend.
+
 ### 3.10 Tabla: appointment_history
 
 Registra los cambios de estado de una cita.
@@ -537,6 +556,16 @@ Debe registrar:
 
 Debe ejecutarse de forma transaccional.
 
+### Reserva de citas desde el portal del paciente
+
+1. El usuario `PATIENT` solo puede reservar para pacientes vinculados mediante `user_patients`.
+2. La clínica y el profesional deben estar activos, y la asignación `professional_hospitals` debe estar habilitada.
+3. El inicio de la cita debe estar en el futuro, dentro de un horario activo de `schedules` y alineado con `slot_duration_minutes`.
+4. El fin de la cita se calcula en el backend a partir de la duración del turno.
+5. La cita se crea con estado `SCHEDULED` dentro de una transacción y registra su historial inicial en `appointment_history`.
+6. La restricción de exclusión `appointments_no_overlap` sigue siendo la protección final ante solicitudes concurrentes.
+7. La cita conserva `hospital_id` como snapshot histórico del lugar donde se atenderá.
+
 ## 7. API REST
 
 Prefijo obligatorio:
@@ -599,7 +628,7 @@ PATCH /api/v1/appointments/:id
 POST /api/v1/appointments/:id/cancel
 POST /api/v1/appointments/:id/reschedule
 
-GET /api/v1/appointments/availability
+GET  /api/v1/appointments/availability?professionalId=:professionalId&date=YYYY-MM-DD
 ```
 
 ### Portal del paciente
@@ -610,9 +639,22 @@ Requieren autenticación con rol `PATIENT` y solo operan sobre los pacientes vin
 GET  /api/v1/patients/me
 GET  /api/v1/appointments/me
 GET  /api/v1/appointments/me/:id
+POST /api/v1/appointments/me
 POST /api/v1/appointments/me/:id/cancel
 POST /api/v1/appointments/me/:id/reschedule
 ```
+
+### Disponibilidad para el portal del paciente
+
+Requieren autenticación con rol `PATIENT`. Permiten construir el flujo guiado de reserva: clínica, profesional, fecha y turno disponible.
+
+```text
+GET /api/v1/appointments/availability/hospitals
+GET /api/v1/appointments/availability/professionals?hospitalId=:hospitalId
+GET /api/v1/appointments/availability/slots?hospitalId=:hospitalId&professionalId=:professionalId&date=YYYY-MM-DD
+```
+
+`slots` calcula los turnos libres a partir de `schedules`, la duración del turno y las citas activas del profesional. La fecha se interpreta en `America/Managua` y los horarios se devuelven en ISO 8601.
 
 Los contratos de solicitud y respuesta deben documentarse mediante Swagger.
 

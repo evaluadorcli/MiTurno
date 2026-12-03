@@ -1,7 +1,11 @@
 import { computed, ref } from 'vue'
 import { ApiError } from '@/services/http'
 import { appointmentsService } from '../services/appointments.service'
-import type { Appointment, AppointmentScope } from '../types'
+import type {
+  Appointment,
+  AppointmentScope,
+  CreateMyAppointmentPayload,
+} from '../types'
 import { ACTIVE_STATUSES } from '../types'
 
 const items = ref<Appointment[]>([])
@@ -54,6 +58,14 @@ export function useMyAppointments() {
     }
   }
 
+  async function create(payload: CreateMyAppointmentPayload): Promise<Appointment> {
+    const created = await appointmentsService.createMine(payload)
+    if (loaded.value) {
+      replace(created)
+    }
+    return created
+  }
+
   async function cancel(id: string, cancellationReason?: string): Promise<Appointment> {
     const updated = await appointmentsService.cancel(id, cancellationReason)
     replace(updated)
@@ -97,6 +109,7 @@ export function useMyAppointments() {
     past,
     fetchAppointments,
     ensureLoaded,
+    create,
     cancel,
     reschedule,
     reset,

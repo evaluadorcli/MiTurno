@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import IconClose from '~icons/mdi/close'
 
 const doctors = ref([
   { id: 1, name: 'Dr. Roberto Gómez', specialty: 'Cardiología', status: 'En consulta', consultorio: 'Consultorio 402', schedule: '08:00 - 14:00', todayAppointments: 8, avatar: 'RG' },
@@ -84,7 +85,9 @@ function viewDoctorAgenda(doc) {
             <h3 class="font-bold text-base">{{ selectedDoctor.name }}</h3>
             <p class="text-xs text-gray-400">{{ selectedDoctor.specialty }} • {{ selectedDoctor.consultorio }}</p>
           </div>
-          <button @click="selectedDoctor = null" class="text-gray-400 hover:text-white">✕</button>
+          <button @click="selectedDoctor = null" class="text-gray-400 hover:text-white" aria-label="Cerrar">
+            <IconClose class="h-5 w-5" />
+          </button>
         </div>
         <div class="p-6 space-y-4">
           <h4 class="font-bold text-gray-900 text-sm">Citas Programadas para Hoy</h4>

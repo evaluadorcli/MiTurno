@@ -1,5 +1,12 @@
 <script setup>
 import { useBookingModal } from '@/features/appointments/composables/useBookingModal'
+import IconTwitter from '~icons/mdi/twitter'
+import IconLinkedin from '~icons/mdi/linkedin'
+import IconGithub from '~icons/mdi/github'
+import IconMapMarkerOutline from '~icons/mdi/map-marker-outline'
+import IconPhoneOutline from '~icons/mdi/phone-outline'
+import IconEmailOutline from '~icons/mdi/email-outline'
+import IconClockOutline from '~icons/mdi/clock-outline'
 
 const { open: openBooking } = useBookingModal()
 
@@ -21,15 +28,15 @@ const specialties = ['Cardiología', 'Pediatría', 'Dermatología', 'Medicina Ge
           <div class="flex space-x-4 text-emerald-400">
             <a href="#" class="hover:text-white transition-colors">
               <span class="sr-only">Twitter</span>
-              🐦
+              <IconTwitter class="h-5 w-5" />
             </a>
             <a href="#" class="hover:text-white transition-colors">
               <span class="sr-only">LinkedIn</span>
-              💼
+              <IconLinkedin class="h-5 w-5" />
             </a>
             <a href="#" class="hover:text-white transition-colors">
               <span class="sr-only">GitHub</span>
-              🐱
+              <IconGithub class="h-5 w-5" />
             </a>
           </div>
         </div>
@@ -59,10 +66,22 @@ const specialties = ['Cardiología', 'Pediatría', 'Dermatología', 'Medicina Ge
         <div>
           <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Contacto y Soporte</h4>
           <ul class="space-y-2.5 text-sm text-gray-400">
-            <li>📍 Pista Juan Pablo II, Managua, Nicaragua</li>
-            <li>📞 +505 2222-8877</li>
-            <li>✉️ soporte@miturno.com</li>
-            <li>🕒 Lun - Sáb: 8:00 - 20:00</li>
+            <li class="flex items-center gap-2">
+              <IconMapMarkerOutline class="h-4 w-4 shrink-0 text-emerald-400" />
+              Pista Juan Pablo II, Managua, Nicaragua
+            </li>
+            <li class="flex items-center gap-2">
+              <IconPhoneOutline class="h-4 w-4 shrink-0 text-emerald-400" />
+              +505 2222-8877
+            </li>
+            <li class="flex items-center gap-2">
+              <IconEmailOutline class="h-4 w-4 shrink-0 text-emerald-400" />
+              soporte@miturno.com
+            </li>
+            <li class="flex items-center gap-2">
+              <IconClockOutline class="h-4 w-4 shrink-0 text-emerald-400" />
+              Lun - Sáb: 8:00 - 20:00
+            </li>
           </ul>
         </div>
       </div>

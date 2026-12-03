@@ -18,6 +18,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface';
 import { AppointmentsService } from './appointments.service';
 import { CancelAppointmentDto } from './dto/cancel-appointment.dto';
+import { CreateMyAppointmentDto } from './dto/create-my-appointment.dto';
 import { MyAppointmentsQueryDto } from './dto/my-appointments-query.dto';
 import { RescheduleAppointmentDto } from './dto/reschedule-appointment.dto';
 
@@ -28,6 +29,15 @@ import { RescheduleAppointmentDto } from './dto/reschedule-appointment.dto';
 @Controller('appointments/me')
 export class MyAppointmentsController {
   constructor(private readonly appointmentsService: AppointmentsService) {}
+
+  @Post()
+  @ResponseMessage('Cita agendada correctamente')
+  create(
+    @Body() dto: CreateMyAppointmentDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.appointmentsService.createMine(user.id, dto);
+  }
 
   @Get()
   @ResponseMessage('Citas obtenidas correctamente')

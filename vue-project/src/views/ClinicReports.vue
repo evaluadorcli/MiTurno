@@ -1,4 +1,8 @@
 <script setup>
+import IconTrendingUp from '~icons/mdi/trending-up'
+import IconTrendingDown from '~icons/mdi/trending-down'
+import IconHospitalBuilding from '~icons/mdi/hospital-building'
+import IconVideoOutline from '~icons/mdi/video-outline'
 </script>
 
 <template>
@@ -23,7 +27,9 @@
       <div class="bg-white p-6 rounded-3xl shadow-xs border border-gray-100">
         <p class="text-xs font-semibold text-gray-500 uppercase">Tasa de Asistencia</p>
         <h3 class="text-3xl font-black text-emerald-600 mt-2">94.2%</h3>
-        <p class="text-xs text-emerald-700 mt-1">↑ +2.1% vs mes anterior</p>
+        <p class="text-xs text-emerald-700 mt-1 flex items-center gap-1">
+          <IconTrendingUp class="h-3.5 w-3.5" /> +2.1% vs mes anterior
+        </p>
       </div>
       <div class="bg-white p-6 rounded-3xl shadow-xs border border-gray-100">
         <p class="text-xs font-semibold text-gray-500 uppercase">Total Citas del Mes</p>
@@ -33,7 +39,9 @@
       <div class="bg-white p-6 rounded-3xl shadow-xs border border-gray-100">
         <p class="text-xs font-semibold text-gray-500 uppercase">Tiempo Promedio de Espera</p>
         <h3 class="text-3xl font-black text-amber-500 mt-2">14 min</h3>
-        <p class="text-xs text-emerald-600 mt-1">↓ -3 min de optimización</p>
+        <p class="text-xs text-emerald-600 mt-1 flex items-center gap-1">
+          <IconTrendingDown class="h-3.5 w-3.5" /> -3 min de optimización
+        </p>
       </div>
       <div class="bg-white p-6 rounded-3xl shadow-xs border border-gray-100">
         <p class="text-xs font-semibold text-gray-500 uppercase">Nuevos Pacientes</p>
@@ -90,12 +98,12 @@
         <h3 class="font-bold text-gray-900 text-base">Distribución por Tipo de Consulta</h3>
         <div class="grid grid-cols-2 gap-4 pt-2">
           <div class="bg-blue-50 p-4 rounded-2xl text-center">
-            <span class="text-2xl">🏥</span>
+            <IconHospitalBuilding class="h-6 w-6 mx-auto text-blue-600" />
             <h4 class="text-2xl font-black text-blue-900 mt-2">78%</h4>
             <p class="text-xs text-blue-700 font-semibold">Consultas Presenciales</p>
           </div>
           <div class="bg-emerald-50 p-4 rounded-2xl text-center">
-            <span class="text-2xl">💻</span>
+            <IconVideoOutline class="h-6 w-6 mx-auto text-emerald-600" />
             <h4 class="text-2xl font-black text-emerald-900 mt-2">22%</h4>
             <p class="text-xs text-emerald-700 font-semibold">Telemedicina / Virtual</p>
           </div>

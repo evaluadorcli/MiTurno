@@ -1,10 +1,21 @@
 <script setup>
 import { ref, computed } from 'vue'
+import IconCalendarToday from '~icons/mdi/calendar-today'
+import IconCheckCircleOutline from '~icons/mdi/check-circle-outline'
+import IconClockOutline from '~icons/mdi/clock-outline'
+import IconCloseCircleOutline from '~icons/mdi/close-circle-outline'
+import IconSeatOutline from '~icons/mdi/seat-outline'
+import IconStethoscope from '~icons/mdi/stethoscope'
+import IconPlus from '~icons/mdi/plus'
 
 const props = defineProps({
   appointments: {
     type: Array,
     required: true
+  },
+  canCreate: {
+    type: Boolean,
+    default: true
   }
 })
 
@@ -43,7 +54,7 @@ const doctorsCount = computed(
         <div class="bg-white p-5 rounded-2xl shadow-xs border border-gray-100 flex flex-col justify-between">
           <div class="flex items-center justify-between text-gray-500 text-sm font-medium">
             <span>Citas de hoy</span>
-            <span class="text-xl">📅</span>
+            <IconCalendarToday class="h-5 w-5" />
           </div>
           <div class="mt-4">
             <h3 class="text-2xl font-black text-gray-900">{{ totalToday }}</h3>
@@ -54,7 +65,7 @@ const doctorsCount = computed(
         <div class="bg-white p-5 rounded-2xl shadow-xs border border-gray-100 flex flex-col justify-between">
           <div class="flex items-center justify-between text-gray-500 text-sm font-medium">
             <span>Atendidos</span>
-            <span class="text-xl">✅</span>
+            <IconCheckCircleOutline class="h-5 w-5 text-emerald-600" />
           </div>
           <div class="mt-4">
             <h3 class="text-2xl font-black text-emerald-600">{{ attended }}</h3>
@@ -65,7 +76,7 @@ const doctorsCount = computed(
         <div class="bg-white p-5 rounded-2xl shadow-xs border border-gray-100 flex flex-col justify-between">
           <div class="flex items-center justify-between text-gray-500 text-sm font-medium">
             <span>Pendientes</span>
-            <span class="text-xl">⏳</span>
+            <IconClockOutline class="h-5 w-5 text-amber-500" />
           </div>
           <div class="mt-4">
             <h3 class="text-2xl font-black text-amber-500">{{ pending }}</h3>
@@ -76,7 +87,7 @@ const doctorsCount = computed(
         <div class="bg-white p-5 rounded-2xl shadow-xs border border-gray-100 flex flex-col justify-between">
           <div class="flex items-center justify-between text-gray-500 text-sm font-medium">
             <span>Canceladas</span>
-            <span class="text-xl">❌</span>
+            <IconCloseCircleOutline class="h-5 w-5 text-red-500" />
           </div>
           <div class="mt-4">
             <h3 class="text-2xl font-black text-red-500">{{ cancelled }}</h3>
@@ -87,7 +98,7 @@ const doctorsCount = computed(
         <div class="bg-white p-5 rounded-2xl shadow-xs border border-gray-100 flex flex-col justify-between">
           <div class="flex items-center justify-between text-gray-500 text-sm font-medium">
             <span>En espera</span>
-            <span class="text-xl">🪑</span>
+            <IconSeatOutline class="h-5 w-5 text-blue-600" />
           </div>
           <div class="mt-4">
             <h3 class="text-2xl font-black text-blue-600">{{ waiting }}</h3>
@@ -98,7 +109,7 @@ const doctorsCount = computed(
         <div class="bg-white p-5 rounded-2xl shadow-xs border border-gray-100 flex flex-col justify-between">
           <div class="flex items-center justify-between text-gray-500 text-sm font-medium">
             <span>Médicos</span>
-            <span class="text-xl">🩺</span>
+            <IconStethoscope class="h-5 w-5 text-emerald-600" />
           </div>
           <div class="mt-4">
             <h3 class="text-2xl font-black text-gray-900">{{ doctorsCount }}</h3>
@@ -127,8 +138,13 @@ const doctorsCount = computed(
             <option value="Cancelada">Cancelada</option>
             <option value="No asistió">No asistió</option>
           </select>
-          <button @click="$emit('new-appointment')" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-all">
-            + Nueva Cita
+          <button
+            v-if="canCreate"
+            @click="$emit('new-appointment')"
+            class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-all inline-flex items-center gap-1.5"
+          >
+            <IconPlus class="h-4 w-4" />
+            Nueva Cita
           </button>
         </div>
       </div>

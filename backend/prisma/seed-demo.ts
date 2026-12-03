@@ -13,12 +13,23 @@ const PROFESSIONAL_TWO_ID = '33333333-3333-4333-8333-333333333332';
 const PATIENT_ONE_ID = '44444444-4444-4444-8444-444444444441';
 const PATIENT_TWO_ID = '44444444-4444-4444-8444-444444444442';
 const PATIENT_THREE_ID = '44444444-4444-4444-8444-444444444443';
+const PATIENT_USER_ID = '22222222-2222-4222-8222-222222222225';
 
 function at(hours: number, minutes: number, dayOffset = 0): Date {
-  const date = new Date();
-  date.setDate(date.getDate() + dayOffset);
-  date.setHours(hours, minutes, 0, 0);
-  return date;
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Managua',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const date = new Date(`${values.year}-${values.month}-${values.day}T00:00:00.000-06:00`);
+  date.setUTCDate(date.getUTCDate() + dayOffset);
+  return new Date(date.getTime() + (hours * 60 + minutes) * 60_000);
+}
+
+function timeAt(hours: number, minutes: number): Date {
+  return new Date(Date.UTC(1970, 0, 1, hours, minutes));
 }
 
 async function main(): Promise<void> {
@@ -32,10 +43,11 @@ async function main(): Promise<void> {
 
   const passwordHash = await argon2.hash(password);
 
-  const [adminRole, receptionRole, doctorRole] = await Promise.all([
+  const [adminRole, receptionRole, doctorRole, patientRole] = await Promise.all([
     prisma.role.findUniqueOrThrow({ where: { name: 'INSTITUTION_ADMIN' } }),
     prisma.role.findUniqueOrThrow({ where: { name: 'RECEPTIONIST' } }),
     prisma.role.findUniqueOrThrow({ where: { name: 'DOCTOR' } }),
+    prisma.role.findUniqueOrThrow({ where: { name: 'PATIENT' } }),
   ]);
 
   const [cardiology, generalMedicine] = await Promise.all([
@@ -186,6 +198,33 @@ async function main(): Promise<void> {
         hospitalId: hospital.id,
       },
     });
+
+    await prisma.schedule.deleteMany({
+      where: { professionalId: professional.id, hospitalId: hospital.id },
+    });
+
+    await prisma.schedule.createMany({
+      data: Array.from({ length: 7 }, (_, index) => index + 1).flatMap(
+        (dayOfWeek) => [
+          {
+            professionalId: professional.id,
+            hospitalId: hospital.id,
+            dayOfWeek,
+            startTime: timeAt(8, 0),
+            endTime: timeAt(12, 0),
+            slotDurationMinutes: 30,
+          },
+          {
+            professionalId: professional.id,
+            hospitalId: hospital.id,
+            dayOfWeek,
+            startTime: timeAt(13, 0),
+            endTime: timeAt(17, 0),
+            slotDurationMinutes: 30,
+          },
+        ],
+      ),
+    });
   }
 
   const patients = [
@@ -229,6 +268,39 @@ async function main(): Promise<void> {
     });
   }
 
+  const patientUser = await prisma.user.upsert({
+    where: { username: 'paciente.demo' },
+    update: {
+      email: 'paciente.demo@example.com',
+      passwordHash,
+      roleId: patientRole.id,
+      isActive: true,
+    },
+    create: {
+      id: PATIENT_USER_ID,
+      username: 'paciente.demo',
+      email: 'paciente.demo@example.com',
+      passwordHash,
+      roleId: patientRole.id,
+    },
+  });
+
+  for (const patientId of [PATIENT_ONE_ID, PATIENT_TWO_ID]) {
+    await prisma.userPatient.upsert({
+      where: {
+        userId_patientId: {
+          userId: patientUser.id,
+          patientId,
+        },
+      },
+      update: {},
+      create: {
+        userId: patientUser.id,
+        patientId,
+      },
+    });
+  }
+
   const appointments = [
     {
       id: '55555555-5555-4555-8555-555555555551',
@@ -266,7 +338,7 @@ async function main(): Promise<void> {
       id: '55555555-5555-4555-8555-555555555555',
       patientId: PATIENT_TWO_ID,
       professionalId: professionalOne.id,
-      startsAt: at(12, 0),
+      startsAt: at(11, 30),
       status: 'COMPLETED',
       reason: 'Electrocardiograma',
     },
@@ -327,7 +399,15 @@ async function main(): Promise<void> {
 
   console.log('Datos de demostración creados o actualizados.');
   console.log(`Hospital: ${hospital.name} (${hospital.code})`);
-  console.log('Usuarios: clinica.admin, recepcion.demo, doctor.roberto, doctor.sofia');
+  console.log(
+    'Usuarios: clinica.admin, recepcion.demo, doctor.roberto, doctor.sofia, paciente.demo',
+  );
+  console.log(
+    'El usuario paciente.demo está vinculado a los pacientes María González y Juan Pérez.',
+  );
+  console.log(
+    'Horarios: todos los días, 08:00-12:00 y 13:00-17:00 (turnos de 30 minutos)',
+  );
   console.log('La contraseña es la indicada en SEED_DEMO_PASSWORD o SEED_ADMIN_PASSWORD.');
 }
 

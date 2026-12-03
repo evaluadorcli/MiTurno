@@ -1,4 +1,11 @@
-import { ForbiddenException, HttpException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  HttpException,
+  NotFoundException,
+} from '@nestjs/common';
+import { AppointmentStatus } from '../../common/enums/appointment-status.enum';
 import { RoleName } from '../../common/enums/role.enum';
 import { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface';
 import { PrismaService } from '../../database/prisma/prisma.service';
@@ -10,6 +17,7 @@ type AppointmentMock = {
   count: jest.Mock;
   groupBy: jest.Mock;
   findFirst: jest.Mock;
+  update: jest.Mock;
 };
 
 function createService() {
@@ -18,17 +26,33 @@ function createService() {
     count: jest.fn().mockResolvedValue(0),
     groupBy: jest.fn().mockResolvedValue([]),
     findFirst: jest.fn().mockResolvedValue(null),
+    update: jest.fn().mockResolvedValue({}),
+  };
+
+  const appointmentHistory = {
+    create: jest.fn().mockResolvedValue({}),
   };
 
   const prisma = {
     appointment,
+    appointmentHistory,
     $transaction: jest.fn((operations: Promise<unknown>[]) => Promise.all(operations)),
   };
 
   const service = new AppointmentsService(prisma as unknown as PrismaService);
 
-  return { service, appointment };
+  return { service, appointment, appointmentHistory };
 }
+
+const managedAppointment = {
+  id: 'appointment-1',
+  patientId: 'patient-1',
+  professionalId: 'professional-1',
+  hospitalId: 'hospital-1',
+  status: AppointmentStatus.CONFIRMED,
+  startsAt: new Date('2026-12-01T15:00:00.000Z'),
+  endsAt: new Date('2026-12-01T15:30:00.000Z'),
+};
 
 function actor(role: RoleName, hospitalId: string | null = null): AuthenticatedUser {
   return { id: 'user-1', username: 'user', role, hospitalId };
@@ -108,5 +132,197 @@ describe('AppointmentsService', () => {
     await expect(
       service.findOne('missing', actor(RoleName.RECEPTIONIST, 'hospital-1')),
     ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('exposes the transitions allowed for the actor role', async () => {
+    const { service, appointment } = createService();
+    appointment.findFirst.mockResolvedValue({
+      ...managedAppointment,
+      createdBy: { id: 'user-2', username: 'recepcion', role: { name: 'RECEPTIONIST' } },
+      history: [],
+    });
+
+    const result = await service.findOne(
+      'appointment-1',
+      actor(RoleName.RECEPTIONIST, 'hospital-1'),
+    );
+
+    expect(result.allowedTransitions).toEqual([
+      AppointmentStatus.IN_PROGRESS,
+      AppointmentStatus.NO_SHOW,
+    ]);
+  });
+
+  it('rejects transitions that are not allowed from the current status', async () => {
+    const { service, appointment } = createService();
+    appointment.findFirst.mockResolvedValue({
+      ...managedAppointment,
+      status: AppointmentStatus.COMPLETED,
+    });
+
+    await expectHttpError(
+      service.updateStatus(
+        'appointment-1',
+        { status: AppointmentStatus.CONFIRMED },
+        actor(RoleName.RECEPTIONIST, 'hospital-1'),
+      ),
+      BadRequestException,
+      'APPOINTMENT_STATUS_TRANSITION_NOT_ALLOWED',
+    );
+  });
+
+  it('restricts doctors to attention status transitions', async () => {
+    const { service, appointment } = createService();
+    appointment.findFirst.mockResolvedValue({
+      ...managedAppointment,
+      status: AppointmentStatus.PENDING,
+    });
+
+    await expectHttpError(
+      service.updateStatus(
+        'appointment-1',
+        { status: AppointmentStatus.SCHEDULED },
+        actor(RoleName.DOCTOR, 'hospital-1'),
+      ),
+      BadRequestException,
+      'APPOINTMENT_STATUS_TRANSITION_NOT_ALLOWED',
+    );
+  });
+
+  it('updates the status and records who changed it', async () => {
+    const { service, appointment, appointmentHistory } = createService();
+    appointment.findFirst
+      .mockResolvedValueOnce(managedAppointment)
+      .mockResolvedValueOnce({
+        ...managedAppointment,
+        createdBy: { id: 'user-2', username: 'recepcion', role: { name: 'RECEPTIONIST' } },
+        history: [],
+      });
+
+    const result = await service.updateStatus(
+      'appointment-1',
+      { status: AppointmentStatus.IN_PROGRESS, comment: 'Paciente en sala' },
+      actor(RoleName.DOCTOR, 'hospital-1'),
+    );
+
+    expect(appointment.update).toHaveBeenCalledWith({
+      where: { id: 'appointment-1' },
+      data: { status: AppointmentStatus.IN_PROGRESS },
+    });
+    expect(appointmentHistory.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          appointmentId: 'appointment-1',
+          changedById: 'user-1',
+          previousStatus: AppointmentStatus.CONFIRMED,
+          newStatus: AppointmentStatus.IN_PROGRESS,
+          comment: 'Paciente en sala',
+        }),
+      }),
+    );
+    expect(result.id).toBe('appointment-1');
+  });
+
+  it('rejects cancelling an appointment outside the institution scope', async () => {
+    const { service } = createService();
+
+    await expect(
+      service.cancel('appointment-1', {}, actor(RoleName.RECEPTIONIST, 'hospital-1')),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('rejects cancelling an appointment that is already closed', async () => {
+    const { service, appointment } = createService();
+    appointment.findFirst.mockResolvedValue({
+      ...managedAppointment,
+      status: AppointmentStatus.CANCELLED,
+    });
+
+    await expectHttpError(
+      service.cancel(
+        'appointment-1',
+        {},
+        actor(RoleName.RECEPTIONIST, 'hospital-1'),
+      ),
+      BadRequestException,
+      'APPOINTMENT_NOT_CANCELLABLE',
+    );
+  });
+
+  it('cancels an active appointment and records history', async () => {
+    const { service, appointment, appointmentHistory } = createService();
+    appointment.findFirst
+      .mockResolvedValueOnce(managedAppointment)
+      .mockResolvedValueOnce({ ...managedAppointment, status: AppointmentStatus.CANCELLED });
+
+    await service.cancel(
+      'appointment-1',
+      { cancellationReason: 'Profesional no disponible' },
+      actor(RoleName.INSTITUTION_ADMIN, 'hospital-1'),
+    );
+
+    expect(appointment.update).toHaveBeenCalledWith({
+      where: { id: 'appointment-1' },
+      data: {
+        status: AppointmentStatus.CANCELLED,
+        cancellationReason: 'Profesional no disponible',
+      },
+    });
+    expect(appointmentHistory.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          appointmentId: 'appointment-1',
+          changedById: 'user-1',
+          previousStatus: AppointmentStatus.CONFIRMED,
+          newStatus: AppointmentStatus.CANCELLED,
+        }),
+      }),
+    );
+  });
+
+  it('rejects rescheduling when the professional has an overlap', async () => {
+    const { service, appointment } = createService();
+    appointment.findFirst
+      .mockResolvedValueOnce(managedAppointment)
+      .mockResolvedValueOnce({ id: 'appointment-overlap' });
+
+    await expectHttpError(
+      service.reschedule(
+        'appointment-1',
+        {
+          startsAt: '2026-12-02T15:00:00.000Z',
+          endsAt: '2026-12-02T15:30:00.000Z',
+        },
+        actor(RoleName.RECEPTIONIST, 'hospital-1'),
+      ),
+      ConflictException,
+      'APPOINTMENT_CONFLICT',
+    );
+  });
+
+  it('reschedules an active appointment and records history', async () => {
+    const { service, appointment, appointmentHistory } = createService();
+    appointment.findFirst
+      .mockResolvedValueOnce(managedAppointment)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(managedAppointment);
+
+    await service.reschedule(
+      'appointment-1',
+      {
+        startsAt: '2026-12-02T15:00:00.000Z',
+        endsAt: '2026-12-02T15:30:00.000Z',
+      },
+      actor(RoleName.RECEPTIONIST, 'hospital-1'),
+    );
+
+    expect(appointment.update).toHaveBeenCalledWith({
+      where: { id: 'appointment-1' },
+      data: {
+        startsAt: new Date('2026-12-02T15:00:00.000Z'),
+        endsAt: new Date('2026-12-02T15:30:00.000Z'),
+      },
+    });
+    expect(appointmentHistory.create).toHaveBeenCalledTimes(1);
   });
 });
