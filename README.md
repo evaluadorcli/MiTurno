@@ -61,7 +61,7 @@ Esta sección permite a cualquier agente identificar **qué existe realmente** y
 - El portal institucional (`/portal/clinica`) consume `GET /api/v1/appointments` con alcance por hospital y permite consultar el detalle con historial, cambiar estados, cancelar, reprogramar y crear citas.
 - La creación institucional de citas usa `GET /api/v1/professionals`, `GET /api/v1/patients`, `GET /api/v1/appointments/availability` y `POST /api/v1/appointments`; el registro de pacientes usa `POST /api/v1/patients` y el directorio `GET /api/v1/patients`.
 - Las secciones de sala de espera, personal, reportes y configuración siguen usando vistas heredadas. La API de horarios (`/api/v1/schedules`) está implementada, pero aún no existe una pantalla para configurarlos.
-- Para cargar datos de demostración en desarrollo, ejecutar `npx ts-node prisma/seed-demo.ts` dentro de `backend/` después de `npm run prisma:seed` (requiere `SEED_DEMO_PASSWORD` o `SEED_ADMIN_PASSWORD`). El seed incluye horarios todos los días, de 08:00 a 12:00 y de 13:00 a 17:00, con turnos de 30 minutos.
+- Para cargar datos de demostración en desarrollo, ejecutar dentro de `backend/` el comando `set -a; . ./.env; set +a; npx ts-node prisma/seed-demo.ts` después de `npm run prisma:seed` (requiere `SEED_DEMO_PASSWORD` o `SEED_ADMIN_PASSWORD`). El seed incluye horarios todos los días, de 08:00 a 12:00 y de 13:00 a 17:00, con turnos de 30 minutos. Ver [`docs/services.md`](docs/services.md) para usuarios demo y diagnóstico.
 
 **Punto de partida para un agente:**
 
@@ -185,6 +185,7 @@ MiTurno
 │   ├── vite.config.ts
 │   └── package.json
 ├── docs/
+│   ├── services.md         # Servicios, arranque y configuración local
 │   └── database/           # Diagramas y documentación de datos
 │       ├── miturno-er.md
 │       └── miturno-er.drawio
@@ -206,9 +207,12 @@ MiTurno
 - **Node.js** `^20.19.0` o `>=22.12.0`.
 - **npm** (incluido con Node.js).
 - **Git**.
-- **PostgreSQL 16** o Docker para el backend.
+- **PostgreSQL 16**, Docker o Podman para el backend.
 
 ## 8. Instalación
+
+> Guía operativa detallada de servicios, puertos, configuración actual y diagnóstico: [`docs/services.md`](docs/services.md).
+
 
 ```bash
 # 1. Clonar el repositorio
@@ -263,7 +267,7 @@ npm run prisma:seed
 npm run start:dev
 ```
 
-Alternativa con Docker Compose (desde la raíz, con `backend/.env` configurado):
+Alternativa con Docker Compose (desde la raíz; requiere un `.env` raíz con `POSTGRES_USER`, `POSTGRES_PASSWORD` y `POSTGRES_DB`, además de `backend/.env` configurado):
 
 ```bash
 docker compose up --build
