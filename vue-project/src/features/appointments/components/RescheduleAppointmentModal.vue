@@ -1,20 +1,22 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import BaseButton from '@/components/BaseButton.vue'
-import type { Appointment } from '../types'
+import AppAlert from '@/components/ui/AppAlert.vue'
+import AppModal from '@/components/ui/AppModal.vue'
+import { ApiError } from '@/services/http'
+import { appointmentsService } from '../services/appointments.service'
+import type { Appointment, AvailabilitySlot } from '../types'
 import {
-  addMinutesToInputValue,
-  appointmentDurationMinutes,
   formatAppointmentDate,
   formatAppointmentTime,
-  managuaInputToIso,
   toManaguaInputValue,
 } from '../utils/appointment-format'
-import IconClose from '~icons/mdi/close'
+import IconCalendarClock from '~icons/mdi/calendar-clock'
+import IconCheckCircle from '~icons/mdi/check-circle'
+import IconClockOutline from '~icons/mdi/clock-outline'
 
 const props = withDefaults(
   defineProps<{
-    isOpen: boolean
+    open: boolean
     appointment: Appointment | null
     submitting: boolean
     error?: string
@@ -27,124 +29,237 @@ const emit = defineEmits<{
   submit: [payload: { startsAt: string; endsAt: string }]
 }>()
 
-const startInput = ref('')
+const date = ref('')
+const slots = ref<AvailabilitySlot[]>([])
+const selectedStartsAt = ref('')
+const loadingSlots = ref(false)
+const slotsError = ref('')
 const localError = ref('')
+let requestId = 0
 
-const duration = computed(() =>
-  props.appointment ? appointmentDurationMinutes(props.appointment) : 30,
+const minDate = todayInManagua()
+
+const selectedSlot = computed(
+  () => slots.value.find((slot) => slot.startsAt === selectedStartsAt.value) ?? null,
 )
 
-const endInput = computed(() =>
-  startInput.value ? addMinutesToInputValue(startInput.value, duration.value) : '',
-)
-
-const endLabel = computed(() => {
-  if (!endInput.value) {
+const currentLabel = computed(() => {
+  if (!props.appointment) {
     return ''
   }
-  const iso = managuaInputToIso(endInput.value)
-  return `${formatAppointmentDate(iso)} a las ${formatAppointmentTime(iso)}`
+  return `${formatAppointmentDate(props.appointment.startsAt)} · ${formatAppointmentTime(props.appointment.startsAt)}`
+})
+
+const selectedLabel = computed(() => {
+  if (!selectedSlot.value) {
+    return ''
+  }
+  return `${formatAppointmentDate(selectedSlot.value.startsAt)} · ${formatAppointmentTime(selectedSlot.value.startsAt)}`
 })
 
 watch(
-  () => [props.isOpen, props.appointment] as const,
-  ([isOpen, appointment]) => {
-    if (isOpen && appointment) {
-      startInput.value = toManaguaInputValue(appointment.startsAt)
+  () => [props.open, props.appointment] as const,
+  ([open, appointment]) => {
+    if (open && appointment) {
+      date.value = toManaguaInputValue(appointment.startsAt).slice(0, 10)
+      selectedStartsAt.value = ''
       localError.value = ''
+      slotsError.value = ''
+      void loadSlots()
     }
   },
   { immediate: true },
 )
 
-function onSubmit(): void {
-  localError.value = ''
+async function loadSlots(): Promise<void> {
+  const currentRequest = ++requestId
+  slots.value = []
+  selectedStartsAt.value = ''
+  slotsError.value = ''
 
-  if (!startInput.value) {
-    localError.value = 'Selecciona la nueva fecha y hora'
+  if (!props.appointment || !date.value) {
+    loadingSlots.value = false
     return
   }
 
-  const startsAt = managuaInputToIso(startInput.value)
-  if (new Date(startsAt).getTime() <= Date.now()) {
-    localError.value = 'La nueva cita debe programarse en el futuro'
+  loadingSlots.value = true
+
+  try {
+    const result = await appointmentsService.listAvailabilitySlots({
+      hospitalId: props.appointment.hospitalId,
+      professionalId: props.appointment.professionalId,
+      date: date.value,
+    })
+    if (currentRequest === requestId) {
+      slots.value = result.slots
+    }
+  } catch (exception) {
+    if (currentRequest === requestId) {
+      slotsError.value =
+        exception instanceof ApiError
+          ? exception.message
+          : 'No se pudieron consultar los horarios disponibles'
+    }
+  } finally {
+    if (currentRequest === requestId) {
+      loadingSlots.value = false
+    }
+  }
+}
+
+function onDateChange(): void {
+  void loadSlots()
+}
+
+function onSubmit(): void {
+  localError.value = ''
+
+  if (!selectedSlot.value) {
+    localError.value = 'Selecciona un horario disponible'
     return
   }
 
   emit('submit', {
-    startsAt,
-    endsAt: managuaInputToIso(endInput.value),
+    startsAt: selectedSlot.value.startsAt,
+    endsAt: selectedSlot.value.endsAt,
   })
+}
+
+function todayInManagua(): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Managua',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date())
+
+  const values = Object.fromEntries(
+    parts
+      .filter((part) => part.type !== 'literal')
+      .map((part) => [part.type, part.value]),
+  )
+
+  return `${values.year}-${values.month}-${values.day}`
 }
 </script>
 
 <template>
-  <div
-    v-if="isOpen && appointment"
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+  <AppModal
+    :open="open"
+    title="Reprogramar cita"
+    description="Elige una fecha y uno de los horarios disponibles con el mismo profesional."
+    size="md"
+    :close-on-backdrop="!submitting"
+    :close-on-esc="!submitting"
+    @close="emit('close')"
   >
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-100">
-      <div class="bg-gray-900 px-6 py-4 text-white flex items-center justify-between">
-        <h3 class="font-bold text-lg">Reprogramar cita</h3>
-        <button class="text-gray-400 hover:text-white p-1" aria-label="Cerrar" @click="emit('close')">
-          <IconClose class="h-5 w-5" />
-        </button>
+    <div v-if="appointment" class="space-y-5">
+      <section class="rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-100">
+        <div class="flex items-start gap-3">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm"
+          >
+            <IconCalendarClock class="h-5 w-5" />
+          </div>
+          <div class="min-w-0">
+            <h4 class="font-bold text-slate-900">
+              {{ appointment.professional.specialty?.name ?? 'Consulta médica' }}
+            </h4>
+            <p class="text-xs font-medium text-emerald-800">
+              Dr(a). {{ appointment.professional.firstName }}
+              {{ appointment.professional.lastName }} · {{ appointment.hospital.name }}
+            </p>
+            <p class="mt-1 text-xs text-slate-500">
+              Cita actual: {{ currentLabel }}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div>
+        <label for="reschedule-date" class="app-label">Nueva fecha</label>
+        <input
+          id="reschedule-date"
+          v-model="date"
+          type="date"
+          :min="minDate"
+          class="app-input"
+          @change="onDateChange"
+        />
       </div>
 
-      <form class="p-6 space-y-5" @submit.prevent="onSubmit">
-        <div class="bg-emerald-50 p-4 rounded-2xl">
-          <h4 class="font-bold text-gray-900">{{ appointment.professional.specialty?.name ?? 'Consulta médica' }}</h4>
-          <p class="text-xs text-emerald-700 font-medium">
-            Dr(a). {{ appointment.professional.firstName }} {{ appointment.professional.lastName }} ·
-            {{ appointment.hospital.name }}
-          </p>
-          <p class="text-xs text-gray-500 mt-1">
-            Actualmente: {{ formatAppointmentDate(appointment.startsAt) }} a las
-            {{ formatAppointmentTime(appointment.startsAt) }}
-          </p>
+      <section>
+        <div class="mb-2 flex items-center justify-between gap-3">
+          <h4 class="text-sm font-bold text-slate-900">Horarios disponibles</h4>
+          <span v-if="loadingSlots" class="text-xs text-slate-500" role="status">
+            Consultando…
+          </span>
         </div>
 
-        <div>
-          <label for="reschedule-start" class="block text-xs font-semibold text-gray-600 uppercase mb-1">
-            Nueva fecha y hora
-          </label>
-          <input
-            id="reschedule-start"
-            v-model="startInput"
-            type="datetime-local"
-            class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
-          />
-        </div>
-
-        <p v-if="endLabel" class="text-xs text-gray-500">
-          La cita conservará una duración de {{ duration }} minutos y finalizará el {{ endLabel }}.
+        <p v-if="loadingSlots" class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500">
+          Buscando espacios disponibles para esta fecha.
         </p>
+
+        <AppAlert v-else-if="slotsError" tone="danger">{{ slotsError }}</AppAlert>
 
         <p
-          v-if="localError"
-          class="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-sm text-red-700"
-          role="alert"
+          v-else-if="slots.length === 0"
+          class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500"
         >
-          {{ localError }}
+          No hay horarios disponibles para esta fecha. Prueba con otro día.
         </p>
 
-        <p
-          v-if="error"
-          class="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-sm text-red-700"
-          role="alert"
-        >
-          {{ error }}
-        </p>
-
-        <div class="flex justify-end space-x-3 pt-2">
-          <BaseButton buttonText="Cancelar" variant="outline" @click="emit('close')" />
-          <BaseButton
-            buttonText="Confirmar reprogramación"
-            type="submit"
-            :disabled="submitting"
-          />
+        <div v-else class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <button
+            v-for="slot in slots"
+            :key="slot.startsAt"
+            type="button"
+            class="flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition"
+            :class="
+              selectedStartsAt === slot.startsAt
+                ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50'
+            "
+            :aria-pressed="selectedStartsAt === slot.startsAt"
+            @click="selectedStartsAt = slot.startsAt"
+          >
+            <IconClockOutline class="h-4 w-4" />
+            {{ formatAppointmentTime(slot.startsAt) }}
+          </button>
         </div>
-      </form>
+      </section>
+
+      <div
+        v-if="selectedSlot"
+        class="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900"
+      >
+        <IconCheckCircle class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+        <p>
+          Nueva cita: <strong>{{ selectedLabel }}</strong>
+        </p>
+      </div>
+
+      <AppAlert v-if="localError" tone="danger">{{ localError }}</AppAlert>
+      <AppAlert v-if="error" tone="danger">{{ error }}</AppAlert>
     </div>
-  </div>
+
+    <template #footer>
+      <button
+        type="button"
+        class="app-btn-secondary"
+        :disabled="submitting"
+        @click="emit('close')"
+      >
+        Volver
+      </button>
+      <button
+        type="button"
+        class="app-btn-primary"
+        :disabled="submitting || !selectedSlot"
+        @click="onSubmit"
+      >
+        {{ submitting ? 'Reprogramando…' : 'Confirmar reprogramación' }}
+      </button>
+    </template>
+  </AppModal>
 </template>

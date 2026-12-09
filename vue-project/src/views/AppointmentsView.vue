@@ -17,6 +17,7 @@ const {
   loading,
   error,
   ensureLoaded,
+  loadOne,
   cancel,
   reschedule,
   notifyReschedule,
@@ -40,13 +41,18 @@ function findAppointment(id: string): Appointment | undefined {
   return items.value.find((appointment) => appointment.id === id)
 }
 
-function openDetails(view: AppointmentView): void {
+async function openDetails(view: AppointmentView): Promise<void> {
   const appointment = findAppointment(view.id)
   if (!appointment) {
     return
   }
   selected.value = appointment
   detailOpen.value = true
+  try {
+    selected.value = await loadOne(view.id)
+  } catch {
+    actionError.value = 'No se pudo cargar el detalle de la cita'
+  }
 }
 
 function openReschedule(view: AppointmentView): void {
@@ -186,13 +192,13 @@ async function onCancel(reason: string): Promise<void> {
     </div>
 
     <AppointmentDetailModal
-      :is-open="detailOpen"
-      :appointment="selected ? toAppointmentView(selected) : undefined"
+      :open="detailOpen"
+      :appointment="selected"
       @close="detailOpen = false"
     />
 
     <RescheduleAppointmentModal
-      :is-open="rescheduleOpen"
+      :open="rescheduleOpen"
       :appointment="selected"
       :submitting="submitting"
       :error="actionError"
@@ -201,7 +207,7 @@ async function onCancel(reason: string): Promise<void> {
     />
 
     <CancelAppointmentModal
-      :is-open="cancelOpen"
+      :open="cancelOpen"
       :appointment="selected"
       :submitting="submitting"
       :error="actionError"

@@ -58,6 +58,12 @@ export function useMyAppointments() {
     }
   }
 
+  async function loadOne(id: string): Promise<Appointment> {
+    const appointment = await appointmentsService.getMine(id)
+    replace(appointment)
+    return appointment
+  }
+
   async function create(payload: CreateMyAppointmentPayload): Promise<Appointment> {
     const created = await appointmentsService.createMine(payload)
     if (loaded.value) {
@@ -115,6 +121,7 @@ export function useMyAppointments() {
     past,
     fetchAppointments,
     ensureLoaded,
+    loadOne,
     create,
     cancel,
     reschedule,

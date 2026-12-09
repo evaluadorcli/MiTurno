@@ -9,7 +9,7 @@ import {
   type AppointmentView,
 } from '@/features/appointments/utils/appointment-format'
 
-const { items, past, loading, error, ensureLoaded } = useMyAppointments()
+const { items, past, loading, error, ensureLoaded, loadOne } = useMyAppointments()
 
 const selected = ref<Appointment | null>(null)
 const detailOpen = ref(false)
@@ -20,13 +20,18 @@ onMounted(() => {
 
 const pastViews = computed(() => past.value.map(toAppointmentView))
 
-function openDetails(view: AppointmentView): void {
+async function openDetails(view: AppointmentView): Promise<void> {
   const appointment = items.value.find((item) => item.id === view.id)
   if (!appointment) {
     return
   }
   selected.value = appointment
   detailOpen.value = true
+  try {
+    selected.value = await loadOne(view.id)
+  } catch {
+    error.value = 'No se pudo cargar el detalle de la cita'
+  }
 }
 </script>
 
@@ -85,8 +90,8 @@ function openDetails(view: AppointmentView): void {
     </div>
 
     <AppointmentDetailModal
-      :is-open="detailOpen"
-      :appointment="selected ? toAppointmentView(selected) : undefined"
+      :open="detailOpen"
+      :appointment="selected"
       @close="detailOpen = false"
     />
   </div>

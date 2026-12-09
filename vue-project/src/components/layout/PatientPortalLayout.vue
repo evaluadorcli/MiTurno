@@ -12,13 +12,16 @@ import SettingsView from '@/views/SettingsView.vue'
 import { useAuth } from '@/features/auth/composables/useAuth'
 import { roleLabel } from '@/features/auth/portal'
 import { useMyAppointments } from '@/features/appointments/composables/useMyAppointments'
+import { useRefreshOnFocus } from '@/lib/use-refresh-on-focus'
 
 const route = useRoute()
 const router = useRouter()
 const { user, logout } = useAuth()
-const { reset } = useMyAppointments()
+const { reset, fetchAppointments } = useMyAppointments()
 
 const isMobileOpen = ref(false)
+
+useRefreshOnFocus(() => fetchAppointments())
 
 const sectionRoutes: Record<string, { name: string }> = {
   dashboard: { name: 'patient-dashboard' },
