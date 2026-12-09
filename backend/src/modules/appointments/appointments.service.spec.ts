@@ -40,11 +40,30 @@ function createService() {
   const prisma = {
     appointment,
     appointmentHistory,
+    professionalHospital: {
+      findUnique: jest.fn().mockResolvedValue({
+        isActive: true,
+        professional: { isActive: true },
+        hospital: { isActive: true },
+      }),
+    },
+    schedule: {
+      findMany: jest.fn().mockResolvedValue([
+        {
+          startTime: new Date('1970-01-01T08:00:00.000Z'),
+          endTime: new Date('1970-01-01T17:00:00.000Z'),
+          slotDurationMinutes: 30,
+        },
+      ]),
+    },
     $transaction: jest.fn((operations: Promise<unknown>[]) => Promise.all(operations)),
   };
 
   const notifications = {
     sendRescheduleNotice: jest.fn().mockResolvedValue({ created: 0, sent: 0, notSent: 0 }),
+    sendAppointmentUpdateNotice: jest
+      .fn()
+      .mockResolvedValue({ created: 0, sent: 0, notSent: 0 }),
   };
 
   const service = new AppointmentsService(
@@ -254,7 +273,7 @@ describe('AppointmentsService', () => {
   });
 
   it('updates the status and records who changed it', async () => {
-    const { service, appointment, appointmentHistory } = createService();
+    const { service, appointment, appointmentHistory, notifications } = createService();
     appointment.findFirst
       .mockResolvedValueOnce(managedAppointment)
       .mockResolvedValueOnce({
@@ -262,6 +281,18 @@ describe('AppointmentsService', () => {
         createdBy: { id: 'user-2', username: 'recepcion', role: { name: 'RECEPTIONIST' } },
         history: [],
       });
+    appointment.findUnique.mockResolvedValue({
+      hospitalId: 'hospital-1',
+      startsAt: managedAppointment.startsAt,
+      status: AppointmentStatus.IN_PROGRESS,
+      patient: { firstName: 'María', lastName: 'González', email: null, phone: null },
+      professional: {
+        firstName: 'Sofía',
+        lastName: 'Martínez',
+        user: { email: null },
+      },
+      hospital: { name: 'Hospital Demo' },
+    });
 
     const result = await service.updateStatus(
       'appointment-1',
@@ -285,6 +316,13 @@ describe('AppointmentsService', () => {
       }),
     );
     expect(result.id).toBe('appointment-1');
+    expect(notifications.sendAppointmentUpdateNotice).toHaveBeenCalledWith(
+      expect.objectContaining({
+        appointmentId: 'appointment-1',
+        audience: 'PATIENT',
+        status: AppointmentStatus.IN_PROGRESS,
+      }),
+    );
   });
 
   it('rejects cancelling an appointment outside the institution scope', async () => {
@@ -314,10 +352,22 @@ describe('AppointmentsService', () => {
   });
 
   it('cancels an active appointment and records history', async () => {
-    const { service, appointment, appointmentHistory } = createService();
+    const { service, appointment, appointmentHistory, notifications } = createService();
     appointment.findFirst
       .mockResolvedValueOnce(managedAppointment)
       .mockResolvedValueOnce({ ...managedAppointment, status: AppointmentStatus.CANCELLED });
+    appointment.findUnique.mockResolvedValue({
+      hospitalId: 'hospital-1',
+      startsAt: managedAppointment.startsAt,
+      status: AppointmentStatus.CANCELLED,
+      patient: { firstName: 'María', lastName: 'González', email: null, phone: null },
+      professional: {
+        firstName: 'Sofía',
+        lastName: 'Martínez',
+        user: { email: null },
+      },
+      hospital: { name: 'Hospital Demo' },
+    });
 
     await service.cancel(
       'appointment-1',
@@ -340,6 +390,14 @@ describe('AppointmentsService', () => {
           previousStatus: AppointmentStatus.CONFIRMED,
           newStatus: AppointmentStatus.CANCELLED,
         }),
+      }),
+    );
+    expect(notifications.sendAppointmentUpdateNotice).toHaveBeenCalledWith(
+      expect.objectContaining({
+        appointmentId: 'appointment-1',
+        audience: 'PATIENT',
+        status: AppointmentStatus.CANCELLED,
+        cancellationReason: 'Profesional no disponible',
       }),
     );
   });
@@ -365,11 +423,23 @@ describe('AppointmentsService', () => {
   });
 
   it('reschedules an active appointment and records history', async () => {
-    const { service, appointment, appointmentHistory } = createService();
+    const { service, appointment, appointmentHistory, notifications } = createService();
     appointment.findFirst
       .mockResolvedValueOnce(managedAppointment)
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce(managedAppointment);
+    appointment.findUnique.mockResolvedValue({
+      hospitalId: 'hospital-1',
+      startsAt: new Date('2030-12-02T15:00:00.000Z'),
+      status: AppointmentStatus.CONFIRMED,
+      patient: { firstName: 'María', lastName: 'González', email: null, phone: null },
+      professional: {
+        firstName: 'Sofía',
+        lastName: 'Martínez',
+        user: { email: null },
+      },
+      hospital: { name: 'Hospital Demo' },
+    });
 
     await service.reschedule(
       'appointment-1',
@@ -388,6 +458,31 @@ describe('AppointmentsService', () => {
       },
     });
     expect(appointmentHistory.create).toHaveBeenCalledTimes(1);
+    expect(notifications.sendAppointmentUpdateNotice).toHaveBeenCalledWith(
+      expect.objectContaining({
+        appointmentId: 'appointment-1',
+        audience: 'PATIENT',
+        previousStartsAt: managedAppointment.startsAt,
+      }),
+    );
+  });
+
+  it('rejects rescheduling outside the professional schedule', async () => {
+    const { service, appointment } = createService();
+    appointment.findFirst.mockResolvedValueOnce(managedAppointment);
+
+    await expectHttpError(
+      service.reschedule(
+        'appointment-1',
+        {
+          startsAt: '2030-12-02T23:00:00.000Z',
+          endsAt: '2030-12-02T23:30:00.000Z',
+        },
+        actor(RoleName.RECEPTIONIST, 'hospital-1'),
+      ),
+      BadRequestException,
+      'APPOINTMENT_OUTSIDE_SCHEDULE',
+    );
   });
 
   it('records a reschedule notice and dispatches notifications', async () => {

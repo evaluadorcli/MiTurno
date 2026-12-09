@@ -17,15 +17,58 @@ function createService() {
       findMany: jest.fn().mockResolvedValue([]),
       count: jest.fn().mockResolvedValue(0),
       findFirst: jest.fn().mockResolvedValue(null),
+      findUnique: jest.fn().mockResolvedValue({
+        hospitalId: 'hospital-1',
+        startsAt: new Date('2026-12-01T15:00:00.000Z'),
+        status: AppointmentStatus.CONFIRMED,
+        patient: {
+          firstName: 'María',
+          lastName: 'González',
+          email: null,
+          phone: null,
+        },
+        professional: {
+          firstName: 'Sofía',
+          lastName: 'Martínez',
+          user: { email: null },
+        },
+        hospital: { name: 'Hospital Demo' },
+      }),
       update: jest.fn().mockResolvedValue({}),
     },
     appointmentHistory: { create: jest.fn().mockResolvedValue({}) },
+    professionalHospital: {
+      findUnique: jest.fn().mockResolvedValue({
+        isActive: true,
+        professional: { isActive: true },
+        hospital: { isActive: true },
+      }),
+    },
+    schedule: {
+      findMany: jest.fn().mockResolvedValue([
+        {
+          startTime: new Date('1970-01-01T08:00:00.000Z'),
+          endTime: new Date('1970-01-01T17:00:00.000Z'),
+          slotDurationMinutes: 30,
+        },
+      ]),
+    },
     $transaction: jest.fn((operations: Promise<unknown>[]) => Promise.all(operations)),
   };
 
-  const service = new AppointmentsService(prisma as unknown as PrismaService, {} as unknown as NotificationsService);
+  const notifications = {
+    sendRescheduleNotice: jest.fn().mockResolvedValue({ created: 0, sent: 0, notSent: 0 }),
+    sendAppointmentUpdateNotice: jest
+      .fn()
+      .mockResolvedValue({ created: 0, sent: 0, notSent: 0 }),
+  };
 
-  return { service, prisma };
+  const service = new AppointmentsService(
+    prisma as unknown as PrismaService,
+    notifications as unknown as NotificationsService,
+  );
+
+  return { service, prisma, notifications };
 }
 
 function query(overrides: Partial<MyAppointmentsQueryDto> = {}): MyAppointmentsQueryDto {
@@ -96,7 +139,7 @@ describe('AppointmentsService patient portal', () => {
   });
 
   it('cancels an active appointment and records history', async () => {
-    const { service, prisma } = createService();
+    const { service, prisma, notifications } = createService();
     prisma.userPatient.findMany.mockResolvedValue([{ patientId: 'patient-1' }]);
     prisma.appointment.findFirst
       .mockResolvedValueOnce(ownedAppointment)
@@ -122,6 +165,13 @@ describe('AppointmentsService patient portal', () => {
           previousStatus: AppointmentStatus.CONFIRMED,
           newStatus: AppointmentStatus.CANCELLED,
         }),
+      }),
+    );
+    expect(notifications.sendAppointmentUpdateNotice).toHaveBeenCalledWith(
+      expect.objectContaining({
+        appointmentId: 'appointment-1',
+        audience: 'STAFF',
+        cancellationReason: 'Sin disponibilidad',
       }),
     );
   });
@@ -155,7 +205,7 @@ describe('AppointmentsService patient portal', () => {
   });
 
   it('reschedules an active appointment and records history', async () => {
-    const { service, prisma } = createService();
+    const { service, prisma, notifications } = createService();
     prisma.userPatient.findMany.mockResolvedValue([{ patientId: 'patient-1' }]);
     prisma.appointment.findFirst
       .mockResolvedValueOnce(ownedAppointment)
@@ -177,5 +227,12 @@ describe('AppointmentsService patient portal', () => {
       }),
     );
     expect(prisma.appointmentHistory.create).toHaveBeenCalledTimes(1);
+    expect(notifications.sendAppointmentUpdateNotice).toHaveBeenCalledWith(
+      expect.objectContaining({
+        appointmentId: 'appointment-1',
+        audience: 'STAFF',
+        previousStartsAt: ownedAppointment.startsAt,
+      }),
+    );
   });
 });

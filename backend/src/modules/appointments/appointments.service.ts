@@ -22,7 +22,11 @@ import {
   toManaguaMinutes,
 } from '../../common/utils/managua-time';
 import { PrismaService } from '../../database/prisma/prisma.service';
-import { NotificationsService } from '../notifications/notifications.service';
+import {
+  NotificationAudience,
+  NotificationSummary,
+  NotificationsService,
+} from '../notifications/notifications.service';
 import { AppointmentsQueryDto } from './dto/appointments-query.dto';
 import { AppointmentsSummaryQueryDto } from './dto/appointments-summary-query.dto';
 import {
@@ -404,7 +408,16 @@ export class AppointmentsService {
       }),
     ]);
 
-    return this.findOne(id, actor);
+    const notifications = [
+      AppointmentStatus.CONFIRMED,
+      AppointmentStatus.IN_PROGRESS,
+      AppointmentStatus.COMPLETED,
+      AppointmentStatus.NO_SHOW,
+    ].includes(nextStatus)
+      ? await this.sendAppointmentUpdateNotice(appointment.id, 'PATIENT')
+      : undefined;
+
+    return { ...(await this.findOne(id, actor)), notifications };
   }
 
   async cancel(id: string, dto: CancelAppointmentDto, actor: AuthenticatedUser) {
@@ -438,7 +451,13 @@ export class AppointmentsService {
       }),
     ]);
 
-    return this.findOne(id, actor);
+    const notifications = await this.sendAppointmentUpdateNotice(
+      appointment.id,
+      'PATIENT',
+      { cancellationReason: reason },
+    );
+
+    return { ...(await this.findOne(id, actor)), notifications };
   }
 
   async reschedule(
@@ -479,6 +498,17 @@ export class AppointmentsService {
       });
     }
 
+    await this.assertProfessionalAvailable(
+      appointment.professionalId,
+      appointment.hospitalId,
+    );
+    await this.assertWithinSchedule(
+      appointment.professionalId,
+      appointment.hospitalId,
+      startsAt,
+      endsAt,
+    );
+
     const overlap = await this.prisma.appointment.findFirst({
       where: {
         id: { not: appointment.id },
@@ -513,7 +543,13 @@ export class AppointmentsService {
       }),
     ]);
 
-    return this.findOne(id, actor);
+    const notifications = await this.sendAppointmentUpdateNotice(
+      appointment.id,
+      'PATIENT',
+      { previousStartsAt: appointment.startsAt },
+    );
+
+    return { ...(await this.findOne(id, actor)), notifications };
   }
 
   async notifyReschedule(id: string, actor: AuthenticatedUser) {
@@ -562,10 +598,7 @@ export class AppointmentsService {
       startsAt: detail.startsAt,
     });
 
-    return {
-      appointment: await this.findOne(id, actor),
-      notifications,
-    };
+    return { ...(await this.findOne(id, actor)), notifications };
   }
 
   async summary(query: AppointmentsSummaryQueryDto, actor: AuthenticatedUser) {
@@ -914,7 +947,7 @@ export class AppointmentsService {
     const patientIds = await this.resolvePatientIds(userId);
     const appointment = await this.prisma.appointment.findFirst({
       where: { id, patientId: { in: patientIds } },
-      select: appointmentSelect,
+      select: appointmentDetailSelect,
     });
 
     if (!appointment) {
@@ -958,7 +991,13 @@ export class AppointmentsService {
       }),
     ]);
 
-    return this.findMineOne(userId, id);
+    const notifications = await this.sendAppointmentUpdateNotice(
+      appointment.id,
+      'STAFF',
+      { cancellationReason: reason },
+    );
+
+    return { ...(await this.findMineOne(userId, id)), notifications };
   }
 
   async rescheduleMine(userId: string, id: string, dto: RescheduleAppointmentDto) {
@@ -995,6 +1034,17 @@ export class AppointmentsService {
       });
     }
 
+    await this.assertProfessionalAvailable(
+      appointment.professionalId,
+      appointment.hospitalId,
+    );
+    await this.assertWithinSchedule(
+      appointment.professionalId,
+      appointment.hospitalId,
+      startsAt,
+      endsAt,
+    );
+
     const overlap = await this.prisma.appointment.findFirst({
       where: {
         id: { not: appointment.id },
@@ -1029,7 +1079,13 @@ export class AppointmentsService {
       }),
     ]);
 
-    return this.findMineOne(userId, id);
+    const notifications = await this.sendAppointmentUpdateNotice(
+      appointment.id,
+      'STAFF',
+      { previousStartsAt: appointment.startsAt },
+    );
+
+    return { ...(await this.findMineOne(userId, id)), notifications };
   }
 
   async notifyRescheduleMine(userId: string, id: string) {
@@ -1078,10 +1134,57 @@ export class AppointmentsService {
       startsAt: detail.startsAt,
     });
 
-    return {
-      appointment: await this.findMineOne(userId, id),
-      notifications,
-    };
+    return { ...(await this.findMineOne(userId, id)), notifications };
+  }
+
+  private async sendAppointmentUpdateNotice(
+    appointmentId: string,
+    audience: NotificationAudience,
+    options: {
+      previousStartsAt?: Date;
+      cancellationReason?: string | null;
+    } = {},
+  ): Promise<NotificationSummary | undefined> {
+    const detail = await this.prisma.appointment.findUnique({
+      where: { id: appointmentId },
+      select: {
+        hospitalId: true,
+        startsAt: true,
+        status: true,
+        patient: {
+          select: { firstName: true, lastName: true, email: true, phone: true },
+        },
+        professional: {
+          select: {
+            firstName: true,
+            lastName: true,
+            user: { select: { email: true } },
+          },
+        },
+        hospital: { select: { name: true } },
+      },
+    });
+
+    if (!detail) {
+      return undefined;
+    }
+
+    return this.notificationsService.sendAppointmentUpdateNotice({
+      appointmentId,
+      hospitalId: detail.hospitalId,
+      hospitalName: detail.hospital.name,
+      patient: detail.patient,
+      professional: {
+        firstName: detail.professional.firstName,
+        lastName: detail.professional.lastName,
+        email: detail.professional.user.email,
+      },
+      startsAt: detail.startsAt,
+      previousStartsAt: options.previousStartsAt,
+      status: detail.status as AppointmentStatus,
+      cancellationReason: options.cancellationReason,
+      audience,
+    });
   }
 
   private resolveHospitalId(
