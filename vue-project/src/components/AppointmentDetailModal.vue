@@ -1,66 +1,114 @@
-<script setup>
-import BaseButton from '@/components/BaseButton.vue'
-import IconClose from '~icons/mdi/close'
+<script setup lang="ts">
+import { computed } from 'vue'
+import AppDrawer from '@/components/ui/AppDrawer.vue'
+import AppStatusBadge from '@/components/ui/AppStatusBadge.vue'
+import AppTimeline from '@/components/ui/AppTimeline.vue'
+import type { Appointment } from '@/features/appointments/types'
+import {
+  formatAppointmentDate,
+  formatAppointmentTime,
+  toAppointmentView,
+} from '@/features/appointments/utils/appointment-format'
+import IconCalendarOutline from '~icons/mdi/calendar-outline'
+import IconClockOutline from '~icons/mdi/clock-outline'
+import IconMapMarkerOutline from '~icons/mdi/map-marker-outline'
 import IconStethoscope from '~icons/mdi/stethoscope'
 
-defineProps({
-  isOpen: {
-    type: Boolean,
-    default: false
-  },
-  appointment: {
-    type: Object,
-    default: null
-  }
-})
+const props = withDefaults(
+  defineProps<{
+    open: boolean
+    appointment: Appointment | null
+  }>(),
+  { appointment: null },
+)
 
-defineEmits(['close'])
+const emit = defineEmits<{ close: [] }>()
+
+const view = computed(() =>
+  props.appointment ? toAppointmentView(props.appointment) : null,
+)
 </script>
 
 <template>
-  <div v-if="isOpen && appointment" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-100">
-      <div class="bg-gray-900 px-6 py-4 text-white flex items-center justify-between">
-        <h3 class="font-bold text-lg">Detalles de la Cita</h3>
-        <button @click="$emit('close')" class="text-gray-400 hover:text-white p-1" aria-label="Cerrar">
-          <IconClose class="h-5 w-5" />
-        </button>
-      </div>
-
-      <div class="p-6 space-y-4">
-        <div class="bg-emerald-50 p-4 rounded-2xl flex items-center space-x-3">
-          <div class="text-emerald-600">
-            <IconStethoscope class="h-8 w-8" />
+  <AppDrawer
+    :open="open"
+    title="Detalle de la cita"
+    description="Información completa y actividad registrada."
+    @close="emit('close')"
+  >
+    <div v-if="appointment && view" class="space-y-6">
+      <section class="rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-100">
+        <div class="flex items-start gap-3">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-emerald-600 shadow-sm">
+            <IconStethoscope class="h-6 w-6" />
           </div>
-          <div>
-            <h4 class="font-bold text-gray-900 text-lg">{{ appointment.specialty }}</h4>
-            <p class="text-xs text-emerald-700 font-medium">Modalidad: {{ appointment.type || 'Presencial' }}</p>
-          </div>
-        </div>
-
-        <div class="space-y-3 text-sm">
-          <div class="flex justify-between py-2 border-b border-gray-100">
-            <span class="text-gray-500">Médico tratante</span>
-            <span class="font-semibold text-gray-900">{{ appointment.doctor }}</span>
-          </div>
-          <div class="flex justify-between py-2 border-b border-gray-100">
-            <span class="text-gray-500">Fecha y Hora</span>
-            <span class="font-semibold text-gray-900">{{ appointment.date }} - {{ appointment.time }}</span>
-          </div>
-          <div class="flex justify-between py-2 border-b border-gray-100">
-            <span class="text-gray-500">Clínica / Ubicación</span>
-            <span class="font-semibold text-gray-900">{{ appointment.clinic }}</span>
-          </div>
-          <div class="flex justify-between py-2 border-b border-gray-100">
-            <span class="text-gray-500">Estado</span>
-            <span class="font-semibold text-emerald-600">{{ appointment.status }}</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-lg font-bold text-slate-900">{{ view.specialty }}</h3>
+              <AppStatusBadge :status="appointment.status" size="sm" />
+            </div>
+            <p class="mt-0.5 text-sm font-medium text-emerald-800">{{ view.doctor }}</p>
           </div>
         </div>
+      </section>
 
-        <div class="pt-4">
-          <BaseButton buttonText="Cerrar" block @click="$emit('close')" />
+      <section class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="rounded-xl bg-slate-50 p-3">
+          <p class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <IconCalendarOutline class="h-4 w-4" />
+            Fecha
+          </p>
+          <p class="mt-1 text-sm font-semibold text-slate-900">
+            {{ formatAppointmentDate(appointment.startsAt) }}
+          </p>
         </div>
-      </div>
+        <div class="rounded-xl bg-slate-50 p-3">
+          <p class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <IconClockOutline class="h-4 w-4" />
+            Hora
+          </p>
+          <p class="mt-1 text-sm font-semibold text-slate-900">
+            {{ formatAppointmentTime(appointment.startsAt) }}
+          </p>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-3 sm:col-span-2">
+          <p class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <IconMapMarkerOutline class="h-4 w-4" />
+            Clínica
+          </p>
+          <p class="mt-1 text-sm font-semibold text-slate-900">{{ view.clinic }}</p>
+        </div>
+      </section>
+
+      <section v-if="appointment.reason" class="rounded-xl border border-slate-200 p-4">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          Motivo de la consulta
+        </p>
+        <p class="mt-1 text-sm leading-relaxed text-slate-700">{{ appointment.reason }}</p>
+      </section>
+
+      <section
+        v-if="appointment.cancellationReason"
+        class="rounded-xl border border-rose-200 bg-rose-50 p-4"
+      >
+        <p class="text-xs font-semibold uppercase tracking-wide text-rose-600">
+          Motivo de cancelación
+        </p>
+        <p class="mt-1 text-sm leading-relaxed text-rose-800">
+          {{ appointment.cancellationReason }}
+        </p>
+      </section>
+
+      <section>
+        <h3 class="mb-3 text-sm font-bold text-slate-900">Actividad de la cita</h3>
+        <AppTimeline :entries="appointment.history ?? []" />
+      </section>
     </div>
-  </div>
+
+    <template #footer>
+      <button type="button" class="app-btn-secondary" @click="emit('close')">
+        Cerrar
+      </button>
+    </template>
+  </AppDrawer>
 </template>

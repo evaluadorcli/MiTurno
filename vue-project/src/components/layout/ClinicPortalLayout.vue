@@ -22,6 +22,7 @@ import {
   type ClinicAppointmentRow,
 } from '@/features/clinic/composables/useClinicAppointments'
 import { useClinicPatients } from '@/features/clinic/composables/useClinicPatients'
+import { useRefreshOnFocus } from '@/lib/use-refresh-on-focus'
 import type { Patient } from '@/features/patients/types'
 import { ApiError } from '@/services/http'
 
@@ -34,6 +35,7 @@ const {
   loading,
   error,
   ensureLoaded,
+  fetchAppointments,
   fetchDetail,
   addAppointment,
   updateStatus,
@@ -91,6 +93,8 @@ onMounted(() => {
   void ensureLoaded()
   void ensurePatientsLoaded()
 })
+
+useRefreshOnFocus(() => fetchAppointments())
 
 function navigate(section: string): void {
   const target = sectionRoutes[section] ?? sectionRoutes.dashboard
@@ -352,7 +356,7 @@ async function handleLogout(): Promise<void> {
     </div>
 
     <ManageAppointmentModal
-      :is-open="isManageOpen"
+      :open="isManageOpen"
       :appointment="selectedAppointment"
       :role="user?.role ?? null"
       :busy="actionLoading"
@@ -366,13 +370,13 @@ async function handleLogout(): Promise<void> {
     />
 
     <NewClinicAppointmentModal
-      :is-open="isNewAppointmentOpen"
+      :open="isNewAppointmentOpen"
       @close="isNewAppointmentOpen = false"
       @created="handleAppointmentCreated"
     />
 
     <RegisterPatientModal
-      :is-open="isRegisterPatientOpen"
+      :open="isRegisterPatientOpen"
       :patient="selectedPatient"
       @close="isRegisterPatientOpen = false"
       @saved="handlePatientSaved"

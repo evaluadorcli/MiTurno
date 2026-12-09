@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
+import AppAlert from '@/components/ui/AppAlert.vue'
+import AppModal from '@/components/ui/AppModal.vue'
 import { patientsService } from '@/features/patients/services/patients.service'
 import type { Patient } from '@/features/patients/types'
 import { ApiError } from '@/services/http'
-import IconClose from '~icons/mdi/close'
+import IconAccountPlus from '~icons/mdi/account-plus'
+import IconAccountEdit from '~icons/mdi/account-edit'
 
 const props = withDefaults(
   defineProps<{
-    isOpen: boolean
+    open: boolean
     patient?: Patient | null
   }>(),
   { patient: null },
@@ -20,7 +23,7 @@ const emit = defineEmits<{
 
 const isEditing = computed(() => Boolean(props.patient))
 const title = computed(() =>
-  isEditing.value ? 'Editar Paciente' : 'Registrar Nuevo Paciente',
+  isEditing.value ? 'Editar paciente' : 'Registrar nuevo paciente',
 )
 const subtitle = computed(() =>
   isEditing.value
@@ -48,9 +51,9 @@ const submitting = ref(false)
 const error = ref('')
 
 watch(
-  () => [props.isOpen, props.patient] as const,
-  ([isOpen, patient]) => {
-    if (isOpen) {
+  () => [props.open, props.patient] as const,
+  ([open, patient]) => {
+    if (open) {
       fillForm(patient)
     }
   },
@@ -139,112 +142,99 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <div
-    v-if="isOpen"
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+  <AppModal
+    :open="open"
+    :title="title"
+    :description="subtitle"
+    size="lg"
+    :close-on-backdrop="!submitting"
+    :close-on-esc="!submitting"
+    @close="close"
   >
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden border border-gray-100">
-      <div class="bg-blue-600 px-6 py-4 text-white flex items-center justify-between">
-        <div>
-          <h3 class="font-bold text-lg">{{ title }}</h3>
-          <p class="text-xs text-blue-100">{{ subtitle }}</p>
-        </div>
-        <button class="text-white/80 hover:text-white" type="button" aria-label="Cerrar" @click="close">
-          <IconClose class="h-5 w-5" />
-        </button>
-      </div>
+    <div class="space-y-5">
+      <AppAlert v-if="error" tone="danger">{{ error }}</AppAlert>
 
-      <form class="p-6 space-y-4" @submit.prevent="submit">
-        <div
-          v-if="error"
-          class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
-          role="alert"
-        >
-          {{ error }}
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <section>
+        <h4 class="mb-3 text-sm font-bold text-slate-900">Datos personales</h4>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">
-              Primer nombre *
-            </label>
+            <label for="patient-first-name" class="app-label">Primer nombre *</label>
             <input
+              id="patient-first-name"
               v-model="form.firstName"
               type="text"
               required
               maxlength="100"
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="app-input"
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">
-              Segundo nombre
-            </label>
+            <label for="patient-middle-name" class="app-label">Segundo nombre</label>
             <input
+              id="patient-middle-name"
               v-model="form.middleName"
               type="text"
               maxlength="100"
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="app-input"
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">
-              Primer apellido *
-            </label>
+            <label for="patient-last-name" class="app-label">Primer apellido *</label>
             <input
+              id="patient-last-name"
               v-model="form.lastName"
               type="text"
               required
               maxlength="100"
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="app-input"
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">
-              Segundo apellido
-            </label>
+            <label for="patient-second-last-name" class="app-label">Segundo apellido</label>
             <input
+              id="patient-second-last-name"
               v-model="form.secondLastName"
               type="text"
               maxlength="100"
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="app-input"
             />
           </div>
         </div>
+      </section>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <section>
+        <h4 class="mb-3 text-sm font-bold text-slate-900">Identificación</h4>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">
-              Documento / ID
-            </label>
+            <label for="patient-national-id" class="app-label">Documento / ID</label>
             <input
+              id="patient-national-id"
               v-model="form.nationalId"
               type="text"
               maxlength="30"
               placeholder="001-010190-0001A"
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="app-input"
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">
-              Fecha de nacimiento *
-            </label>
+            <label for="patient-birth-date" class="app-label">Fecha de nacimiento *</label>
             <input
+              id="patient-birth-date"
               v-model="form.birthDate"
               type="date"
               required
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="app-input"
             />
           </div>
         </div>
+      </section>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <section>
+        <h4 class="mb-3 text-sm font-bold text-slate-900">Contacto</h4>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Sexo</label>
-            <select
-              v-model="form.sex"
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
+            <label for="patient-sex" class="app-label">Sexo</label>
+            <select id="patient-sex" v-model="form.sex" class="app-input">
               <option value="">Sin especificar</option>
               <option value="F">Femenino</option>
               <option value="M">Masculino</option>
@@ -252,54 +242,55 @@ async function submit(): Promise<void> {
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Teléfono</label>
+            <label for="patient-phone" class="app-label">Teléfono</label>
             <input
+              id="patient-phone"
               v-model="form.phone"
               type="tel"
               maxlength="30"
               placeholder="+505 8888-0000"
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="app-input"
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Correo</label>
+            <label for="patient-email" class="app-label">Correo</label>
             <input
+              id="patient-email"
               v-model="form.email"
               type="email"
               maxlength="150"
               placeholder="paciente@correo.com"
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="app-input"
             />
           </div>
         </div>
+      </section>
 
-        <div>
-          <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Dirección</label>
-          <textarea
-            v-model="form.address"
-            rows="2"
-            maxlength="500"
-            class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-
-        <div class="pt-2 flex justify-end space-x-3">
-          <button
-            type="button"
-            class="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-semibold text-sm"
-            @click="close"
-          >
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            :disabled="submitting"
-            class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white font-semibold text-sm shadow-sm"
-          >
-            {{ submitting ? 'Guardando…' : submitLabel }}
-          </button>
-        </div>
-      </form>
+      <div>
+        <label for="patient-address" class="app-label">Dirección</label>
+        <textarea
+          id="patient-address"
+          v-model="form.address"
+          rows="2"
+          maxlength="500"
+          class="app-input resize-none"
+        />
+      </div>
     </div>
-  </div>
+
+    <template #footer>
+      <button type="button" class="app-btn-secondary" :disabled="submitting" @click="close">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="app-btn-primary"
+        :disabled="submitting"
+        @click="submit"
+      >
+        <component :is="isEditing ? IconAccountEdit : IconAccountPlus" class="h-4 w-4" />
+        {{ submitting ? 'Guardando…' : submitLabel }}
+      </button>
+    </template>
+  </AppModal>
 </template>

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
-import IconClose from '~icons/mdi/close'
+import AppAlert from '@/components/ui/AppAlert.vue'
+import AppModal from '@/components/ui/AppModal.vue'
+import IconAccountTie from '~icons/mdi/account-tie'
 import { ApiError } from '@/services/http'
 import { professionalsService } from '../services/professionals.service'
 import type { Professional } from '../types'
@@ -9,7 +11,7 @@ import type { Specialty } from '@/features/specialties/types'
 
 const props = withDefaults(
   defineProps<{
-    isOpen: boolean
+    open: boolean
     professional?: Professional | null
   }>(),
   { professional: null },
@@ -73,9 +75,9 @@ async function loadSpecialties(): Promise<void> {
 }
 
 watch(
-  () => [props.isOpen, props.professional] as const,
-  ([isOpen, professional]) => {
-    if (isOpen) {
+  () => [props.open, props.professional] as const,
+  ([open, professional]) => {
+    if (open) {
       fillForm(professional)
       void loadSpecialties()
     }
@@ -135,116 +137,95 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <div
-    v-if="isOpen"
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+  <AppModal
+    :open="open"
+    :title="title"
+    description="Crea la cuenta de acceso y el registro profesional en la clínica."
+    size="lg"
+    :close-on-backdrop="!submitting"
+    :close-on-esc="!submitting"
+    @close="close"
   >
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-gray-100">
-      <div class="bg-blue-600 px-6 py-4 text-white flex items-center justify-between sticky top-0 z-10">
-        <div>
-          <h3 class="font-bold text-lg">{{ title }}</h3>
-          <p class="text-xs text-blue-100">
-            Crea la cuenta de acceso y el registro profesional en la clínica.
-          </p>
-        </div>
-        <button type="button" class="text-white/80 hover:text-white" aria-label="Cerrar" @click="close">
-          <IconClose class="h-5 w-5" />
-        </button>
-      </div>
+    <div class="space-y-5">
+      <AppAlert v-if="error" tone="danger">{{ error }}</AppAlert>
 
-      <form class="p-6 space-y-4" @submit.prevent="submit">
-        <div
-          v-if="error"
-          class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
-          role="alert"
-        >
-          {{ error }}
-        </div>
-
-        <div v-if="!isEditing" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <section v-if="!isEditing">
+        <h4 class="mb-3 text-sm font-bold text-slate-900">Cuenta de acceso</h4>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">
-              Usuario *
-            </label>
+            <label for="professional-username" class="app-label">Usuario *</label>
             <input
+              id="professional-username"
               v-model="form.username"
               type="text"
               required
               maxlength="50"
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="app-input"
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">
-              Correo
-            </label>
+            <label for="professional-email" class="app-label">Correo</label>
             <input
+              id="professional-email"
               v-model="form.email"
               type="email"
               maxlength="150"
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="app-input"
             />
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">
-              Contraseña inicial *
-            </label>
+            <label for="professional-password" class="app-label">Contraseña inicial *</label>
             <input
+              id="professional-password"
               v-model="form.password"
               type="password"
               required
               minlength="8"
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="app-input"
             />
           </div>
         </div>
+      </section>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <section>
+        <h4 class="mb-3 text-sm font-bold text-slate-900">Datos profesionales</h4>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">
-              Nombres *
-            </label>
+            <label for="professional-first-name" class="app-label">Nombres *</label>
             <input
+              id="professional-first-name"
               v-model="form.firstName"
               type="text"
               required
               maxlength="100"
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="app-input"
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">
-              Apellidos *
-            </label>
+            <label for="professional-last-name" class="app-label">Apellidos *</label>
             <input
+              id="professional-last-name"
               v-model="form.lastName"
               type="text"
               required
               maxlength="100"
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="app-input"
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">
-              Número de licencia *
-            </label>
+            <label for="professional-license" class="app-label">Número de licencia *</label>
             <input
+              id="professional-license"
               v-model="form.licenseNumber"
               type="text"
               required
               maxlength="50"
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              class="app-input"
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">
-              Especialidad *
-            </label>
-            <select
-              v-model="form.specialtyId"
-              required
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
+            <label for="professional-specialty" class="app-label">Especialidad *</label>
+            <select id="professional-specialty" v-model="form.specialtyId" required class="app-input">
               <option value="" disabled>
                 {{ loadingSpecialties ? 'Cargando…' : 'Selecciona una especialidad' }}
               </option>
@@ -254,29 +235,22 @@ async function submit(): Promise<void> {
             </select>
           </div>
         </div>
+      </section>
 
-        <label class="flex items-center gap-3">
-          <input v-model="form.isActive" type="checkbox" class="w-5 h-5 accent-blue-600 rounded" />
-          <span class="text-sm font-medium text-gray-700">Profesional activo</span>
-        </label>
-
-        <div class="pt-2 flex justify-end space-x-3">
-          <button
-            type="button"
-            class="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-semibold text-sm"
-            @click="close"
-          >
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            :disabled="submitting"
-            class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white font-semibold text-sm shadow-sm"
-          >
-            {{ submitting ? 'Guardando…' : isEditing ? 'Guardar cambios' : 'Crear profesional' }}
-          </button>
-        </div>
-      </form>
+      <label class="flex items-center gap-3 rounded-xl border border-slate-200 p-3">
+        <input v-model="form.isActive" type="checkbox" class="h-5 w-5 rounded accent-emerald-600" />
+        <span class="text-sm font-medium text-slate-700">Profesional activo</span>
+      </label>
     </div>
-  </div>
+
+    <template #footer>
+      <button type="button" class="app-btn-secondary" :disabled="submitting" @click="close">
+        Cancelar
+      </button>
+      <button type="button" class="app-btn-primary" :disabled="submitting" @click="submit">
+        <IconAccountTie class="h-4 w-4" />
+        {{ submitting ? 'Guardando…' : isEditing ? 'Guardar cambios' : 'Crear profesional' }}
+      </button>
+    </template>
+  </AppModal>
 </template>

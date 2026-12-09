@@ -167,7 +167,7 @@ function handleSaved(): void {
     </div>
 
     <ProfessionalFormModal
-      :is-open="formOpen"
+      :open="formOpen"
       :professional="selected"
       @close="formOpen = false"
       @saved="handleSaved"
