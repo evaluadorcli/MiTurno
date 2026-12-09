@@ -41,7 +41,6 @@ async function handleLogout() {
         <a href="#especialidades" class="text-gray-300 hover:text-emerald-400 transition-colors">Especialidades</a>
         <a href="#beneficios" class="text-gray-300 hover:text-emerald-400 transition-colors">Beneficios</a>
         <a href="#como-funciona" class="text-gray-300 hover:text-emerald-400 transition-colors">Cómo Funciona</a>
-        <a href="#testimonios" class="text-gray-300 hover:text-emerald-400 transition-colors">Testimonios</a>
         <a href="#faq" class="text-gray-300 hover:text-emerald-400 transition-colors">FAQ</a>
       </div>
 
@@ -94,7 +93,6 @@ async function handleLogout() {
       <a href="#especialidades" @click="isMobileMenuOpen = false" class="block py-2 text-gray-300 hover:text-emerald-400 font-medium">Especialidades</a>
       <a href="#beneficios" @click="isMobileMenuOpen = false" class="block py-2 text-gray-300 hover:text-emerald-400 font-medium">Beneficios</a>
       <a href="#como-funciona" @click="isMobileMenuOpen = false" class="block py-2 text-gray-300 hover:text-emerald-400 font-medium">Cómo Funciona</a>
-      <a href="#testimonios" @click="isMobileMenuOpen = false" class="block py-2 text-gray-300 hover:text-emerald-400 font-medium">Testimonios</a>
       <a href="#faq" @click="isMobileMenuOpen = false" class="block py-2 text-gray-300 hover:text-emerald-400 font-medium">FAQ</a>
       <RouterLink
         v-if="!isAuthenticated"

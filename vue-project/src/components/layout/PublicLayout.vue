@@ -1,15 +1,17 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
-import BookingModal from '@/components/BookingModal.vue'
-import { useBookingModal } from '@/features/appointments/composables/useBookingModal'
 
-const { isOpen, initialSpecialty, open, close } = useBookingModal()
+const router = useRouter()
+
+function openBooking(): void {
+  void router.push({ name: 'patient-book-appointment' })
+}
 </script>
 
 <template>
   <div class="min-h-screen bg-white flex flex-col font-sans">
-    <AppHeader @open-booking="open()" />
+    <AppHeader @open-booking="openBooking" />
     <RouterView />
-    <BookingModal :isOpen="isOpen" :initialSpecialty="initialSpecialty" @close="close" />
   </div>
 </template>

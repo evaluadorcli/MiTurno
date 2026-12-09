@@ -1,5 +1,5 @@
-<script setup>
-import { useBookingModal } from '@/features/appointments/composables/useBookingModal'
+<script setup lang="ts">
+import { useRouter } from 'vue-router'
 import IconTwitter from '~icons/mdi/twitter'
 import IconLinkedin from '~icons/mdi/linkedin'
 import IconGithub from '~icons/mdi/github'
@@ -8,7 +8,11 @@ import IconPhoneOutline from '~icons/mdi/phone-outline'
 import IconEmailOutline from '~icons/mdi/email-outline'
 import IconClockOutline from '~icons/mdi/clock-outline'
 
-const { open: openBooking } = useBookingModal()
+const router = useRouter()
+
+function openBooking(): void {
+  void router.push({ name: 'patient-book-appointment' })
+}
 
 const specialties = ['Cardiología', 'Pediatría', 'Dermatología', 'Medicina General', 'Oftalmología']
 </script>
@@ -45,7 +49,7 @@ const specialties = ['Cardiología', 'Pediatría', 'Dermatología', 'Medicina Ge
           <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Especialidades</h4>
           <ul class="space-y-2.5 text-sm">
             <li v-for="specialty in specialties" :key="specialty">
-              <button type="button" class="hover:text-emerald-400 transition-colors" @click="openBooking(specialty)">
+              <button type="button" class="hover:text-emerald-400 transition-colors" @click="openBooking()">
                 {{ specialty }}
               </button>
             </li>

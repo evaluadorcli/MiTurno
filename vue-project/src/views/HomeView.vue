@@ -1,9 +1,7 @@
-<script setup>
-import { ref } from 'vue'
+<script setup lang="ts">
 import { RouterLink, useRouter } from 'vue-router'
 import BaseButton from '@/components/BaseButton.vue'
 import AppFooter from '@/components/AppFooter.vue'
-import { useBookingModal } from '@/features/appointments/composables/useBookingModal'
 import IconAccount from '~icons/mdi/account'
 import IconHospitalBuilding from '~icons/mdi/hospital-building'
 import IconShieldAccount from '~icons/mdi/shield-account'
@@ -14,14 +12,13 @@ import IconStethoscope from '~icons/mdi/stethoscope'
 import IconToothOutline from '~icons/mdi/tooth-outline'
 import IconEyeOutline from '~icons/mdi/eye-outline'
 import IconCheck from '~icons/mdi/check'
-import IconStar from '~icons/mdi/star'
 import IconArrowRight from '~icons/mdi/arrow-right'
 
 const router = useRouter()
-const { open: openBooking } = useBookingModal()
 
-const searchSpecialty = ref('')
-const searchLocation = ref('')
+function goToBooking(): void {
+  void router.push({ name: 'patient-book-appointment' })
+}
 
 const portals = [
   { title: 'Portal del paciente', desc: 'Consulta y gestiona tus citas, historial y perfil personal.', icon: IconAccount, to: '/portal/paciente', iconClass: 'bg-emerald-50 text-emerald-600', linkClass: 'text-emerald-600' },
@@ -30,24 +27,18 @@ const portals = [
 ]
 
 const specialties = [
-  { id: 1, name: 'Cardiología', icon: IconHeartPulse, desc: 'Cuidado integral de tu corazón y sistema circulatorio con especialistas top.', doctorsCount: '12 especialistas' },
-  { id: 2, name: 'Pediatría', icon: IconBabyFaceOutline, desc: 'Atención cálida y profesional para el crecimiento y salud de tus hijos.', doctorsCount: '15 especialistas' },
-  { id: 3, name: 'Dermatología', icon: IconShimmer, desc: 'Salud de la piel, diagnóstico temprano y tratamientos dermatológicos avanzados.', doctorsCount: '8 especialistas' },
-  { id: 4, name: 'Medicina General', icon: IconStethoscope, desc: 'Consulta primaria, chequeos preventivos y derivación experta.', doctorsCount: '20 especialistas' },
-  { id: 5, name: 'Odontología', icon: IconToothOutline, desc: 'Estética dental, ortodoncia y salud bucal sin dolor ni esperas.', doctorsCount: '10 especialistas' },
-  { id: 6, name: 'Oftalmología', icon: IconEyeOutline, desc: 'Exámenes visuales completos, cirugía láser y corrección óptica.', doctorsCount: '9 especialistas' }
+  { id: 1, name: 'Cardiología', icon: IconHeartPulse, desc: 'Cuidado integral de tu corazón y sistema circulatorio con especialistas top.' },
+  { id: 2, name: 'Pediatría', icon: IconBabyFaceOutline, desc: 'Atención cálida y profesional para el crecimiento y salud de tus hijos.' },
+  { id: 3, name: 'Dermatología', icon: IconShimmer, desc: 'Salud de la piel, diagnóstico temprano y tratamientos dermatológicos avanzados.' },
+  { id: 4, name: 'Medicina General', icon: IconStethoscope, desc: 'Consulta primaria, chequeos preventivos y derivación experta.' },
+  { id: 5, name: 'Odontología', icon: IconToothOutline, desc: 'Estética dental, ortodoncia y salud bucal sin dolor ni esperas.' },
+  { id: 6, name: 'Oftalmología', icon: IconEyeOutline, desc: 'Exámenes visuales completos, cirugía láser y corrección óptica.' }
 ]
 
 const steps = [
   { num: '01', title: 'Busca tu Especialista', desc: 'Filtra por especialidad médica, ubicación o profesional de confianza.' },
   { num: '02', title: 'Elige Día y Hora', desc: 'Visualiza la agenda en tiempo real y selecciona el turno que mejor se adapte a ti.' },
   { num: '03', title: 'Confirma y Asiste', desc: 'Recibe recordatorios automáticos por correo y acude a tu consulta sin filas.' }
-]
-
-const testimonials = [
-  { name: 'Valeria Martínez', role: 'Paciente verificado', comment: '¡Excelente plataforma! Reservé turno con un cardiólogo en menos de 2 minutos sin tener que llamar por teléfono.', rating: 5 },
-  { name: 'Dr. Esteban Ruiz', role: 'Médico Pediatra', comment: 'MiTurno ha optimizado la gestión de mi consultorio médico, reduciendo ausencias y mejorando la atención a mis pacientes.', rating: 5 },
-  { name: 'Lucas Giménez', role: 'Paciente verificado', comment: 'La interfaz es súper limpia e intuitiva. Los recordatorios automáticos me salvan siempre.', rating: 5 }
 ]
 
 const faqs = [
@@ -57,11 +48,11 @@ const faqs = [
   { q: '¿Trabajan con seguros médicos y convenios?', a: 'Sí, cada profesional e institución indica en su perfil los seguros médicos y convenios con los que opera.' }
 ]
 
-function scrollTo(sectionId) {
+function scrollTo(sectionId: string) {
   document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' })
 }
 
-function goTo(path) {
+function goTo(path: string) {
   router.push(path)
 }
 </script>
@@ -91,47 +82,37 @@ function goTo(path) {
             </p>
 
             <div class="flex flex-wrap gap-4 pt-2">
-              <BaseButton buttonText="Reservar Cita Ahora" size="lg" @click="openBooking()" />
+              <BaseButton buttonText="Reservar Cita Ahora" size="lg" @click="goToBooking()" />
               <BaseButton buttonText="Ver Especialidades" variant="outline" size="lg" class="border-gray-600 text-white hover:bg-gray-800" @click="scrollTo('especialidades')" />
             </div>
 
-            <div class="grid grid-cols-3 gap-6 pt-8 border-t border-gray-800/80 text-gray-400 text-sm">
-              <div>
-                <p class="text-2xl font-bold text-white">+500</p>
-                <p>Especialistas</p>
-              </div>
-              <div>
-                <p class="text-2xl font-bold text-white">+50k</p>
-                <p>Turnos Dados</p>
-              </div>
-              <div>
-                <p class="text-2xl font-bold text-white">99%</p>
-                <p>Satisfacción</p>
-              </div>
-            </div>
           </div>
 
-          <!-- Hero Search Card Widget -->
+          <!-- Booking CTA Card -->
           <div class="lg:col-span-5">
             <div class="bg-white/10 backdrop-blur-xl border border-white/20 p-6 sm:p-8 rounded-3xl shadow-2xl space-y-5">
-              <h3 class="text-xl font-bold text-white">Búsqueda Rápida de Turnos</h3>
-              
-              <div class="space-y-4">
-                <div>
-                  <label class="block text-xs font-semibold text-emerald-300 uppercase mb-1">Especialidad o Profesional</label>
-                  <input type="text" v-model="searchSpecialty" placeholder="Ej. Cardiología, Pediatría..." class="w-full px-4 py-3 rounded-xl bg-gray-900/80 border border-gray-700 text-white placeholder-gray-500 focus:ring-2 focus:ring-emerald-400 focus:outline-none" />
-                </div>
-
-                <div>
-                  <label class="block text-xs font-semibold text-emerald-300 uppercase mb-1">Ubicación / Centro Médico</label>
-                  <input type="text" v-model="searchLocation" placeholder="Ej. Managua, Centro..." class="w-full px-4 py-3 rounded-xl bg-gray-900/80 border border-gray-700 text-white placeholder-gray-500 focus:ring-2 focus:ring-emerald-400 focus:outline-none" />
-                </div>
-
-                <BaseButton buttonText="Buscar Disponibilidad" block size="lg" @click="openBooking(searchSpecialty || 'Cardiología')" />
+              <h3 class="text-xl font-bold text-white">Agenda en línea</h3>
+              <p class="text-sm text-emerald-100 leading-relaxed">
+                Inicia sesión con tu cuenta de paciente para elegir clínica, especialidad,
+                profesional, fecha y turno disponible en tiempo real.
+              </p>
+              <div class="space-y-3 text-sm text-gray-200">
+                <p class="flex items-center gap-2">
+                  <IconCheck class="h-4 w-4 text-emerald-400" />
+                  Disponibilidad real por profesional
+                </p>
+                <p class="flex items-center gap-2">
+                  <IconCheck class="h-4 w-4 text-emerald-400" />
+                  Confirmación y gestión de citas
+                </p>
+                <p class="flex items-center gap-2">
+                  <IconCheck class="h-4 w-4 text-emerald-400" />
+                  Recordatorios y reagendamiento
+                </p>
               </div>
+              <BaseButton buttonText="Agendar mi cita" block size="lg" @click="goToBooking" />
             </div>
           </div>
-
         </div>
       </div>
     </section>
@@ -179,7 +160,7 @@ function goTo(path) {
             v-for="spec in specialties" 
             :key="spec.id"
             class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group cursor-pointer"
-            @click="openBooking(spec.name)"
+            @click="goToBooking()"
           >
             <div class="space-y-4">
               <div class="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center text-3xl group-hover:scale-110 transition-transform">
@@ -188,10 +169,9 @@ function goTo(path) {
               <h3 class="text-xl font-bold text-gray-900">{{ spec.name }}</h3>
               <p class="text-sm text-gray-600 leading-relaxed">{{ spec.desc }}</p>
             </div>
-            <div class="pt-6 mt-6 border-t border-gray-100 flex items-center justify-between">
-              <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">{{ spec.doctorsCount }}</span>
+            <div class="pt-6 mt-6 border-t border-gray-100 flex items-center justify-end">
               <span class="text-sm font-bold text-emerald-600 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
-                Reservar turno <IconArrowRight class="h-4 w-4" />
+                Agendar turno <IconArrowRight class="h-4 w-4" />
               </span>
             </div>
           </div>
@@ -280,32 +260,6 @@ function goTo(path) {
       </div>
     </section>
 
-    <!-- Testimonials Section -->
-    <section id="testimonios" class="py-20 bg-white">
-      <div class="max-w-screen-xl mx-auto px-4 lg:px-6">
-        <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
-          <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest bg-emerald-100 px-3 py-1 rounded-full">Testimonios</span>
-          <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900">Lo que dicen nuestros usuarios</h2>
-          <p class="text-gray-600">Miles de pacientes confían en nosotros todos los días para cuidar su salud.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div v-for="(t, index) in testimonials" :key="index" class="bg-gray-50 p-8 rounded-2xl border border-gray-100 space-y-4 flex flex-col justify-between">
-            <div class="space-y-3">
-              <div class="flex gap-0.5 text-amber-400">
-                <IconStar v-for="star in t.rating" :key="star" class="h-4 w-4" />
-              </div>
-              <p class="text-gray-700 italic text-sm leading-relaxed">"{{ t.comment }}"</p>
-            </div>
-            <div class="pt-4 border-t border-gray-200">
-              <p class="font-bold text-gray-900 text-sm">{{ t.name }}</p>
-              <p class="text-xs text-emerald-600 font-medium">{{ t.role }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- FAQ Section -->
     <section id="faq" class="py-20 bg-gray-50 border-t border-gray-100">
       <div class="max-w-screen-xl mx-auto px-4 lg:px-6">
@@ -332,7 +286,7 @@ function goTo(path) {
           Reserva tu primer turno en segundos con los mejores profesionales médicos de tu zona.
         </p>
         <div class="pt-2">
-          <BaseButton buttonText="Reservar Cita Ahora" size="lg" @click="openBooking()" />
+          <BaseButton buttonText="Reservar Cita Ahora" size="lg" @click="goToBooking()" />
         </div>
       </div>
     </section>
