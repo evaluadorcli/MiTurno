@@ -1,10 +1,13 @@
 <script setup>
+import { computed } from 'vue'
 import BaseButton from '@/components/BaseButton.vue'
+import AppStatusBadge from '@/components/ui/AppStatusBadge.vue'
+import { ACTIVE_STATUSES } from '@/features/appointments/types'
 import IconCalendarMonthOutline from '~icons/mdi/calendar-month-outline'
 import IconClockOutline from '~icons/mdi/clock-outline'
 import IconMapMarkerOutline from '~icons/mdi/map-marker-outline'
 
-defineProps({
+const props = defineProps({
   appointment: {
     type: Object,
     required: true
@@ -12,6 +15,10 @@ defineProps({
 })
 
 defineEmits(['view-details', 'reschedule', 'cancel'])
+
+const isActive = computed(() =>
+  ACTIVE_STATUSES.includes(props.appointment.statusCode),
+)
 </script>
 
 <template>
@@ -21,9 +28,12 @@ defineEmits(['view-details', 'reschedule', 'cancel'])
 
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
       <div class="space-y-4">
-        <div class="inline-flex items-center space-x-2 px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-semibold tracking-wide uppercase">
-          <span class="w-2 h-2 rounded-full bg-emerald-300 animate-ping"></span>
-          <span>Próxima Cita Confirmada</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center space-x-2 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-wide backdrop-blur-md">
+            <span class="h-2 w-2 animate-ping rounded-full bg-emerald-300"></span>
+            <span>Próxima cita</span>
+          </div>
+          <AppStatusBadge :status="appointment.statusCode" size="sm" />
         </div>
 
         <div>
@@ -48,15 +58,17 @@ defineEmits(['view-details', 'reschedule', 'cancel'])
       </div>
 
       <!-- Action buttons -->
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 md:pt-0 border-t md:border-t-0 border-white/20">
+      <div class="flex flex-col items-stretch gap-3 border-t border-white/20 pt-4 sm:flex-row sm:items-center md:border-t-0 md:pt-0">
         <BaseButton buttonText="Ver detalles" variant="white" @click="$emit('view-details', appointment)" />
-        <BaseButton buttonText="Reprogramar" variant="outline" class="border-white text-white hover:bg-white/10" @click="$emit('reschedule', appointment)" />
-        <button 
-          @click="$emit('cancel', appointment)"
-          class="text-xs font-medium text-emerald-200 hover:text-white underline text-center sm:text-left py-1 px-2"
-        >
-          Cancelar cita
-        </button>
+        <template v-if="isActive">
+          <BaseButton buttonText="Reprogramar" variant="outline" class="border-white text-white hover:bg-white/10" @click="$emit('reschedule', appointment)" />
+          <button
+            class="px-2 py-1 text-center text-xs font-medium text-emerald-200 underline hover:text-white sm:text-left"
+            @click="$emit('cancel', appointment)"
+          >
+            Cancelar cita
+          </button>
+        </template>
       </div>
     </div>
   </div>

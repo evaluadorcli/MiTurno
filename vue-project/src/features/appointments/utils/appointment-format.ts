@@ -33,6 +33,7 @@ export interface AppointmentView {
   time: string
   clinic: string
   status: string
+  statusCode: Appointment['status']
   type: string
   reason: string | null
   startsAt: string
@@ -63,6 +64,7 @@ export function toAppointmentView(appointment: Appointment): AppointmentView {
     time: formatAppointmentTime(appointment.startsAt),
     clinic: appointment.hospital.name,
     status: STATUS_LABELS[appointment.status] ?? appointment.status,
+    statusCode: appointment.status,
     type: 'Presencial',
     reason: appointment.reason,
     startsAt: appointment.startsAt,

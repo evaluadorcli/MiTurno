@@ -1,5 +1,6 @@
 <script setup>
 import BaseButton from '@/components/BaseButton.vue'
+import AppStatusBadge from '@/components/ui/AppStatusBadge.vue'
 import IconHistory from '~icons/mdi/history'
 import IconStethoscope from '~icons/mdi/stethoscope'
 
@@ -26,12 +27,7 @@ defineEmits(['view-details', 'reschedule'])
       <div class="space-y-1">
         <div class="flex items-center space-x-2">
           <h4 class="font-bold text-gray-900 text-base">{{ appointment.specialty }}</h4>
-          <span :class="[
-            'text-[10px] font-semibold px-2 py-0.5 rounded-full',
-            isPast ? 'bg-gray-100 text-gray-600' : 'bg-emerald-100 text-emerald-800'
-          ]">
-            {{ appointment.status }}
-          </span>
+          <AppStatusBadge :status="appointment.statusCode" size="sm" />
         </div>
         <p class="text-sm text-gray-700 font-medium">{{ appointment.doctor }}</p>
         <p class="text-xs text-gray-500">{{ appointment.date }} a las {{ appointment.time }} • {{ appointment.clinic }}</p>
