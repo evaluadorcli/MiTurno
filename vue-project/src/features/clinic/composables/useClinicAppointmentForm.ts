@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
 import { ApiError } from '@/services/http'
+import { useAuth } from '@/features/auth/composables/useAuth'
 import type {
   Appointment,
   AvailabilitySlot,
@@ -16,6 +17,11 @@ function errorMessage(exception: unknown, fallback: string): string {
 }
 
 export function useClinicAppointmentForm() {
+  const { user } = useAuth()
+  const hospitalId = computed(() => user.value?.hospitalId ?? '')
+  const requiresHospitalAssignment = computed(
+    () => user.value?.role === 'SUPER_ADMIN' && !hospitalId.value,
+  )
   const patients = ref<Patient[]>([])
   const professionals = ref<Professional[]>([])
   const slots = ref<AvailabilitySlot[]>([])
@@ -60,7 +66,11 @@ export function useClinicAppointmentForm() {
     try {
       const [patientsPage, professionalsPage] = await Promise.all([
         patientsService.list({ limit: 100 }),
-        professionalsService.list({ limit: 100, isActive: true }),
+        professionalsService.list({
+          limit: 100,
+          isActive: true,
+          hospitalId: hospitalId.value || undefined,
+        }),
       ])
       patients.value = patientsPage.items
       professionals.value = professionalsPage.items
@@ -87,6 +97,13 @@ export function useClinicAppointmentForm() {
       return
     }
 
+    if (requiresHospitalAssignment.value) {
+      loadingSlots.value = false
+      error.value =
+        'Tu usuario administrador general no tiene una clínica asignada. Usa una cuenta institucional de prueba para agendar citas.'
+      return
+    }
+
     loadingSlots.value = true
     error.value = ''
 
@@ -94,6 +111,7 @@ export function useClinicAppointmentForm() {
       const result = await clinicAppointmentsService.availability({
         professionalId,
         date,
+        hospitalId: hospitalId.value || undefined,
       })
       if (requestId === availabilityRequest) {
         slots.value = result.slots
@@ -115,11 +133,20 @@ export function useClinicAppointmentForm() {
   async function createAppointment(
     payload: CreateAppointmentPayload,
   ): Promise<Appointment> {
+    if (requiresHospitalAssignment.value) {
+      error.value =
+        'Tu usuario administrador general no tiene una clínica asignada. Usa una cuenta institucional de prueba para agendar citas.'
+      throw new Error(error.value)
+    }
+
     submitting.value = true
     error.value = ''
 
     try {
-      return await clinicAppointmentsService.create(payload)
+      return await clinicAppointmentsService.create({
+        ...payload,
+        hospitalId: hospitalId.value || payload.hospitalId,
+      })
     } catch (exception) {
       error.value = errorMessage(exception, 'No se pudo crear la cita')
       throw exception
@@ -135,6 +162,8 @@ export function useClinicAppointmentForm() {
   }
 
   return {
+    hospitalId,
+    requiresHospitalAssignment,
     patients,
     professionals,
     slots,

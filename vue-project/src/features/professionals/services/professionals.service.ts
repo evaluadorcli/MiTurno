@@ -11,6 +11,7 @@ export interface ProfessionalsQuery {
   limit?: number
   search?: string
   specialtyId?: string
+  hospitalId?: string
   isActive?: boolean
 }
 
@@ -28,6 +29,9 @@ function buildQuery(params: ProfessionalsQuery): string {
   }
   if (params.specialtyId) {
     search.set('specialtyId', params.specialtyId)
+  }
+  if (params.hospitalId) {
+    search.set('hospitalId', params.hospitalId)
   }
   if (params.isActive !== undefined) {
     search.set('isActive', String(params.isActive))

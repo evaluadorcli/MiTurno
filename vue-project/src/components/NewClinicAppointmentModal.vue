@@ -18,6 +18,7 @@ const emit = defineEmits<{
 }>()
 
 const {
+  requiresHospitalAssignment,
   patients,
   professionals,
   slots,
@@ -51,7 +52,7 @@ const canSubmit = computed(
         form.professionalId &&
         form.date &&
         selectedSlot.value,
-    ) && !submitting.value,
+    ) && !submitting.value && !requiresHospitalAssignment.value,
 )
 
 watch(
@@ -146,6 +147,15 @@ async function submit(): Promise<void> {
       </div>
 
       <form class="p-6 space-y-5" @submit.prevent="submit">
+        <div
+          v-if="requiresHospitalAssignment"
+          class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800"
+          role="status"
+        >
+          Tu usuario administrador general no tiene una clínica asignada. La creación de citas
+          requiere una institución. Usa una cuenta institucional de prueba para agendar.
+        </div>
+
         <div
           v-if="error || localError"
           class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
