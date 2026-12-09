@@ -1,8 +1,22 @@
 <script setup lang="ts">
-import IconTimerOutline from '~icons/mdi/timer-outline'
+import { computed } from 'vue'
+import AppEmptyState from '@/components/ui/AppEmptyState.vue'
+import AppPageHeader from '@/components/ui/AppPageHeader.vue'
+import AppStatusBadge from '@/components/ui/AppStatusBadge.vue'
 import type { AppointmentStatus } from '@/features/appointments/types'
-import { STATUS_LABELS } from '@/features/appointments/types'
+import {
+  PRIMARY_TRANSITION,
+  SECONDARY_TRANSITION,
+  transitionLabel,
+} from '@/features/appointments/utils/appointment-status'
 import type { ClinicAppointmentRow } from '@/features/clinic/composables/useClinicAppointments'
+import IconAccountClock from '~icons/mdi/account-clock'
+import IconAccountCheck from '~icons/mdi/account-check'
+import IconCalendarToday from '~icons/mdi/calendar-today'
+import IconClockOutline from '~icons/mdi/clock-outline'
+import IconSeatOutline from '~icons/mdi/seat-outline'
+import IconStethoscope from '~icons/mdi/stethoscope'
+import IconTimerAlert from '~icons/mdi/timer-alert'
 
 const props = withDefaults(
   defineProps<{
@@ -16,97 +30,252 @@ const emit = defineEmits<{
   'change-status': [payload: { appointment: ClinicAppointmentRow; status: AppointmentStatus }]
 }>()
 
+const pending = computed(() =>
+  props.appointments.filter((appointment) =>
+    ['PENDING', 'SCHEDULED'].includes(appointment.statusCode),
+  ),
+)
+
+const waiting = computed(() =>
+  props.appointments.filter((appointment) => appointment.statusCode === 'CONFIRMED'),
+)
+
+const inProgress = computed(() =>
+  props.appointments.filter((appointment) => appointment.statusCode === 'IN_PROGRESS'),
+)
+
+const closed = computed(() =>
+  props.appointments.filter((appointment) =>
+    ['COMPLETED', 'CANCELLED', 'NO_SHOW'].includes(appointment.statusCode),
+  ),
+)
+
+const stages = computed(() => [
+  {
+    key: 'pending',
+    title: 'Por llegar',
+    description: 'Pacientes con cita hoy que aún no confirman su llegada.',
+    items: pending.value,
+    icon: IconAccountClock,
+    tone: 'text-amber-600',
+    empty: 'No hay pacientes pendientes de llegada.',
+  },
+  {
+    key: 'waiting',
+    title: 'En espera',
+    description: 'Llegada confirmada. Ordena la atención según el tiempo de espera.',
+    items: waiting.value,
+    icon: IconSeatOutline,
+    tone: 'text-sky-600',
+    empty: 'Nadie está esperando en este momento.',
+  },
+  {
+    key: 'in-progress',
+    title: 'En consulta',
+    description: 'Consultas que están siendo atendidas por el profesional.',
+    items: inProgress.value,
+    icon: IconStethoscope,
+    tone: 'text-violet-600',
+    empty: 'No hay consultas en curso.',
+  },
+])
+
 function waitMinutes(appointment: ClinicAppointmentRow): number {
   const diff = Date.now() - new Date(appointment.startsAt).getTime()
   return Math.max(0, Math.round(diff / 60000))
+}
+
+function isDelayed(appointment: ClinicAppointmentRow): boolean {
+  return (
+    appointment.statusCode === 'CONFIRMED' &&
+    waitMinutes(appointment) > 30
+  )
+}
+
+function primaryAction(appointment: ClinicAppointmentRow): AppointmentStatus | null {
+  const preferred = PRIMARY_TRANSITION[appointment.statusCode]
+  if (!preferred || !appointment.allowedTransitions.includes(preferred)) {
+    return null
+  }
+  return preferred
+}
+
+function secondaryAction(appointment: ClinicAppointmentRow): AppointmentStatus | null {
+  if (appointment.statusCode === 'PENDING') {
+    return null
+  }
+  const preferred = SECONDARY_TRANSITION[appointment.statusCode]
+  if (!preferred || !appointment.allowedTransitions.includes(preferred)) {
+    return null
+  }
+  return preferred
+}
+
+function changeStatus(appointment: ClinicAppointmentRow, status: AppointmentStatus): void {
+  emit('change-status', { appointment, status })
 }
 </script>
 
 <template>
   <div class="space-y-6 pb-12">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <h2 class="text-2xl font-bold text-gray-900">Sala de Espera Activa</h2>
-        <p class="text-sm text-gray-500">
-          Citas de hoy y flujo de pacientes en recepción.
-        </p>
-      </div>
+    <AppPageHeader
+      eyebrow="Recepción"
+      title="Sala de espera"
+      description="Confirma llegadas, ordena la espera y da seguimiento a las consultas del día."
+    />
 
-      <div class="flex items-center space-x-3 text-xs">
-        <span class="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-red-50 text-red-700 rounded-lg font-semibold border border-red-100">
-          <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-          <span>> 30 min (Alerta)</span>
-        </span>
-        <span class="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg font-semibold border border-emerald-100">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>Tiempo óptimo</span>
-        </span>
+    <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div class="app-card p-4">
+        <div class="flex items-center justify-between text-slate-500">
+          <span class="text-xs font-semibold uppercase tracking-wide">Citas de hoy</span>
+          <IconCalendarToday class="h-5 w-5" />
+        </div>
+        <p class="mt-2 text-2xl font-black text-slate-900">{{ appointments.length }}</p>
       </div>
-    </div>
+      <div class="app-card p-4">
+        <div class="flex items-center justify-between text-slate-500">
+          <span class="text-xs font-semibold uppercase tracking-wide">Por llegar</span>
+          <IconAccountClock class="h-5 w-5 text-amber-500" />
+        </div>
+        <p class="mt-2 text-2xl font-black text-amber-600">{{ pending.length }}</p>
+      </div>
+      <div class="app-card p-4">
+        <div class="flex items-center justify-between text-slate-500">
+          <span class="text-xs font-semibold uppercase tracking-wide">En espera</span>
+          <IconSeatOutline class="h-5 w-5 text-sky-500" />
+        </div>
+        <p class="mt-2 text-2xl font-black text-sky-600">{{ waiting.length }}</p>
+      </div>
+      <div class="app-card p-4">
+        <div class="flex items-center justify-between text-slate-500">
+          <span class="text-xs font-semibold uppercase tracking-wide">En consulta</span>
+          <IconStethoscope class="h-5 w-5 text-violet-500" />
+        </div>
+        <p class="mt-2 text-2xl font-black text-violet-600">{{ inProgress.length }}</p>
+      </div>
+    </section>
 
-    <div
+    <AppEmptyState
       v-if="appointments.length === 0"
-      class="bg-white p-8 rounded-3xl border border-gray-100 text-center text-sm text-gray-500"
-    >
-      No hay citas programadas para hoy.
-    </div>
+      title="No hay citas programadas para hoy"
+      description="Cuando la agenda del día tenga citas, aparecerán aquí para gestionar la llegada de los pacientes."
+      :icon="IconCalendarToday"
+    />
 
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div
-        v-for="appointment in appointments"
-        :key="appointment.id"
-        :class="[
-          'bg-white rounded-3xl p-6 shadow-xs border transition-all flex flex-col justify-between space-y-4',
-          waitMinutes(appointment) > 30 && appointment.statusCode !== 'COMPLETED'
-            ? 'border-red-200 ring-2 ring-red-500/20'
-            : 'border-gray-100',
-        ]"
-      >
-        <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <span
-              :class="[
-                'text-xs font-bold px-2.5 py-1 rounded-full inline-flex items-center gap-1',
-                waitMinutes(appointment) > 30 && appointment.statusCode !== 'COMPLETED'
-                  ? 'bg-red-100 text-red-700'
-                  : 'bg-blue-100 text-blue-700',
-              ]"
-            >
-              <IconTimerOutline class="h-3.5 w-3.5" />
-              Espera: {{ waitMinutes(appointment) }} min
-            </span>
-            <span class="text-xs font-semibold text-gray-500">{{ appointment.status }}</span>
-          </div>
-
+    <template v-else>
+      <section v-for="stage in stages" :key="stage.key" class="space-y-3">
+        <div class="flex items-start gap-2">
+          <component :is="stage.icon" class="mt-0.5 h-5 w-5" :class="stage.tone" />
           <div>
-            <h3 class="font-extrabold text-gray-900 text-lg">{{ appointment.patientName }}</h3>
-            <p class="text-xs text-gray-500">Cita: {{ appointment.time }} · {{ appointment.date }}</p>
-          </div>
-
-          <div class="bg-gray-50 p-3 rounded-2xl text-xs space-y-1">
-            <p class="font-bold text-gray-900">{{ appointment.doctor }}</p>
-            <p class="text-gray-500">{{ appointment.specialty }}</p>
+            <h2 class="text-lg font-bold text-slate-900">
+              {{ stage.title }}
+              <span class="ml-1 text-sm font-semibold text-slate-400">
+                {{ stage.items.length }}
+              </span>
+            </h2>
+            <p class="text-sm text-slate-500">{{ stage.description }}</p>
           </div>
         </div>
 
-        <div class="pt-4 border-t border-gray-100">
-          <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2">
-            Cambiar estado
-          </label>
-          <div v-if="canManage && appointment.allowedTransitions.length" class="grid grid-cols-2 gap-1.5">
-            <button
-              v-for="status in appointment.allowedTransitions"
-              :key="status"
-              type="button"
-              class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-gray-100 text-gray-600 hover:bg-blue-600 hover:text-white transition-all"
-              @click="emit('change-status', { appointment, status })"
-            >
-              {{ STATUS_LABELS[status] ?? status }}
-            </button>
-          </div>
-          <p v-else class="text-xs text-gray-500">Sin acciones disponibles.</p>
+        <p
+          v-if="stage.items.length === 0"
+          class="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-5 text-sm text-slate-500"
+        >
+          {{ stage.empty }}
+        </p>
+
+        <div v-else class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <article
+            v-for="appointment in stage.items"
+            :key="appointment.id"
+            class="app-card flex flex-col p-4"
+            :class="{ 'ring-2 ring-rose-300': isDelayed(appointment) }"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h3 class="truncate text-base font-bold text-slate-900">
+                  {{ appointment.patientName }}
+                </h3>
+                <p class="mt-0.5 text-xs text-slate-500">
+                  {{ appointment.time }} · {{ appointment.specialty }}
+                </p>
+              </div>
+              <AppStatusBadge :status="appointment.statusCode" clinic size="sm" />
+            </div>
+
+            <div class="mt-3 rounded-xl bg-slate-50 p-3 text-xs">
+              <p class="font-semibold text-slate-900">{{ appointment.doctor }}</p>
+              <p class="mt-0.5 text-slate-500">{{ appointment.clinic }}</p>
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+              <span
+                class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold"
+                :class="
+                  isDelayed(appointment)
+                    ? 'bg-rose-50 text-rose-700'
+                    : 'bg-slate-100 text-slate-600'
+                "
+              >
+                <IconTimerAlert v-if="isDelayed(appointment)" class="h-3.5 w-3.5" />
+                <IconClockOutline v-else class="h-3.5 w-3.5" />
+                {{ appointment.statusCode === 'IN_PROGRESS' ? 'En consulta' : 'Espera' }}:
+                {{ waitMinutes(appointment) }} min
+              </span>
+              <span
+                v-if="isDelayed(appointment)"
+                class="rounded-full bg-rose-50 px-2.5 py-1 font-semibold text-rose-700"
+              >
+                Espera alta
+              </span>
+            </div>
+
+            <div v-if="canManage" class="mt-auto flex flex-wrap gap-2 pt-4">
+              <button
+                v-if="primaryAction(appointment)"
+                type="button"
+                class="app-btn-primary flex-1"
+                @click="changeStatus(appointment, primaryAction(appointment)!)"
+              >
+                <IconAccountCheck class="h-4 w-4" />
+                {{ transitionLabel(appointment.statusCode, primaryAction(appointment)!) }}
+              </button>
+              <button
+                v-if="secondaryAction(appointment)"
+                type="button"
+                class="app-btn-secondary"
+                @click="changeStatus(appointment, secondaryAction(appointment)!)"
+              >
+                {{ transitionLabel(appointment.statusCode, secondaryAction(appointment)!) }}
+              </button>
+            </div>
+            <p v-else class="mt-auto pt-4 text-xs text-slate-500">
+              No tienes permisos para cambiar el estado.
+            </p>
+          </article>
         </div>
-      </div>
-    </div>
+      </section>
+
+      <section v-if="closed.length" class="space-y-3">
+        <h2 class="text-lg font-bold text-slate-900">Finalizadas hoy</h2>
+        <div class="app-card divide-y divide-slate-100">
+          <div
+            v-for="appointment in closed"
+            :key="appointment.id"
+            class="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold text-slate-900">
+                {{ appointment.patientName }}
+              </p>
+              <p class="text-xs text-slate-500">
+                {{ appointment.time }} · {{ appointment.doctor }} · {{ appointment.specialty }}
+              </p>
+            </div>
+            <AppStatusBadge :status="appointment.statusCode" clinic size="sm" />
+          </div>
+        </div>
+      </section>
+    </template>
   </div>
 </template>
