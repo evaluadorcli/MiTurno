@@ -4,7 +4,7 @@
 **Migraciones:** `backend/prisma/migrations/`  
 **Diagrama editable:** [`miturno-er.drawio`](miturno-er.drawio)
 
-El modelo del MVP contiene 12 tablas. `professional_hospitals` permite habilitar o deshabilitar la atención de un profesional en cada hospital. `user_patients` vincula cuentas de acceso con registros de pacientes para el portal de autoservicio. `appointments.hospital_id` se conserva como snapshot histórico del lugar donde se atendió.
+El modelo del MVP contiene 13 tablas. `notifications` registra los avisos salientes de reagendamiento. `professional_hospitals` permite habilitar o deshabilitar la atención de un profesional en cada hospital. `user_patients` vincula cuentas de acceso con registros de pacientes para el portal de autoservicio. `appointments.hospital_id` se conserva como snapshot histórico del lugar donde se atendió.
 
 ## Diagrama ER
 
@@ -25,6 +25,8 @@ erDiagram
   PATIENTS ||--o{ APPOINTMENTS : reserva
   PATIENTS ||--o{ USER_PATIENTS : vincula
   APPOINTMENTS ||--o{ APPOINTMENT_HISTORY : historial
+  HOSPITALS ||--o{ NOTIFICATIONS : emite
+  APPOINTMENTS ||--o{ NOTIFICATIONS : avisa
 ```
 
 Las FKs directas adicionales (`hospitals → schedules`, `hospitals → appointments`, `professionals → schedules` y `professionals → appointments`) existen en el esquema, pero se omiten del diagrama para no duplicar líneas.
@@ -44,6 +46,7 @@ Las FKs directas adicionales (`hospitals → schedules`, `hospitals → appointm
 | `schedules` | Disponibilidad horaria por profesional y hospital |
 | `appointments` | Citas médicas |
 | `appointment_history` | Trazabilidad de estados |
+| `notifications` | Avisos salientes por correo y WhatsApp |
 | `audit_logs` | Operaciones administrativas y sensibles |
 
 ## Relaciones clave
@@ -54,6 +57,9 @@ Las FKs directas adicionales (`hospitals → schedules`, `hospitals → appointm
 - `appointments.hospital_id` no se actualiza si el profesional cambia de hospital. Las citas históricas se conservan aunque la asignación se deshabilite.
 - Las asignaciones con historial no deben eliminarse; se deshabilitan con `is_active = false`.
 - `user_patients` tiene `UNIQUE (user_id, patient_id)` y permite que un usuario `PATIENT` consulte las citas de uno o varios pacientes vinculados.
+- `patients.is_active` permite desactivar lógicamente un paciente; el borrado físico solo se permite sin citas registradas.
+- `hospitals.email` es el correo oficial usado como remitente de notificaciones.
+- `notifications` guarda el canal, destinatario, estado y error de cada intento de envío.
 
 ## Normalización
 

@@ -39,6 +39,7 @@ const {
   updateStatus,
   cancel,
   reschedule,
+  notifyReschedule,
 } = useClinicAppointments()
 const {
   patients,
@@ -46,12 +47,14 @@ const {
   error: patientsError,
   ensureLoaded: ensurePatientsLoaded,
   addPatient,
+  deactivatePatient,
 } = useClinicPatients()
 
 const isMobileOpen = ref(false)
 const isManageOpen = ref(false)
 const isNewAppointmentOpen = ref(false)
 const isRegisterPatientOpen = ref(false)
+const selectedPatient = ref<Patient | null>(null)
 const selectedAppointment = ref<ClinicAppointmentRow | null>(null)
 const detailLoading = ref(false)
 const actionLoading = ref(false)
@@ -79,6 +82,9 @@ const canManageAppointments = computed(() =>
   ['SUPER_ADMIN', 'INSTITUTION_ADMIN', 'RECEPTIONIST'].includes(
     user.value?.role ?? '',
   ),
+)
+const canManageStaff = computed(() =>
+  ['SUPER_ADMIN', 'INSTITUTION_ADMIN'].includes(user.value?.role ?? ''),
 )
 
 onMounted(() => {
@@ -188,13 +194,51 @@ function handleRescheduleAppointment(payload: {
 }
 
 function handleRegisterPatient(): void {
+  selectedPatient.value = null
   isRegisterPatientOpen.value = true
 }
 
-function handlePatientRegistered(patient: Patient): void {
+function handleEditPatient(patient: Patient): void {
+  selectedPatient.value = patient
+  isRegisterPatientOpen.value = true
+}
+
+function handlePatientSaved(patient: Patient): void {
   addPatient(patient)
   isRegisterPatientOpen.value = false
-  showNotice('Paciente registrado correctamente.')
+  showNotice(
+    selectedPatient.value
+      ? 'Paciente actualizado correctamente.'
+      : 'Paciente registrado correctamente.',
+  )
+  selectedPatient.value = null
+}
+
+async function handleDeactivatePatient(patient: Patient): Promise<void> {
+  const confirmed = window.confirm(
+    `¿Desactivar a ${patient.firstName} ${patient.lastName}? El paciente dejará de aparecer en el directorio activo.`,
+  )
+  if (!confirmed) {
+    return
+  }
+  try {
+    await deactivatePatient(patient.id)
+    showNotice('Paciente desactivado correctamente.')
+  } catch (exception) {
+    showNotice(
+      exception instanceof ApiError
+        ? exception.message
+        : 'No se pudo desactivar el paciente',
+      'error',
+    )
+  }
+}
+
+function handleNotifyReschedule(payload: { appointment: ClinicAppointmentRow }): void {
+  void runAction(
+    () => notifyReschedule(payload.appointment.id),
+    'Se notificó al paciente y al personal sobre el reagendamiento.',
+  )
 }
 
 async function handleLogout(): Promise<void> {
@@ -282,12 +326,27 @@ async function handleLogout(): Promise<void> {
           :loading="patientsLoading"
           :error="patientsError"
           :can-register="canManageAppointments"
+          :can-manage="canManageAppointments"
           @register-patient="handleRegisterPatient"
+          @edit-patient="handleEditPatient"
+          @deactivate-patient="handleDeactivatePatient"
         />
-        <ClinicWaitingRoom v-else-if="currentSection === 'waiting-room'" />
-        <ClinicStaff v-else-if="currentSection === 'staff'" />
+        <ClinicWaitingRoom
+          v-else-if="currentSection === 'waiting-room'"
+          :appointments="todayAppointments"
+          :can-manage="canManageAppointments"
+          @change-status="handleChangeStatus"
+        />
+        <ClinicStaff
+          v-else-if="currentSection === 'staff'"
+          :can-manage="canManageStaff"
+        />
         <ClinicReports v-else-if="currentSection === 'reports'" />
-        <ClinicSettings v-else-if="currentSection === 'settings'" />
+        <ClinicSettings
+          v-else-if="currentSection === 'settings'"
+          :can-manage="canManageStaff"
+          @updated="showNotice('Configuración de la clínica actualizada.')"
+        />
       </main>
     </div>
 
@@ -302,6 +361,7 @@ async function handleLogout(): Promise<void> {
       @change-status="handleChangeStatus"
       @cancel="handleCancelAppointment"
       @reschedule="handleRescheduleAppointment"
+      @notify-reschedule="handleNotifyReschedule"
     />
 
     <NewClinicAppointmentModal
@@ -312,8 +372,9 @@ async function handleLogout(): Promise<void> {
 
     <RegisterPatientModal
       :is-open="isRegisterPatientOpen"
+      :patient="selectedPatient"
       @close="isRegisterPatientOpen = false"
-      @registered="handlePatientRegistered"
+      @saved="handlePatientSaved"
     />
   </div>
 </template>

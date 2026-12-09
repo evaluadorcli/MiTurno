@@ -10,6 +10,7 @@ export interface Patient {
   phone: string | null
   email: string | null
   address: string | null
+  isActive: boolean
   createdAt: string
   updatedAt: string
 }
@@ -35,6 +36,10 @@ export interface CreatePatientPayload {
   phone?: string
   email?: string
   address?: string
+}
+
+export interface UpdatePatientPayload extends Partial<CreatePatientPayload> {
+  isActive?: boolean
 }
 
 export function patientFullName(patient: Patient): string {

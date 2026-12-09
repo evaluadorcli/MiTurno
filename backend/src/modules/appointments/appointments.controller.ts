@@ -116,4 +116,14 @@ export class AppointmentsController {
   ) {
     return this.appointmentsService.reschedule(id, dto, actor);
   }
+
+  @Post(':id/notify-reschedule')
+  @Roles(RoleName.SUPER_ADMIN, RoleName.INSTITUTION_ADMIN, RoleName.RECEPTIONIST)
+  @ResponseMessage('Aviso de reagendamiento registrado correctamente')
+  notifyReschedule(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.appointmentsService.notifyReschedule(id, actor);
+  }
 }

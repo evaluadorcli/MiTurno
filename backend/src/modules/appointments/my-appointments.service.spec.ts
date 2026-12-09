@@ -1,3 +1,4 @@
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   BadRequestException,
   ConflictException,
@@ -22,7 +23,7 @@ function createService() {
     $transaction: jest.fn((operations: Promise<unknown>[]) => Promise.all(operations)),
   };
 
-  const service = new AppointmentsService(prisma as unknown as PrismaService);
+  const service = new AppointmentsService(prisma as unknown as PrismaService, {} as unknown as NotificationsService);
 
   return { service, prisma };
 }
@@ -147,8 +148,8 @@ describe('AppointmentsService patient portal', () => {
 
     await expect(
       service.rescheduleMine('user-1', 'appointment-1', {
-        startsAt: '2026-12-02T15:00:00.000Z',
-        endsAt: '2026-12-02T15:30:00.000Z',
+        startsAt: '2030-12-02T15:00:00.000Z',
+        endsAt: '2030-12-02T15:30:00.000Z',
       }),
     ).rejects.toBeInstanceOf(ConflictException);
   });
@@ -162,16 +163,16 @@ describe('AppointmentsService patient portal', () => {
       .mockResolvedValueOnce(ownedAppointment);
 
     await service.rescheduleMine('user-1', 'appointment-1', {
-      startsAt: '2026-12-02T15:00:00.000Z',
-      endsAt: '2026-12-02T15:30:00.000Z',
+      startsAt: '2030-12-02T15:00:00.000Z',
+      endsAt: '2030-12-02T15:30:00.000Z',
     });
 
     expect(prisma.appointment.update).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'appointment-1' },
         data: {
-          startsAt: new Date('2026-12-02T15:00:00.000Z'),
-          endsAt: new Date('2026-12-02T15:30:00.000Z'),
+          startsAt: new Date('2030-12-02T15:00:00.000Z'),
+          endsAt: new Date('2030-12-02T15:30:00.000Z'),
         },
       }),
     );

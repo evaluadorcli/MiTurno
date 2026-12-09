@@ -11,8 +11,16 @@ import {
   type AppointmentView,
 } from '@/features/appointments/utils/appointment-format'
 
-const { items, upcoming, loading, error, ensureLoaded, cancel, reschedule } =
-  useMyAppointments()
+const {
+  items,
+  upcoming,
+  loading,
+  error,
+  ensureLoaded,
+  cancel,
+  reschedule,
+  notifyReschedule,
+} = useMyAppointments()
 
 const selected = ref<Appointment | null>(null)
 const detailOpen = ref(false)
@@ -20,6 +28,7 @@ const rescheduleOpen = ref(false)
 const cancelOpen = ref(false)
 const submitting = ref(false)
 const actionError = ref('')
+const notice = ref('')
 
 onMounted(() => {
   void ensureLoaded()
@@ -77,6 +86,23 @@ async function onReschedule(payload: { startsAt: string; endsAt: string }): Prom
   }
 }
 
+async function onNotifyReschedule(id: string): Promise<void> {
+  submitting.value = true
+  actionError.value = ''
+  notice.value = ''
+  try {
+    await notifyReschedule(id)
+    notice.value = 'Se notificó a la clínica que reagendarás esta cita.'
+  } catch (exception) {
+    actionError.value =
+      exception instanceof Error
+        ? exception.message
+        : 'No se pudo enviar la notificación'
+  } finally {
+    submitting.value = false
+  }
+}
+
 async function onCancel(reason: string): Promise<void> {
   if (!selected.value) {
     return
@@ -110,6 +136,14 @@ async function onCancel(reason: string): Promise<void> {
       {{ error }}
     </div>
 
+    <div
+      v-if="notice"
+      class="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800"
+      role="status"
+    >
+      {{ notice }}
+    </div>
+
     <div v-if="loading" class="bg-white p-8 rounded-3xl border border-gray-100 text-center text-sm text-gray-500">
       Cargando tus citas…
     </div>
@@ -125,7 +159,14 @@ async function onCancel(reason: string): Promise<void> {
           @view-details="openDetails"
           @reschedule="openReschedule"
         />
-        <div class="flex justify-end">
+        <div class="flex justify-end gap-2">
+          <button
+            class="text-xs font-semibold text-amber-600 hover:text-amber-800 px-2 py-1 rounded-lg hover:bg-amber-50 transition-colors disabled:opacity-50"
+            :disabled="submitting"
+            @click="onNotifyReschedule(appointment.id)"
+          >
+            Informar que reagendaré
+          </button>
           <button
             class="text-xs font-semibold text-red-600 hover:text-red-800 px-2 py-1 rounded-lg hover:bg-red-50 transition-colors"
             @click="openCancel(appointment)"

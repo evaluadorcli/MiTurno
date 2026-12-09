@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
@@ -75,5 +76,19 @@ export class PatientsController {
     @Body() dto: UpdatePatientDto,
   ) {
     return this.patientsService.update(id, dto);
+  }
+
+  @Delete(':id/hard')
+  @Roles(RoleName.SUPER_ADMIN)
+  @ResponseMessage('Paciente eliminado correctamente')
+  remove(@Param('id', new ParseUUIDPipe()) id: string) {
+    return this.patientsService.remove(id);
+  }
+
+  @Delete(':id')
+  @Roles(RoleName.SUPER_ADMIN, RoleName.INSTITUTION_ADMIN, RoleName.RECEPTIONIST)
+  @ResponseMessage('Paciente desactivado correctamente')
+  deactivate(@Param('id', new ParseUUIDPipe()) id: string) {
+    return this.patientsService.deactivate(id);
   }
 }

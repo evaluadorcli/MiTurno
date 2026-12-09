@@ -97,7 +97,8 @@ Los módulos principales serán:
 7. Professionals
 8. Schedules
 9. Appointments
-10. Audit
+10. Notifications
+11. Audit
 
 Cada módulo tendrá responsabilidades delimitadas.
 
@@ -127,6 +128,7 @@ backend/
 │       ├── professionals/
 │       ├── schedules/
 │       ├── appointments/
+│       ├── notifications/
 │       └── audit/
 ├── prisma/
 │   ├── schema.prisma

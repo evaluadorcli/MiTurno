@@ -66,4 +66,13 @@ export class MyAppointmentsController {
   ) {
     return this.appointmentsService.rescheduleMine(user.id, id, dto);
   }
+
+  @Post(':id/notify-reschedule')
+  @ResponseMessage('Aviso de reagendamiento registrado correctamente')
+  notifyReschedule(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.appointmentsService.notifyRescheduleMine(user.id, id);
+  }
 }

@@ -1,3 +1,4 @@
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   BadRequestException,
   ConflictException,
@@ -17,6 +18,7 @@ type AppointmentMock = {
   count: jest.Mock;
   groupBy: jest.Mock;
   findFirst: jest.Mock;
+  findUnique: jest.Mock;
   update: jest.Mock;
 };
 
@@ -26,6 +28,7 @@ function createService() {
     count: jest.fn().mockResolvedValue(0),
     groupBy: jest.fn().mockResolvedValue([]),
     findFirst: jest.fn().mockResolvedValue(null),
+    findUnique: jest.fn().mockResolvedValue(null),
     update: jest.fn().mockResolvedValue({}),
   };
 
@@ -39,9 +42,16 @@ function createService() {
     $transaction: jest.fn((operations: Promise<unknown>[]) => Promise.all(operations)),
   };
 
-  const service = new AppointmentsService(prisma as unknown as PrismaService);
+  const notifications = {
+    sendRescheduleNotice: jest.fn().mockResolvedValue({ created: 0, sent: 0, notSent: 0 }),
+  };
 
-  return { service, appointment, appointmentHistory };
+  const service = new AppointmentsService(
+    prisma as unknown as PrismaService,
+    notifications as unknown as NotificationsService,
+  );
+
+  return { service, appointment, appointmentHistory, notifications };
 }
 
 const managedAppointment = {
@@ -290,8 +300,8 @@ describe('AppointmentsService', () => {
       service.reschedule(
         'appointment-1',
         {
-          startsAt: '2026-12-02T15:00:00.000Z',
-          endsAt: '2026-12-02T15:30:00.000Z',
+          startsAt: '2030-12-02T15:00:00.000Z',
+          endsAt: '2030-12-02T15:30:00.000Z',
         },
         actor(RoleName.RECEPTIONIST, 'hospital-1'),
       ),
@@ -310,8 +320,8 @@ describe('AppointmentsService', () => {
     await service.reschedule(
       'appointment-1',
       {
-        startsAt: '2026-12-02T15:00:00.000Z',
-        endsAt: '2026-12-02T15:30:00.000Z',
+        startsAt: '2030-12-02T15:00:00.000Z',
+        endsAt: '2030-12-02T15:30:00.000Z',
       },
       actor(RoleName.RECEPTIONIST, 'hospital-1'),
     );
@@ -319,10 +329,46 @@ describe('AppointmentsService', () => {
     expect(appointment.update).toHaveBeenCalledWith({
       where: { id: 'appointment-1' },
       data: {
-        startsAt: new Date('2026-12-02T15:00:00.000Z'),
-        endsAt: new Date('2026-12-02T15:30:00.000Z'),
+        startsAt: new Date('2030-12-02T15:00:00.000Z'),
+        endsAt: new Date('2030-12-02T15:30:00.000Z'),
       },
     });
     expect(appointmentHistory.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('records a reschedule notice and dispatches notifications', async () => {
+    const { service, appointment, appointmentHistory, notifications } = createService();
+    appointment.findFirst
+      .mockResolvedValueOnce(managedAppointment)
+      .mockResolvedValueOnce({
+        ...managedAppointment,
+        createdBy: { id: 'user-1', username: 'admin', role: { name: 'INSTITUTION_ADMIN' } },
+        history: [],
+      });
+    appointment.findUnique.mockResolvedValue({
+      startsAt: managedAppointment.startsAt,
+      patient: { firstName: 'María', lastName: 'González', email: null, phone: null },
+      professional: { firstName: 'Sofía', lastName: 'Martínez' },
+    });
+    notifications.sendRescheduleNotice.mockResolvedValue({ created: 2, sent: 0, notSent: 2 });
+
+    const result = await service.notifyReschedule(
+      'appointment-1',
+      actor(RoleName.INSTITUTION_ADMIN, 'hospital-1'),
+    );
+
+    expect(appointmentHistory.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          appointmentId: 'appointment-1',
+          previousStatus: AppointmentStatus.CONFIRMED,
+          newStatus: AppointmentStatus.CONFIRMED,
+        }),
+      }),
+    );
+    expect(notifications.sendRescheduleNotice).toHaveBeenCalledWith(
+      expect.objectContaining({ appointmentId: 'appointment-1', hospitalId: 'hospital-1' }),
+    );
+    expect(result.notifications).toEqual({ created: 2, sent: 0, notSent: 2 });
   });
 });

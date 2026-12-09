@@ -1,7 +1,7 @@
 
 # MiTurno — Functional and Technical Specification
 
-**Versión:** 1.0  
+**Versión:** 1.1  
 **Estado:** Especificación objetivo propuesta  
 **Idioma de interfaz:** Español  
 **Zona horaria:** America/Managua
@@ -19,6 +19,7 @@ El sistema debe proporcionar:
 - Programación y cancelación de citas.
 - Consulta del historial de citas.
 - Administración de usuarios y permisos.
+- Notificación de reagendamiento por correo y WhatsApp.
 - Auditoría de operaciones relevantes.
 
 ## 2. Actores del sistema
@@ -87,9 +88,9 @@ El acceso del paciente requiere una cuenta de usuario con rol `PATIENT` vinculad
 
 ## 3. Modelo de base de datos
 
-Este modelo corresponde al alcance del MVP definido en `PRD.md` §10: 12 tablas.
+Este modelo corresponde al alcance del MVP definido en `PRD.md` §10, ampliado con la tabla `notifications` aprobada para el aviso de reagendamiento: 13 tablas.
 
-Quedan diferidos a fases posteriores (P1/P2): servicios clínicos, ubicaciones geográficas, expedientes clínicos, notificaciones, lista de espera y reportes. No deben crearse sus tablas hasta que se apruebe formalmente su incorporación al esquema.
+Quedan diferidos a fases posteriores (P1/P2): servicios clínicos, ubicaciones geográficas, expedientes clínicos, lista de espera y reportes. No deben crearse sus tablas hasta que se apruebe formalmente su incorporación al esquema.
 
 ### 3.1 Tabla: hospitals
 
@@ -102,6 +103,7 @@ Representa los centros hospitalarios.
 | code | VARCHAR(30) | UNIQUE |
 | address | TEXT | NOT NULL |
 | phone | VARCHAR(30) | NULL |
+| email | VARCHAR(150) | NULL |
 | is_active | BOOLEAN | DEFAULT TRUE |
 | created_at | TIMESTAMPTZ | NOT NULL |
 | updated_at | TIMESTAMPTZ | NOT NULL |
@@ -188,6 +190,8 @@ Reglas:
 - No utilizar el nombre como identificador único.
 - No duplicar datos del paciente en la tabla de citas.
 - Los datos personales deben tener controles de acceso.
+- `is_active` permite desactivar lógicamente un paciente sin perder su historial de citas.
+- El borrado físico solo se permite cuando el paciente no tiene citas registradas.
 
 ### 3.4.1 Tabla: user_patients
 
@@ -424,6 +428,33 @@ Registra operaciones administrativas y acciones sensibles.
 
 No guardar contraseñas, tokens, datos clínicos innecesarios ni información sensible en metadata.
 
+### 3.12 Tabla: notifications
+
+Registra los avisos salientes generados por el sistema, incluido el aviso de reagendamiento.
+
+| Campo | Tipo | Restricción |
+|---|---|---|
+| id | UUID | PK |
+| hospital_id | UUID | FK hospitals |
+| appointment_id | UUID | FK appointments, NULL |
+| channel | VARCHAR(20) | EMAIL, WHATSAPP |
+| recipient | VARCHAR(200) | NOT NULL |
+| recipient_role | VARCHAR(30) | NOT NULL |
+| type | VARCHAR(50) | NOT NULL |
+| subject | VARCHAR(200) | NULL |
+| body | TEXT | NOT NULL |
+| status | VARCHAR(20) | PENDING, SENT, FAILED, SKIPPED |
+| error_message | TEXT | NULL |
+| sent_at | TIMESTAMPTZ | NULL |
+| created_at | TIMESTAMPTZ | NOT NULL |
+
+Reglas:
+
+- Los envíos reales usan SMTP y WhatsApp Cloud API configurados por variables de entorno.
+- Sin credenciales configuradas, el registro queda como `SKIPPED`; no se simula un envío exitoso.
+- El historial de notificaciones es auditable y no debe exponerse a usuarios no autorizados.
+- Solo los roles administrativos y de recepción pueden consultar las notificaciones de su institución.
+
 ## 4. Relaciones entre entidades
 
 ```text
@@ -572,6 +603,14 @@ POST /api/v1/auth/logout
 GET  /api/v1/auth/me
 ```
 
+### Instituciones
+
+```text
+GET   /api/v1/hospitals
+GET   /api/v1/hospitals/:id
+PATCH /api/v1/hospitals/:id
+```
+
 ### Pacientes
 
 ```text
@@ -579,6 +618,8 @@ POST   /api/v1/patients
 GET    /api/v1/patients
 GET    /api/v1/patients/:id
 PATCH  /api/v1/patients/:id
+DELETE /api/v1/patients/:id
+DELETE /api/v1/patients/:id/hard
 ```
 
 ### Profesionales
@@ -588,6 +629,19 @@ POST  /api/v1/professionals
 GET   /api/v1/professionals
 GET   /api/v1/professionals/:id
 PATCH /api/v1/professionals/:id
+```
+
+### Citas
+
+```text
+POST /api/v1/appointments/:id/notify-reschedule
+POST /api/v1/appointments/me/:id/notify-reschedule
+```
+
+### Notificaciones
+
+```text
+GET /api/v1/notifications
 ```
 
 ### Especialidades

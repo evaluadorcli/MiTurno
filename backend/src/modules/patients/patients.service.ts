@@ -23,6 +23,7 @@ const patientSelect = {
   phone: true,
   email: true,
   address: true,
+  isActive: true,
   createdAt: true,
   updatedAt: true,
 } satisfies Prisma.PatientSelect;
@@ -49,7 +50,9 @@ export class PatientsService {
   }
 
   async findAll(query: PatientsQueryDto) {
-    const where: Prisma.PatientWhereInput = {};
+    const where: Prisma.PatientWhereInput = {
+      isActive: query.isActive === undefined ? true : query.isActive === 'true',
+    };
 
     if (query.search) {
       const search = query.search.trim();
@@ -167,12 +170,47 @@ export class PatientsService {
     if (dto.address !== undefined) {
       data.address = this.normalizeOptional(dto.address);
     }
+    if (dto.isActive !== undefined) {
+      data.isActive = dto.isActive;
+    }
 
     return this.prisma.patient.update({
       where: { id },
       data,
       select: patientSelect,
     });
+  }
+
+  async deactivate(id: string) {
+    await this.findOne(id);
+
+    return this.prisma.patient.update({
+      where: { id },
+      data: { isActive: false },
+      select: patientSelect,
+    });
+  }
+
+  async remove(id: string): Promise<{ id: string }> {
+    await this.findOne(id);
+
+    const appointmentCount = await this.prisma.appointment.count({
+      where: { patientId: id },
+    });
+
+    if (appointmentCount > 0) {
+      throw new ConflictException({
+        code: 'PATIENT_HAS_APPOINTMENTS',
+        message: 'El paciente tiene citas registradas; desactívelo en lugar de eliminarlo',
+      });
+    }
+
+    await this.prisma.$transaction([
+      this.prisma.userPatient.deleteMany({ where: { patientId: id } }),
+      this.prisma.patient.delete({ where: { id } }),
+    ]);
+
+    return { id };
   }
 
   private async assertNationalIdAvailable(

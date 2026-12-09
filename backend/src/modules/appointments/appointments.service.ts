@@ -22,6 +22,7 @@ import {
   toManaguaMinutes,
 } from '../../common/utils/managua-time';
 import { PrismaService } from '../../database/prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { AppointmentsQueryDto } from './dto/appointments-query.dto';
 import { AppointmentsSummaryQueryDto } from './dto/appointments-summary-query.dto';
 import { AvailabilityQueryDto } from './dto/availability-query.dto';
@@ -110,7 +111,10 @@ const appointmentDetailSelect = {
 
 @Injectable()
 export class AppointmentsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notificationsService: NotificationsService,
+  ) {}
 
   async findAll(query: AppointmentsQueryDto, actor: AuthenticatedUser) {
     const where = this.buildWhere(query, actor);
@@ -488,6 +492,58 @@ export class AppointmentsService {
     return this.findOne(id, actor);
   }
 
+  async notifyReschedule(id: string, actor: AuthenticatedUser) {
+    const appointment = await this.findForUpdate(id, actor);
+
+    if (!this.isActiveStatus(appointment.status)) {
+      throw new BadRequestException({
+        code: 'APPOINTMENT_NOT_ACTIVE',
+        message: 'Solo se puede notificar el reagendamiento de una cita activa',
+      });
+    }
+
+    const detail = await this.prisma.appointment.findUnique({
+      where: { id: appointment.id },
+      select: {
+        startsAt: true,
+        patient: {
+          select: { firstName: true, lastName: true, email: true, phone: true },
+        },
+        professional: { select: { firstName: true, lastName: true } },
+      },
+    });
+
+    if (!detail) {
+      throw new NotFoundException({
+        code: 'APPOINTMENT_NOT_FOUND',
+        message: 'Cita no encontrada',
+      });
+    }
+
+    await this.prisma.appointmentHistory.create({
+      data: {
+        appointmentId: appointment.id,
+        changedById: actor.id,
+        previousStatus: appointment.status,
+        newStatus: appointment.status,
+        comment: 'El paciente notificó que reagendará la cita',
+      },
+    });
+
+    const notifications = await this.notificationsService.sendRescheduleNotice({
+      appointmentId: appointment.id,
+      hospitalId: appointment.hospitalId,
+      patient: detail.patient,
+      professional: detail.professional,
+      startsAt: detail.startsAt,
+    });
+
+    return {
+      appointment: await this.findOne(id, actor),
+      notifications,
+    };
+  }
+
   async summary(query: AppointmentsSummaryQueryDto, actor: AuthenticatedUser) {
     const filters: Prisma.AppointmentWhereInput[] = [this.buildScopeFilter(actor)];
 
@@ -672,6 +728,58 @@ export class AppointmentsService {
     ]);
 
     return this.findMineOne(userId, id);
+  }
+
+  async notifyRescheduleMine(userId: string, id: string) {
+    const appointment = await this.findOwnedForUpdate(userId, id);
+
+    if (!this.isActiveStatus(appointment.status)) {
+      throw new BadRequestException({
+        code: 'APPOINTMENT_NOT_ACTIVE',
+        message: 'Solo se puede notificar el reagendamiento de una cita activa',
+      });
+    }
+
+    const detail = await this.prisma.appointment.findUnique({
+      where: { id: appointment.id },
+      select: {
+        startsAt: true,
+        patient: {
+          select: { firstName: true, lastName: true, email: true, phone: true },
+        },
+        professional: { select: { firstName: true, lastName: true } },
+      },
+    });
+
+    if (!detail) {
+      throw new NotFoundException({
+        code: 'APPOINTMENT_NOT_FOUND',
+        message: 'Cita no encontrada',
+      });
+    }
+
+    await this.prisma.appointmentHistory.create({
+      data: {
+        appointmentId: appointment.id,
+        changedById: userId,
+        previousStatus: appointment.status,
+        newStatus: appointment.status,
+        comment: 'El paciente notificó que reagendará la cita',
+      },
+    });
+
+    const notifications = await this.notificationsService.sendRescheduleNotice({
+      appointmentId: appointment.id,
+      hospitalId: appointment.hospitalId,
+      patient: detail.patient,
+      professional: detail.professional,
+      startsAt: detail.startsAt,
+    });
+
+    return {
+      appointment: await this.findMineOne(userId, id),
+      notifications,
+    };
   }
 
   private resolveHospitalId(
@@ -922,6 +1030,7 @@ export class AppointmentsService {
         id: true,
         patientId: true,
         professionalId: true,
+        hospitalId: true,
         status: true,
         startsAt: true,
         endsAt: true,

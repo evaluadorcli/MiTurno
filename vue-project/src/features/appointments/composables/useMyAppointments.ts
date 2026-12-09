@@ -70,6 +70,12 @@ export function useMyAppointments() {
     return updated
   }
 
+  async function notifyReschedule(id: string): Promise<Appointment> {
+    const updated = await appointmentsService.notifyReschedule(id)
+    replace(updated)
+    return updated
+  }
+
   function reset(): void {
     items.value = []
     loaded.value = false
@@ -99,6 +105,7 @@ export function useMyAppointments() {
     ensureLoaded,
     cancel,
     reschedule,
+    notifyReschedule,
     reset,
   }
 }

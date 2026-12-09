@@ -11,19 +11,27 @@ function createService() {
     findUnique: jest.fn().mockResolvedValue(null),
     create: jest.fn().mockResolvedValue({ id: 'patient-1' }),
     update: jest.fn().mockResolvedValue({ id: 'patient-1' }),
+    delete: jest.fn().mockResolvedValue({ id: 'patient-1' }),
   };
   const userPatient = {
     findMany: jest.fn().mockResolvedValue([]),
+    deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+  };
+  const appointment = {
+    count: jest.fn().mockResolvedValue(0),
   };
   const prisma = {
     patient,
     userPatient,
+    appointment,
     $transaction: jest.fn((operations: Promise<unknown>[]) => Promise.all(operations)),
   };
 
   return {
     service: new PatientsService(prisma as unknown as PrismaService),
     patient,
+    userPatient,
+    appointment,
   };
 }
 
@@ -88,5 +96,41 @@ describe('PatientsService', () => {
         }),
       }),
     );
+  });
+
+  it('deactivates a patient instead of deleting the record', async () => {
+    const { service, patient } = createService();
+    patient.findUnique.mockResolvedValue({ id: 'patient-1', isActive: true });
+
+    await service.deactivate('patient-1');
+
+    expect(patient.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'patient-1' },
+        data: { isActive: false },
+      }),
+    );
+  });
+
+  it('block hard deletion when the patient has appointments', async () => {
+    const { service, patient, appointment } = createService();
+    patient.findUnique.mockResolvedValue({ id: 'patient-1' });
+    appointment.count.mockResolvedValue(2);
+
+    await expect(service.remove('patient-1')).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+  });
+
+  it('hard deletes a patient without appointments and clears portal links', async () => {
+    const { service, patient, userPatient } = createService();
+    patient.findUnique.mockResolvedValue({ id: 'patient-1' });
+
+    await service.remove('patient-1');
+
+    expect(userPatient.deleteMany).toHaveBeenCalledWith({
+      where: { patientId: 'patient-1' },
+    });
+    expect(patient.delete).toHaveBeenCalledWith({ where: { id: 'patient-1' } });
   });
 });

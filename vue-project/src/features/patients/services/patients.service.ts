@@ -1,10 +1,16 @@
 import { apiRequest } from '@/services/http'
-import type { CreatePatientPayload, Patient, PatientsPage } from '../types'
+import type {
+  CreatePatientPayload,
+  Patient,
+  PatientsPage,
+  UpdatePatientPayload,
+} from '../types'
 
 export interface PatientsQuery {
   page?: number
   limit?: number
   search?: string
+  isActive?: boolean
 }
 
 function buildQuery(params: PatientsQuery): string {
@@ -18,6 +24,9 @@ function buildQuery(params: PatientsQuery): string {
   }
   if (params.search) {
     search.set('search', params.search)
+  }
+  if (params.isActive !== undefined) {
+    search.set('isActive', String(params.isActive))
   }
 
   const query = search.toString()
@@ -33,10 +42,29 @@ export const patientsService = {
     return apiRequest<PatientsPage>(`/patients${buildQuery(params)}`)
   },
 
+  get(id: string): Promise<Patient> {
+    return apiRequest<Patient>(`/patients/${id}`)
+  },
+
   create(payload: CreatePatientPayload): Promise<Patient> {
     return apiRequest<Patient>('/patients', {
       method: 'POST',
       body: payload,
     })
+  },
+
+  update(id: string, payload: UpdatePatientPayload): Promise<Patient> {
+    return apiRequest<Patient>(`/patients/${id}`, {
+      method: 'PATCH',
+      body: payload,
+    })
+  },
+
+  deactivate(id: string): Promise<Patient> {
+    return apiRequest<Patient>(`/patients/${id}`, { method: 'DELETE' })
+  },
+
+  remove(id: string): Promise<Patient> {
+    return apiRequest<Patient>(`/patients/${id}/hard`, { method: 'DELETE' })
   },
 }

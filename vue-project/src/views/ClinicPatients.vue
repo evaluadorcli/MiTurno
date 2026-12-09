@@ -8,12 +8,15 @@ const props = withDefaults(
     loading?: boolean
     error?: string
     canRegister?: boolean
+    canManage?: boolean
   }>(),
-  { loading: false, error: '', canRegister: true },
+  { loading: false, error: '', canRegister: true, canManage: true },
 )
 
 defineEmits<{
   'register-patient': []
+  'edit-patient': [patient: Patient]
+  'deactivate-patient': [patient: Patient]
 }>()
 
 const search = ref('')
@@ -129,6 +132,7 @@ function formatCreatedAt(value: string): string {
               <th class="py-3.5 px-6">Nacimiento</th>
               <th class="py-3.5 px-6">Correo</th>
               <th class="py-3.5 px-6">Registro</th>
+              <th v-if="canManage" class="py-3.5 px-6 text-right">Acciones</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100 text-sm">
@@ -145,6 +149,22 @@ function formatCreatedAt(value: string): string {
               <td class="py-4 px-6 text-gray-600">{{ formatBirthDate(patient.birthDate) }}</td>
               <td class="py-4 px-6 text-gray-600">{{ patient.email ?? '—' }}</td>
               <td class="py-4 px-6 text-gray-500">{{ formatCreatedAt(patient.createdAt) }}</td>
+              <td v-if="canManage" class="py-4 px-6 text-right whitespace-nowrap">
+                <button
+                  type="button"
+                  class="text-xs font-semibold text-blue-600 hover:text-blue-800 px-2 py-1 rounded-lg hover:bg-blue-50"
+                  @click="$emit('edit-patient', patient)"
+                >
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  class="text-xs font-semibold text-red-600 hover:text-red-800 px-2 py-1 rounded-lg hover:bg-red-50"
+                  @click="$emit('deactivate-patient', patient)"
+                >
+                  Desactivar
+                </button>
+              </td>
             </tr>
           </tbody>
         </table>

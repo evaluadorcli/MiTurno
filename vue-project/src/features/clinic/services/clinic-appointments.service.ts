@@ -103,4 +103,10 @@ export const clinicAppointmentsService = {
       body: { startsAt, endsAt },
     })
   },
+
+  notifyReschedule(id: string): Promise<Appointment> {
+    return apiRequest<Appointment>(`/appointments/${id}/notify-reschedule`, {
+      method: 'POST',
+    })
+  },
 }

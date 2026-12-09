@@ -29,6 +29,7 @@ const emit = defineEmits<{
   'change-status': [payload: { appointment: ClinicAppointmentRow; status: AppointmentStatus }]
   cancel: [payload: { appointment: ClinicAppointmentRow; reason: string }]
   reschedule: [payload: { appointment: ClinicAppointmentRow; startsAt: string; endsAt: string }]
+  'notify-reschedule': [payload: { appointment: ClinicAppointmentRow }]
 }>()
 
 const cancelReason = ref('')
@@ -225,6 +226,23 @@ function onReschedule(): void {
           <p v-else class="text-sm text-gray-500">
             No hay transiciones de estado disponibles para esta cita.
           </p>
+        </section>
+
+        <section v-if="!detailLoading && canManageSchedule && isActive">
+          <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+            Notificar reagendamiento
+          </h4>
+          <p class="text-xs text-gray-500 mb-3">
+            Envía un aviso por correo y WhatsApp al paciente y al personal sobre el reagendamiento de esta cita.
+          </p>
+          <button
+            type="button"
+            :disabled="busy"
+            class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold disabled:opacity-50"
+            @click="emit('notify-reschedule', { appointment })"
+          >
+            Notificar reagendamiento
+          </button>
         </section>
 
         <section v-if="!detailLoading && canManageSchedule && isActive">

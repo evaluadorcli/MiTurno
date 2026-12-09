@@ -182,6 +182,12 @@ export function useClinicAppointments() {
     return row
   }
 
+  async function notifyReschedule(id: string): Promise<ClinicAppointmentRow> {
+    const row = mapAppointment(await clinicAppointmentsService.notifyReschedule(id))
+    replace(row)
+    return row
+  }
+
   const todayAppointments = computed(() => {
     const key = todayDateKey()
     return appointments.value.filter((appointment) => appointment.dateKey === key)
@@ -200,5 +206,6 @@ export function useClinicAppointments() {
     updateStatus,
     cancel,
     reschedule,
+    notifyReschedule,
   }
 }

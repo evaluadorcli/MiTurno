@@ -30,7 +30,7 @@
 
 ---
 
-> **Estado:** MiTurno está en desarrollo activo. El repositorio contiene el frontend en Vue 3 + TypeScript con inicio de sesión y la base del backend (NestJS + Prisma + PostgreSQL) con autenticación, gestión de usuarios, pacientes, profesionales, horarios y citas. El portal del paciente permite consultar, cancelar y reprogramar; el portal institucional permite consultar, crear, gestionar, cancelar y reprogramar citas, además de consultar la disponibilidad y registrar pacientes. La configuración de horarios existe en la API pero aún no tiene interfaz dedicada. Este README es el índice operativo del proyecto; la documentación especializada vive en los documentos enlazados.
+> **Estado:** MiTurno está en desarrollo activo. El repositorio contiene el frontend en Vue 3 + TypeScript con inicio de sesión y la base del backend (NestJS + Prisma + PostgreSQL) con autenticación, gestión de usuarios, pacientes, profesionales, horarios, citas, instituciones, especialidades y notificaciones. El portal del paciente permite consultar, cancelar, reprogramar e informar reagendamiento; el portal institucional permite consultar, crear, gestionar, cancelar y reprogramar citas, notificar reagendamientos, editar la clínica, agregar profesionales y administrar pacientes. La configuración de horarios existe en la API pero aún no tiene interfaz dedicada. Este README es el índice operativo del proyecto; la documentación especializada vive en los documentos enlazados.
 
 ---
 
@@ -43,14 +43,14 @@ Esta sección permite a cualquier agente identificar **qué existe realmente** y
 | Área | Estado | Evidencia |
 |---|---|---|
 | Documentación | ✅ Completa (v1.0) | `CONTEXT.md`, `PRD.md`, `ARCHITECTURE.md`, `SPEC.md`, `SECURITY.md`, `AGENTS.md` |
-| Frontend | 🟡 Prototipo | `vue-project/` en Vue 3 + TypeScript; login, citas institucionales, creación con disponibilidad, directorio y registro de pacientes implementados |
+| Frontend | 🟡 Prototipo | `vue-project/` en Vue 3 + TypeScript; login, citas institucionales, creación con disponibilidad, pacientes, personal, sala de espera y configuración institucional implementados |
 | Estilos | 🟡 Parcial | Tailwind CSS v4 compilado con `@tailwindcss/vite` (sin CDN) |
 | Navegación | 🟡 Parcial | Vue Router con `/`, `/login`, `/portal/paciente` y `/portal/clinica`; los portales del paciente e institucional consumen la API real |
 | TypeScript | 🟡 Parcial | Backend y módulos principales del frontend en TypeScript; vistas heredadas de personal, reportes y configuración en JavaScript |
-| Backend / API REST | 🟡 Parcial | `backend/` NestJS con auth, users, pacientes, profesionales, horarios y citas (consulta, creación, disponibilidad, estados, cancelar/reprogramar y portal del paciente) |
+| Backend / API REST | 🟡 Parcial | `backend/` NestJS con auth, users, instituciones, especialidades, pacientes, profesionales, horarios, citas y notificaciones (outbox SMTP/WhatsApp) |
 | Base de datos | 🟡 Esquema + migración | `backend/prisma/schema.prisma` y migraciones con exclusión GiST y asignaciones profesional-hospital |
 | Autenticación / autorización | 🟡 Base | JWT + Argon2id + RBAC en auth/users; pruebas de alcance institucional pendientes |
-| Pruebas | 🟡 Parcial | `npm test` (Jest) con pruebas unitarias de `AuthService`, `AppointmentsService`, `PatientsService`, `ProfessionalsService` y `SchedulesService` |
+| Pruebas | 🟡 Parcial | `npm test` (Jest) con pruebas unitarias de `AuthService`, `AppointmentsService`, `PatientsService`, `ProfessionalsService`, `HospitalsService` y `SchedulesService` |
 | CI/CD / Docker | 🟡 Docker local | `backend/Dockerfile` y `docker-compose.yml`; CI pendiente |
 
 **Estado del prototipo:**
@@ -60,7 +60,8 @@ Esta sección permite a cualquier agente identificar **qué existe realmente** y
 - El portal del paciente (`/portal/paciente`) consume `GET /api/v1/patients/me` y `GET /api/v1/appointments/me`, con cancelación y reprogramación reales.
 - El portal institucional (`/portal/clinica`) consume `GET /api/v1/appointments` con alcance por hospital y permite consultar el detalle con historial, cambiar estados, cancelar y reprogramar citas.
 - La creación de citas usa `GET /api/v1/professionals`, `GET /api/v1/patients`, `GET /api/v1/appointments/availability` y `POST /api/v1/appointments`; el registro de pacientes usa `POST /api/v1/patients` y el directorio `GET /api/v1/patients`.
-- Las secciones de sala de espera, personal, reportes y configuración siguen usando vistas heredadas. La API de horarios (`/api/v1/schedules`) está implementada, pero aún no existe una pantalla para configurarlos.
+- Sala de espera, personal y configuración institucional consumen la API real. Reportes sigue siendo una vista heredada. La API de horarios (`/api/v1/schedules`) está implementada, pero aún no existe una pantalla para configurarlos.
+- Las notificaciones de reagendamiento usan SMTP y WhatsApp Cloud API mediante variables de entorno (`SMTP_*`, `WHATSAPP_*`). Sin credenciales, cada envío queda registrado como `SKIPPED`.
 - Para cargar datos de demostración en desarrollo, ejecutar `npx ts-node prisma/seed-demo.ts` dentro de `backend/` después de `npm run prisma:seed` (requiere `SEED_DEMO_PASSWORD` o `SEED_ADMIN_PASSWORD`). El seed incluye horarios de lunes a viernes, de 08:00 a 12:00 y de 13:00 a 17:00, con turnos de 30 minutos.
 
 **Punto de partida para un agente:**

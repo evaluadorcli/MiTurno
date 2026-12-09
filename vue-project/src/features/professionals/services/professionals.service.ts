@@ -1,5 +1,10 @@
 import { apiRequest } from '@/services/http'
-import type { ProfessionalsPage } from '../types'
+import type {
+  CreateProfessionalPayload,
+  Professional,
+  ProfessionalsPage,
+  UpdateProfessionalPayload,
+} from '../types'
 
 export interface ProfessionalsQuery {
   page?: number
@@ -35,5 +40,19 @@ function buildQuery(params: ProfessionalsQuery): string {
 export const professionalsService = {
   list(params: ProfessionalsQuery = {}): Promise<ProfessionalsPage> {
     return apiRequest<ProfessionalsPage>(`/professionals${buildQuery(params)}`)
+  },
+
+  create(payload: CreateProfessionalPayload): Promise<Professional> {
+    return apiRequest<Professional>('/professionals', {
+      method: 'POST',
+      body: payload,
+    })
+  },
+
+  update(id: string, payload: UpdateProfessionalPayload): Promise<Professional> {
+    return apiRequest<Professional>(`/professionals/${id}`, {
+      method: 'PATCH',
+      body: payload,
+    })
   },
 }

@@ -1,17 +1,34 @@
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { patientsService } from '@/features/patients/services/patients.service'
 import type { Patient } from '@/features/patients/types'
 import { ApiError } from '@/services/http'
 
-const props = defineProps<{
-  isOpen: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    isOpen: boolean
+    patient?: Patient | null
+  }>(),
+  { patient: null },
+)
 
 const emit = defineEmits<{
   close: []
-  registered: [patient: Patient]
+  saved: [patient: Patient]
 }>()
+
+const isEditing = computed(() => Boolean(props.patient))
+const title = computed(() =>
+  isEditing.value ? 'Editar Paciente' : 'Registrar Nuevo Paciente',
+)
+const subtitle = computed(() =>
+  isEditing.value
+    ? 'Actualiza los datos del expediente.'
+    : 'Completa los datos básicos del expediente.',
+)
+const submitLabel = computed(() =>
+  isEditing.value ? 'Guardar cambios' : 'Registrar paciente',
+)
 
 const form = reactive({
   firstName: '',
@@ -30,10 +47,10 @@ const submitting = ref(false)
 const error = ref('')
 
 watch(
-  () => props.isOpen,
-  (isOpen) => {
+  () => [props.isOpen, props.patient] as const,
+  ([isOpen, patient]) => {
     if (isOpen) {
-      resetForm()
+      fillForm(patient)
     }
   },
   { immediate: true },
@@ -58,6 +75,24 @@ function resetForm(): void {
   error.value = ''
 }
 
+function fillForm(patient: Patient | null): void {
+  if (!patient) {
+    resetForm()
+    return
+  }
+  form.firstName = patient.firstName
+  form.middleName = patient.middleName ?? ''
+  form.lastName = patient.lastName
+  form.secondLastName = patient.secondLastName ?? ''
+  form.nationalId = patient.nationalId ?? ''
+  form.birthDate = patient.birthDate.slice(0, 10)
+  form.sex = patient.sex ?? ''
+  form.phone = patient.phone ?? ''
+  form.email = patient.email ?? ''
+  form.address = patient.address ?? ''
+  error.value = ''
+}
+
 function close(): void {
   emit('close')
 }
@@ -71,25 +106,31 @@ async function submit(): Promise<void> {
   submitting.value = true
   error.value = ''
 
+  const payload = {
+    firstName: form.firstName.trim(),
+    middleName: optional(form.middleName),
+    lastName: form.lastName.trim(),
+    secondLastName: optional(form.secondLastName),
+    nationalId: optional(form.nationalId),
+    birthDate: form.birthDate,
+    sex: optional(form.sex),
+    phone: optional(form.phone),
+    email: optional(form.email),
+    address: optional(form.address),
+  }
+
   try {
-    const patient = await patientsService.create({
-      firstName: form.firstName.trim(),
-      middleName: optional(form.middleName),
-      lastName: form.lastName.trim(),
-      secondLastName: optional(form.secondLastName),
-      nationalId: optional(form.nationalId),
-      birthDate: form.birthDate,
-      sex: optional(form.sex),
-      phone: optional(form.phone),
-      email: optional(form.email),
-      address: optional(form.address),
-    })
-    emit('registered', patient)
+    const patient = props.patient
+      ? await patientsService.update(props.patient.id, payload)
+      : await patientsService.create(payload)
+    emit('saved', patient)
   } catch (exception) {
     error.value =
       exception instanceof ApiError
         ? exception.message
-        : 'No se pudo registrar el paciente'
+        : isEditing.value
+          ? 'No se pudo actualizar el paciente'
+          : 'No se pudo registrar el paciente'
   } finally {
     submitting.value = false
   }
@@ -104,8 +145,8 @@ async function submit(): Promise<void> {
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden border border-gray-100">
       <div class="bg-blue-600 px-6 py-4 text-white flex items-center justify-between">
         <div>
-          <h3 class="font-bold text-lg">Registrar Nuevo Paciente</h3>
-          <p class="text-xs text-blue-100">Completa los datos básicos del expediente.</p>
+          <h3 class="font-bold text-lg">{{ title }}</h3>
+          <p class="text-xs text-blue-100">{{ subtitle }}</p>
         </div>
         <button class="text-white/80 hover:text-white" type="button" @click="close">✕</button>
       </div>
@@ -252,7 +293,7 @@ async function submit(): Promise<void> {
             :disabled="submitting"
             class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white font-semibold text-sm shadow-sm"
           >
-            {{ submitting ? 'Registrando…' : 'Registrar paciente' }}
+            {{ submitting ? 'Guardando…' : submitLabel }}
           </button>
         </div>
       </form>

@@ -8,9 +8,12 @@ import { validateEnv } from './config/env.validation';
 import { PrismaModule } from './database/prisma/prisma.module';
 import { AppointmentsModule } from './modules/appointments/appointments.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { HospitalsModule } from './modules/hospitals/hospitals.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { PatientsModule } from './modules/patients/patients.module';
 import { ProfessionalsModule } from './modules/professionals/professionals.module';
 import { SchedulesModule } from './modules/schedules/schedules.module';
+import { SpecialtiesModule } from './modules/specialties/specialties.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -24,10 +27,13 @@ import { UsersModule } from './modules/users/users.module';
     PrismaModule,
     AuthModule,
     UsersModule,
+    HospitalsModule,
+    SpecialtiesModule,
     PatientsModule,
     ProfessionalsModule,
     SchedulesModule,
     AppointmentsModule,
+    NotificationsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

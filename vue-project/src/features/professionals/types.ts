@@ -12,6 +12,7 @@ export interface Professional {
     id: string
     username: string
     email: string | null
+    isActive: boolean
   }
 }
 
@@ -23,6 +24,26 @@ export interface ProfessionalsPage {
     total: number
     totalPages: number
   }
+}
+
+export interface CreateProfessionalPayload {
+  username: string
+  email?: string
+  password: string
+  firstName: string
+  lastName: string
+  licenseNumber: string
+  specialtyId: string
+  hospitalId?: string
+  isActive?: boolean
+}
+
+export interface UpdateProfessionalPayload {
+  firstName?: string
+  lastName?: string
+  licenseNumber?: string
+  specialtyId?: string
+  isActive?: boolean
 }
 
 export function professionalFullName(professional: Professional): string {

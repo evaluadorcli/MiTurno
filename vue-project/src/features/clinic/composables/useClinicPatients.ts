@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import { ApiError } from '@/services/http'
 import { patientsService } from '@/features/patients/services/patients.service'
-import type { Patient } from '@/features/patients/types'
+import type { Patient, UpdatePatientPayload } from '@/features/patients/types'
 
 function errorMessage(exception: unknown): string {
   return exception instanceof ApiError
@@ -36,11 +36,38 @@ export function useClinicPatients() {
     }
   }
 
+  function replacePatient(patient: Patient): void {
+    const index = patients.value.findIndex((item) => item.id === patient.id)
+    if (index >= 0) {
+      patients.value[index] = patient
+    } else {
+      patients.value = [patient, ...patients.value]
+    }
+  }
+
   function addPatient(patient: Patient): void {
-    patients.value = [
-      patient,
-      ...patients.value.filter((item) => item.id !== patient.id),
-    ]
+    replacePatient(patient)
+  }
+
+  async function updatePatient(
+    id: string,
+    payload: UpdatePatientPayload,
+  ): Promise<Patient> {
+    const patient = await patientsService.update(id, payload)
+    replacePatient(patient)
+    return patient
+  }
+
+  async function deactivatePatient(id: string): Promise<Patient> {
+    const patient = await patientsService.deactivate(id)
+    patients.value = patients.value.filter((item) => item.id !== patient.id)
+    return patient
+  }
+
+  async function removePatient(id: string): Promise<Patient> {
+    const patient = await patientsService.remove(id)
+    patients.value = patients.value.filter((item) => item.id !== patient.id)
+    return patient
   }
 
   return {
@@ -51,5 +78,8 @@ export function useClinicPatients() {
     fetchPatients,
     ensureLoaded,
     addPatient,
+    updatePatient,
+    deactivatePatient,
+    removePatient,
   }
 }

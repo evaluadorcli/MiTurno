@@ -1,3 +1,4 @@
+import { NotificationsService } from '../notifications/notifications.service';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { AppointmentStatus } from '../../common/enums/appointment-status.enum';
 import { RoleName } from '../../common/enums/role.enum';
@@ -64,7 +65,7 @@ function createService() {
     return Promise.all(operation as Promise<unknown>[]);
   });
 
-  const service = new AppointmentsService(prisma as unknown as PrismaService);
+  const service = new AppointmentsService(prisma as unknown as PrismaService, {} as unknown as NotificationsService);
 
   return {
     service,

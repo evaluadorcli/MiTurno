@@ -13,6 +13,7 @@ model Hospital {
   code      String   @unique @db.VarChar(30)
   address   String   @db.Text
   phone     String?  @db.VarChar(30)
+  email     String?  @db.VarChar(150)
   isActive  Boolean  @default(true) @map("is_active")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -21,6 +22,7 @@ model Hospital {
   professionalHospitals ProfessionalHospital[]
   schedules             Schedule[]
   appointments          Appointment[]
+  notifications         Notification[]
 
   @@map("hospitals")
 }
@@ -73,6 +75,7 @@ model Patient {
   phone          String?  @db.VarChar(30)
   email          String?  @db.VarChar(150)
   address        String?  @db.Text
+  isActive       Boolean  @default(true) @map("is_active")
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -80,6 +83,7 @@ model Patient {
   userPatients UserPatient[]
 
   @@index([nationalId])
+  @@index([isActive])
   @@map("patients")
 }
 
@@ -190,6 +194,7 @@ model Appointment {
   professionalHospital ProfessionalHospital @relation(fields: [professionalId, hospitalId], references: [professionalId, hospitalId], onDelete: Restrict, onUpdate: Cascade)
   createdBy            User                 @relation("AppointmentCreatedBy", fields: [createdById], references: [id])
   history              AppointmentHistory[]
+  notifications        Notification[]
 
   @@index([patientId])
   @@index([professionalId])
@@ -215,6 +220,32 @@ model AppointmentHistory {
   @@index([appointmentId])
   @@index([changedById])
   @@map("appointment_history")
+}
+
+model Notification {
+  id            String    @id @default(uuid()) @db.Uuid
+  hospitalId    String    @map("hospital_id") @db.Uuid
+  appointmentId String?   @map("appointment_id") @db.Uuid
+  channel       String    @db.VarChar(20)
+  recipient     String    @db.VarChar(150)
+  recipientRole String    @map("recipient_role") @db.VarChar(30)
+  type          String    @db.VarChar(50)
+  subject       String?   @db.VarChar(200)
+  body          String    @db.Text
+  status        String    @default("PENDING") @db.VarChar(20)
+  errorMessage  String?   @map("error_message") @db.Text
+  sentAt        DateTime? @map("sent_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  hospital    Hospital    @relation(fields: [hospitalId], references: [id])
+  appointment Appointment? @relation(fields: [appointmentId], references: [id])
+
+  @@index([hospitalId])
+  @@index([appointmentId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("notifications")
 }
 
 model AuditLog {
