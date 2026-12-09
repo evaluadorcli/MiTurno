@@ -1,5 +1,7 @@
 <script setup>
 import BaseButton from '@/components/BaseButton.vue'
+import IconClose from '~icons/mdi/close'
+import IconStethoscope from '~icons/mdi/stethoscope'
 
 defineProps({
   isOpen: {
@@ -20,12 +22,16 @@ defineEmits(['close'])
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-100">
       <div class="bg-gray-900 px-6 py-4 text-white flex items-center justify-between">
         <h3 class="font-bold text-lg">Detalles de la Cita</h3>
-        <button @click="$emit('close')" class="text-gray-400 hover:text-white p-1">✕</button>
+        <button @click="$emit('close')" class="text-gray-400 hover:text-white p-1" aria-label="Cerrar">
+          <IconClose class="h-5 w-5" />
+        </button>
       </div>
 
       <div class="p-6 space-y-4">
         <div class="bg-emerald-50 p-4 rounded-2xl flex items-center space-x-3">
-          <div class="text-3xl">🩺</div>
+          <div class="text-emerald-600">
+            <IconStethoscope class="h-8 w-8" />
+          </div>
           <div>
             <h4 class="font-bold text-gray-900 text-lg">{{ appointment.specialty }}</h4>
             <p class="text-xs text-emerald-700 font-medium">Modalidad: {{ appointment.type || 'Presencial' }}</p>

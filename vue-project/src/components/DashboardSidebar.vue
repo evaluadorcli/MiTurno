@@ -1,5 +1,11 @@
 <script setup>
 import { computed } from 'vue'
+import IconHomeOutline from '~icons/mdi/home-outline'
+import IconCalendarMonthOutline from '~icons/mdi/calendar-month-outline'
+import IconClipboardTextHistoryOutline from '~icons/mdi/clipboard-text-history-outline'
+import IconAccountOutline from '~icons/mdi/account-outline'
+import IconCogOutline from '~icons/mdi/cog-outline'
+import IconClose from '~icons/mdi/close'
 
 const props = defineProps({
   currentView: {
@@ -26,11 +32,11 @@ const initials = computed(() => {
 })
 
 const navItems = [
-  { id: 'dashboard', label: 'Inicio', icon: '🏠' },
-  { id: 'appointments', label: 'Mis citas', icon: '📅' },
-  { id: 'history', label: 'Historial', icon: '📋' },
-  { id: 'profile', label: 'Perfil', icon: '👤' },
-  { id: 'settings', label: 'Configuración', icon: '⚙️' }
+  { id: 'dashboard', label: 'Inicio', icon: IconHomeOutline },
+  { id: 'appointments', label: 'Mis citas', icon: IconCalendarMonthOutline },
+  { id: 'history', label: 'Historial', icon: IconClipboardTextHistoryOutline },
+  { id: 'profile', label: 'Perfil', icon: IconAccountOutline },
+  { id: 'settings', label: 'Configuración', icon: IconCogOutline }
 ]
 </script>
 
@@ -48,8 +54,8 @@ const navItems = [
         <img src="@/assets/logoMI.png" class="h-8 w-auto" alt="Logo MiTurno" />
         <span class="text-xl font-bold tracking-tight text-gray-900">MiTurno</span>
       </div>
-      <button @click="$emit('close-mobile')" class="lg:hidden text-gray-400 hover:text-gray-600">
-        ✕
+      <button @click="$emit('close-mobile')" class="lg:hidden text-gray-400 hover:text-gray-600" aria-label="Cerrar menú">
+        <IconClose class="h-5 w-5" />
       </button>
     </div>
 
@@ -66,7 +72,7 @@ const navItems = [
             : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
         ]"
       >
-        <span class="text-lg">{{ item.icon }}</span>
+        <component :is="item.icon" class="h-5 w-5 shrink-0" />
         <span>{{ item.label }}</span>
       </button>
     </nav>

@@ -3,6 +3,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { patientsService } from '@/features/patients/services/patients.service'
 import type { Patient } from '@/features/patients/types'
 import { ApiError } from '@/services/http'
+import IconClose from '~icons/mdi/close'
 
 const props = withDefaults(
   defineProps<{
@@ -148,7 +149,9 @@ async function submit(): Promise<void> {
           <h3 class="font-bold text-lg">{{ title }}</h3>
           <p class="text-xs text-blue-100">{{ subtitle }}</p>
         </div>
-        <button class="text-white/80 hover:text-white" type="button" @click="close">✕</button>
+        <button class="text-white/80 hover:text-white" type="button" aria-label="Cerrar" @click="close">
+          <IconClose class="h-5 w-5" />
+        </button>
       </div>
 
       <form class="p-6 space-y-4" @submit.prevent="submit">

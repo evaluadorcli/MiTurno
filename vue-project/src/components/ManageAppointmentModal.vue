@@ -11,6 +11,8 @@ import {
   toManaguaInputValue,
 } from '@/features/appointments/utils/appointment-format'
 import type { ClinicAppointmentRow } from '@/features/clinic/composables/useClinicAppointments'
+import IconClose from '~icons/mdi/close'
+import IconArrowRight from '~icons/mdi/arrow-right'
 
 const props = withDefaults(
   defineProps<{
@@ -143,7 +145,9 @@ function onReschedule(): void {
           <h3 class="font-bold text-lg">Gestión de cita</h3>
           <p class="text-xs text-gray-400">ID: #{{ appointment.code }}</p>
         </div>
-        <button class="text-gray-400 hover:text-white p-1" @click="emit('close')">✕</button>
+        <button class="text-gray-400 hover:text-white p-1" aria-label="Cerrar" @click="emit('close')">
+          <IconClose class="h-5 w-5" />
+        </button>
       </div>
 
       <div class="p-6 space-y-6">
@@ -325,7 +329,8 @@ function onReschedule(): void {
               </div>
               <p class="text-xs text-gray-600 mt-1">
                 <template v-if="entry.previousStatus">
-                  {{ STATUS_LABELS[entry.previousStatus] }} →
+                  {{ STATUS_LABELS[entry.previousStatus] }}
+                  <IconArrowRight class="mx-1 inline h-3.5 w-3.5 text-gray-400" />
                 </template>
                 {{ STATUS_LABELS[entry.newStatus] }}
               </p>

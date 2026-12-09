@@ -6,6 +6,7 @@ import { todayDateKey } from '@/features/clinic/composables/useClinicAppointment
 import { useClinicAppointmentForm } from '@/features/clinic/composables/useClinicAppointmentForm'
 import { patientFullName, type Patient } from '@/features/patients/types'
 import { professionalFullName } from '@/features/professionals/types'
+import IconClose from '~icons/mdi/close'
 
 const props = defineProps<{
   isOpen: boolean
@@ -139,7 +140,9 @@ async function submit(): Promise<void> {
             Selecciona al paciente, el profesional y un horario disponible.
           </p>
         </div>
-        <button class="text-white/80 hover:text-white" type="button" @click="close">✕</button>
+        <button class="text-white/80 hover:text-white" type="button" aria-label="Cerrar" @click="close">
+          <IconClose class="h-5 w-5" />
+        </button>
       </div>
 
       <form class="p-6 space-y-5" @submit.prevent="submit">

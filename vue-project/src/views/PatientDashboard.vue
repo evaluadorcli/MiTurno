@@ -119,9 +119,17 @@ async function onCancel(reason: string): Promise<void> {
       <section>
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-bold text-gray-900">Próxima cita</h2>
-          <RouterLink to="/portal/paciente/citas" class="text-xs font-semibold text-emerald-600 hover:underline">
-            Ver todas
-          </RouterLink>
+          <div class="flex items-center gap-4">
+            <RouterLink
+              :to="{ name: 'patient-book-appointment' }"
+              class="text-xs font-semibold text-emerald-600 hover:underline"
+            >
+              + Agendar cita
+            </RouterLink>
+            <RouterLink to="/portal/paciente/citas" class="text-xs font-semibold text-emerald-600 hover:underline">
+              Ver todas
+            </RouterLink>
+          </div>
         </div>
 
         <NextAppointmentCard

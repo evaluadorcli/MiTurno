@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconTimerOutline from '~icons/mdi/timer-outline'
 import type { AppointmentStatus } from '@/features/appointments/types'
 import { STATUS_LABELS } from '@/features/appointments/types'
 import type { ClinicAppointmentRow } from '@/features/clinic/composables/useClinicAppointments'
@@ -65,13 +66,14 @@ function waitMinutes(appointment: ClinicAppointmentRow): number {
           <div class="flex items-center justify-between">
             <span
               :class="[
-                'text-xs font-bold px-2.5 py-1 rounded-full',
+                'text-xs font-bold px-2.5 py-1 rounded-full inline-flex items-center gap-1',
                 waitMinutes(appointment) > 30 && appointment.statusCode !== 'COMPLETED'
                   ? 'bg-red-100 text-red-700'
                   : 'bg-blue-100 text-blue-700',
               ]"
             >
-              ⏱️ Espera: {{ waitMinutes(appointment) }} min
+              <IconTimerOutline class="h-3.5 w-3.5" />
+              Espera: {{ waitMinutes(appointment) }} min
             </span>
             <span class="text-xs font-semibold text-gray-500">{{ appointment.status }}</span>
           </div>

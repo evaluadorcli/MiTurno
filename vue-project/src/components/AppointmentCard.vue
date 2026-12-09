@@ -1,5 +1,7 @@
 <script setup>
 import BaseButton from '@/components/BaseButton.vue'
+import IconHistory from '~icons/mdi/history'
+import IconStethoscope from '~icons/mdi/stethoscope'
 
 defineProps({
   appointment: {
@@ -19,7 +21,7 @@ defineEmits(['view-details', 'reschedule'])
   <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div class="flex items-start space-x-4">
       <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 font-bold flex items-center justify-center text-xl flex-shrink-0">
-        {{ isPast ? '📁' : '🩺' }}
+        <component :is="isPast ? IconHistory : IconStethoscope" class="h-6 w-6" />
       </div>
       <div class="space-y-1">
         <div class="flex items-center space-x-2">

@@ -3,6 +3,13 @@ import { computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useAuth } from '@/features/auth/composables/useAuth'
 import { roleLabel } from '@/features/auth/portal'
+import IconHospitalBuilding from '~icons/mdi/hospital-building'
+import IconAccountGroupOutline from '~icons/mdi/account-group-outline'
+import IconStethoscope from '~icons/mdi/stethoscope'
+import IconChartLine from '~icons/mdi/chart-line'
+import IconCogOutline from '~icons/mdi/cog-outline'
+import IconAccountOutline from '~icons/mdi/account-outline'
+import IconArrowRight from '~icons/mdi/arrow-right'
 
 const router = useRouter()
 const { user, logout } = useAuth()
@@ -15,37 +22,37 @@ const modules = [
   {
     title: 'Clínicas',
     description: 'Consulta el panel operativo de la institución, agenda y citas.',
-    icon: '🏥',
+    icon: IconHospitalBuilding,
     to: '/portal/clinica',
   },
   {
     title: 'Pacientes',
     description: 'Accede al directorio de pacientes y registra nuevos casos.',
-    icon: '👥',
+    icon: IconAccountGroupOutline,
     to: '/portal/clinica/pacientes',
   },
   {
     title: 'Personal médico',
     description: 'Supervisa médicos, especialidades y disponibilidad.',
-    icon: '🩺',
+    icon: IconStethoscope,
     to: '/portal/clinica/personal',
   },
   {
     title: 'Reportes',
     description: 'Revisa métricas operativas y de atención institucional.',
-    icon: '📈',
+    icon: IconChartLine,
     to: '/portal/clinica/reportes',
   },
   {
     title: 'Configuración',
     description: 'Gestiona usuarios, roles, especialidades y horarios.',
-    icon: '⚙️',
+    icon: IconCogOutline,
     to: '/portal/clinica/configuracion',
   },
   {
     title: 'Portal del paciente',
     description: 'Verifica la experiencia de autoservicio del paciente.',
-    icon: '👤',
+    icon: IconAccountOutline,
     to: '/portal/paciente',
   },
 ]
@@ -107,13 +114,13 @@ async function handleLogout() {
           :to="module.to"
           class="group bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all"
         >
-          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-2xl flex items-center justify-center group-hover:scale-105 transition-transform">
-            {{ module.icon }}
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 text-2xl flex items-center justify-center group-hover:scale-105 transition-transform">
+            <component :is="module.icon" class="h-6 w-6" />
           </div>
           <h2 class="mt-4 text-lg font-bold text-gray-900">{{ module.title }}</h2>
           <p class="mt-1 text-sm text-gray-600 leading-relaxed">{{ module.description }}</p>
-          <span class="mt-4 inline-flex items-center text-sm font-semibold text-emerald-600 group-hover:translate-x-1 transition-transform">
-            Abrir módulo &rarr;
+          <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-emerald-600 group-hover:translate-x-1 transition-transform">
+            Abrir módulo <IconArrowRight class="h-4 w-4" />
           </span>
         </RouterLink>
       </section>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import AppointmentDetailModal from '@/components/AppointmentDetailModal.vue'
+import IconHistory from '~icons/mdi/history'
 import { useMyAppointments } from '@/features/appointments/composables/useMyAppointments'
 import type { Appointment } from '@/features/appointments/types'
 import {
@@ -60,7 +61,7 @@ function openDetails(view: AppointmentView): void {
       >
         <div class="flex items-start space-x-4">
           <div class="w-12 h-12 rounded-2xl bg-gray-100 text-gray-600 font-bold flex items-center justify-center text-xl flex-shrink-0">
-            📁
+            <IconHistory class="h-6 w-6" />
           </div>
           <div>
             <h4 class="font-bold text-gray-900">{{ appointment.specialty }} - {{ appointment.doctor }}</h4>
