@@ -1,8 +1,9 @@
 import { apiRequest } from '@/services/http'
 import type {
   Appointment,
-  AppointmentsPage,
   AppointmentStatus,
+  AppointmentSummaryEntry,
+  AppointmentsPage,
   AvailabilityResponse,
   CreateAppointmentPayload,
 } from '@/features/appointments/types'
@@ -52,9 +53,28 @@ export interface ClinicAvailabilityQuery {
   hospitalId?: string
 }
 
+export interface ClinicSummaryQuery {
+  from?: string
+  to?: string
+}
+
 export const clinicAppointmentsService = {
   list(params: ClinicAppointmentsQuery = {}): Promise<AppointmentsPage> {
     return apiRequest<AppointmentsPage>(`/appointments${buildQuery(params)}`)
+  },
+
+  summary(params: ClinicSummaryQuery = {}): Promise<AppointmentSummaryEntry[]> {
+    const search = new URLSearchParams()
+    if (params.from) {
+      search.set('from', params.from)
+    }
+    if (params.to) {
+      search.set('to', params.to)
+    }
+    const query = search.toString()
+    return apiRequest<AppointmentSummaryEntry[]>(
+      `/appointments/summary${query ? `?${query}` : ''}`,
+    )
   },
 
   get(id: string): Promise<Appointment> {

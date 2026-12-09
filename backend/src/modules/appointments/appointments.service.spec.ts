@@ -12,6 +12,7 @@ import { AuthenticatedUser } from '../../common/interfaces/authenticated-user.in
 import { PrismaService } from '../../database/prisma/prisma.service';
 import { AppointmentsService } from './appointments.service';
 import { AppointmentsQueryDto } from './dto/appointments-query.dto';
+import { AppointmentsSummaryQueryDto } from './dto/appointments-summary-query.dto';
 
 type AppointmentMock = {
   findMany: jest.Mock;
@@ -70,6 +71,12 @@ function actor(role: RoleName, hospitalId: string | null = null): AuthenticatedU
 
 function query(overrides: Partial<AppointmentsQueryDto> = {}): AppointmentsQueryDto {
   return Object.assign(new AppointmentsQueryDto(), overrides);
+}
+
+function summaryQuery(
+  overrides: Partial<AppointmentsSummaryQueryDto> = {},
+): AppointmentsSummaryQueryDto {
+  return Object.assign(new AppointmentsSummaryQueryDto(), overrides);
 }
 
 async function expectHttpError(
@@ -134,6 +141,53 @@ describe('AppointmentsService', () => {
 
     const where = appointment.findMany.mock.calls[0][0].where;
     expect(where).toEqual({ AND: [{}, { hospitalId: 'hospital-2' }] });
+  });
+
+  it('summarizes appointments scoped to the actor institution', async () => {
+    const { service, appointment } = createService();
+    appointment.groupBy.mockResolvedValue([
+      { status: AppointmentStatus.CONFIRMED, _count: { _all: 2 } },
+      { status: AppointmentStatus.CANCELLED, _count: { _all: 1 } },
+    ]);
+
+    const result = await service.summary(
+      summaryQuery(),
+      actor(RoleName.INSTITUTION_ADMIN, 'hospital-1'),
+    );
+
+    expect(result).toEqual([
+      { status: AppointmentStatus.CONFIRMED, count: 2 },
+      { status: AppointmentStatus.CANCELLED, count: 1 },
+    ]);
+    expect(appointment.groupBy).toHaveBeenCalledWith({
+      by: ['status'],
+      where: { AND: [{ hospitalId: 'hospital-1' }] },
+      _count: { _all: true },
+    });
+  });
+
+  it('applies the requested date range to the appointment summary', async () => {
+    const { service, appointment } = createService();
+
+    await service.summary(
+      summaryQuery({
+        from: '2026-12-01T00:00:00.000Z',
+        to: '2026-12-31T23:59:59.999Z',
+      }),
+      actor(RoleName.SUPER_ADMIN),
+    );
+
+    expect(appointment.groupBy.mock.calls[0][0].where).toEqual({
+      AND: [
+        {},
+        {
+          startsAt: {
+            gte: new Date('2026-12-01T00:00:00.000Z'),
+            lte: new Date('2026-12-31T23:59:59.999Z'),
+          },
+        },
+      ],
+    });
   });
 
   it('throws when an appointment is outside the actor scope', async () => {

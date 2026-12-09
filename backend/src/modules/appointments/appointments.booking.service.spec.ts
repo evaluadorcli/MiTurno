@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { AppointmentStatus } from '../../common/enums/appointment-status.enum';
 import { PrismaService } from '../../database/prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { AppointmentsService } from './appointments.service';
 import { CreateMyAppointmentDto } from './dto/create-my-appointment.dto';
 
@@ -57,7 +58,10 @@ function createService() {
     return Promise.all(operation as Promise<unknown>[]);
   });
 
-  const service = new AppointmentsService(prisma as unknown as PrismaService);
+  const service = new AppointmentsService(
+    prisma as unknown as PrismaService,
+    {} as unknown as NotificationsService,
+  );
 
   return { service, prisma };
 }

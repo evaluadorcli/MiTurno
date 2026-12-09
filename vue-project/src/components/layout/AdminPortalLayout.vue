@@ -4,6 +4,7 @@ import { RouterLink, useRouter } from 'vue-router'
 import { useAuth } from '@/features/auth/composables/useAuth'
 import { roleLabel } from '@/features/auth/portal'
 import IconHospitalBuilding from '~icons/mdi/hospital-building'
+import IconCalendarCheckOutline from '~icons/mdi/calendar-check-outline'
 import IconAccountGroupOutline from '~icons/mdi/account-group-outline'
 import IconStethoscope from '~icons/mdi/stethoscope'
 import IconChartLine from '~icons/mdi/chart-line'
@@ -24,6 +25,12 @@ const modules = [
     description: 'Consulta el panel operativo de la institución, agenda y citas.',
     icon: IconHospitalBuilding,
     to: '/portal/clinica',
+  },
+  {
+    title: 'Citas',
+    description: 'Consulta, crea y gestiona las citas de la institución.',
+    icon: IconCalendarCheckOutline,
+    to: '/portal/clinica/citas',
   },
   {
     title: 'Pacientes',

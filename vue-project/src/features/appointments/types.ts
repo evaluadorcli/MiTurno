@@ -78,6 +78,11 @@ export interface AppointmentsPage {
   }
 }
 
+export interface AppointmentSummaryEntry {
+  status: AppointmentStatus
+  count: number
+}
+
 export interface AvailabilityHospital {
   id: string
   name: string

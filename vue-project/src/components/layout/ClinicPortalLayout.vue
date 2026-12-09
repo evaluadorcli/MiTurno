@@ -265,6 +265,7 @@ async function handleLogout(): Promise<void> {
         :user-initials="initials"
         :role-label="userRole"
         :can-create-appointment="canManageAppointments"
+        :can-view-notifications="canManageAppointments"
         @toggle-mobile="isMobileOpen = !isMobileOpen"
         @open-new-appointment="openNewAppointment"
         @logout="handleLogout"

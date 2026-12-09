@@ -1,142 +1,96 @@
-<script setup>
-import { ref } from 'vue'
-import BaseButton from '@/components/BaseButton.vue'
+<script setup lang="ts">
+import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
+import IconAccountCircleOutline from '~icons/mdi/account-circle-outline'
+import IconEmailOutline from '~icons/mdi/email-outline'
+import IconShieldAccountOutline from '~icons/mdi/shield-account-outline'
+import IconHospitalBuilding from '~icons/mdi/hospital-building'
+import IconInformationOutline from '~icons/mdi/information-outline'
+import { useAuth } from '@/features/auth/composables/useAuth'
+import { roleLabel } from '@/features/auth/portal'
 
-const activeTab = ref('notificaciones')
+const { user } = useAuth()
 
-const settingsTabs = [
-  { id: 'notificaciones', label: 'Notificaciones' },
-  { id: 'seguridad', label: 'Seguridad' },
-  { id: 'preferencias', label: 'Preferencias' },
-  { id: 'privacidad', label: 'Privacidad' }
-]
+const displayName = computed(() => user.value?.username ?? 'Paciente')
+const displayEmail = computed(() => user.value?.email ?? 'Sin correo registrado')
+const displayRole = computed(() => roleLabel(user.value?.role))
+const displayHospital = computed(() => user.value?.hospital?.name ?? 'Sin clínica asignada')
+const lastLogin = computed(() => {
+  const value = user.value?.lastLoginAt
+  if (!value) {
+    return 'No disponible'
+  }
+  return new Intl.DateTimeFormat('es-NI', {
+    timeZone: 'America/Managua',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date(value))
+})
 </script>
 
 <template>
   <div class="space-y-6 pb-12 max-w-4xl">
     <div>
-      <h2 class="text-2xl font-bold text-gray-900">Configuración General</h2>
-      <p class="text-sm text-gray-500">Administra las preferencias de tu cuenta, notificaciones y seguridad.</p>
+      <h2 class="text-2xl font-bold text-gray-900">Configuración de la Cuenta</h2>
+      <p class="text-sm text-gray-500">
+        Información real de tu cuenta. Las preferencias de notificaciones y seguridad se gestionan
+        desde la clínica.
+      </p>
     </div>
 
-    <!-- Tabs -->
-    <div class="flex space-x-2 border-b border-gray-200 overflow-x-auto pb-px">
-      <button 
-        v-for="tab in settingsTabs" 
-        :key="tab.id"
-        @click="activeTab = tab.id"
-        :class="[
-          'px-4 py-2.5 font-semibold text-sm border-b-2 transition-colors whitespace-nowrap cursor-pointer',
-          activeTab === tab.id 
-            ? 'border-emerald-600 text-emerald-600' 
-            : 'border-transparent text-gray-500 hover:text-gray-900'
-        ]"
+    <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-100 space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <IconAccountCircleOutline class="h-7 w-7" />
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-gray-900">{{ displayName }}</h3>
+          <p class="text-xs text-gray-500">{{ displayRole }}</p>
+        </div>
+      </div>
+
+      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="rounded-2xl bg-gray-50 p-4">
+          <dt class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase">
+            <IconEmailOutline class="h-4 w-4" />
+            Correo electrónico
+          </dt>
+          <dd class="mt-1 text-sm font-semibold text-gray-900 break-all">{{ displayEmail }}</dd>
+        </div>
+        <div class="rounded-2xl bg-gray-50 p-4">
+          <dt class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase">
+            <IconShieldAccountOutline class="h-4 w-4" />
+            Rol de acceso
+          </dt>
+          <dd class="mt-1 text-sm font-semibold text-gray-900">{{ displayRole }}</dd>
+        </div>
+        <div class="rounded-2xl bg-gray-50 p-4">
+          <dt class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase">
+            <IconHospitalBuilding class="h-4 w-4" />
+            Clínica
+          </dt>
+          <dd class="mt-1 text-sm font-semibold text-gray-900">{{ displayHospital }}</dd>
+        </div>
+        <div class="rounded-2xl bg-gray-50 p-4">
+          <dt class="text-xs font-semibold text-gray-500 uppercase">Último acceso</dt>
+          <dd class="mt-1 text-sm font-semibold text-gray-900">{{ lastLogin }}</dd>
+        </div>
+      </dl>
+
+      <div class="flex items-start gap-3 rounded-2xl border border-blue-100 bg-blue-50 p-4">
+        <IconInformationOutline class="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+        <p class="text-sm text-blue-800">
+          Las preferencias de notificaciones, seguridad y privacidad todavía no se administran
+          desde este portal. Para actualizar tus datos personales, visita tu perfil.
+        </p>
+      </div>
+
+      <RouterLink
+        to="/portal/paciente/perfil"
+        class="inline-flex items-center rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 transition-colors"
       >
-        {{ tab.label }}
-      </button>
-    </div>
-
-    <!-- Tab Content: Notificaciones -->
-    <div v-if="activeTab === 'notificaciones'" class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
-      <h3 class="text-lg font-bold text-gray-900">Preferencias de Notificaciones</h3>
-      <div class="space-y-4">
-        <label class="flex items-center justify-between p-3 bg-gray-50 rounded-xl cursor-pointer">
-          <div>
-            <p class="font-semibold text-sm text-gray-900">Recordatorios de citas</p>
-            <p class="text-xs text-gray-500">Recibe alertas 24 horas antes de cada consulta.</p>
-          </div>
-          <input type="checkbox" checked class="w-5 h-5 accent-emerald-600 rounded" />
-        </label>
-        <label class="flex items-center justify-between p-3 bg-gray-50 rounded-xl cursor-pointer">
-          <div>
-            <p class="font-semibold text-sm text-gray-900">Notificaciones por correo</p>
-            <p class="text-xs text-gray-500">Confirmaciones y actualizaciones enviadas a tu email.</p>
-          </div>
-          <input type="checkbox" checked class="w-5 h-5 accent-emerald-600 rounded" />
-        </label>
-        <label class="flex items-center justify-between p-3 bg-gray-50 rounded-xl cursor-pointer">
-          <div>
-            <p class="font-semibold text-sm text-gray-900">Notificaciones Push</p>
-            <p class="text-xs text-gray-500">Alertas instantáneas en tu dispositivo móvil.</p>
-          </div>
-          <input type="checkbox" class="w-5 h-5 accent-emerald-600 rounded" />
-        </label>
-        <label class="flex items-center justify-between p-3 bg-gray-50 rounded-xl cursor-pointer">
-          <div>
-            <p class="font-semibold text-sm text-gray-900">Recordatorios de medicamentos</p>
-            <p class="text-xs text-gray-500">Avisos para toma de recetas médicas activas.</p>
-          </div>
-          <input type="checkbox" checked class="w-5 h-5 accent-emerald-600 rounded" />
-        </label>
-      </div>
-    </div>
-
-    <!-- Tab Content: Seguridad -->
-    <div v-if="activeTab === 'seguridad'" class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
-      <h3 class="text-lg font-bold text-gray-900">Seguridad de la Cuenta</h3>
-      <div class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Contraseña Actual</label>
-          <input type="password" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-gray-300" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Nueva Contraseña</label>
-          <input type="password" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-gray-300" />
-        </div>
-        <BaseButton buttonText="Actualizar Contraseña" />
-        
-        <div class="border-t border-gray-100 pt-6 mt-6">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="font-bold text-sm text-gray-900">Autenticación de Dos Factores (2FA)</p>
-              <p class="text-xs text-gray-500">Protege tu cuenta con un código de verificación adicional.</p>
-            </div>
-            <BaseButton buttonText="Activar 2FA" variant="outline" size="sm" />
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Tab Content: Preferencias -->
-    <div v-if="activeTab === 'preferencias'" class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
-      <h3 class="text-lg font-bold text-gray-900">Preferencias del Sistema</h3>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <div>
-          <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Idioma</label>
-          <select class="w-full px-4 py-2.5 rounded-xl border border-gray-300 bg-white">
-            <option>Español (Latinoamérica)</option>
-            <option>English (US)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Zona Horaria</label>
-          <select class="w-full px-4 py-2.5 rounded-xl border border-gray-300 bg-white">
-            <option>GMT-3 (Buenos Aires / Santiago)</option>
-            <option>GMT-5 (Bogotá / Ciudad de México)</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <!-- Tab Content: Privacidad -->
-    <div v-if="activeTab === 'privacidad'" class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
-      <h3 class="text-lg font-bold text-gray-900">Privacidad y Datos Médicos</h3>
-      <div class="space-y-4">
-        <label class="flex items-center justify-between p-3 bg-gray-50 rounded-xl cursor-pointer">
-          <div>
-            <p class="font-semibold text-sm text-gray-900">Compartir información médica con especialistas</p>
-            <p class="text-xs text-gray-500">Permite que tus médicos asignados consulten tu historial.</p>
-          </div>
-          <input type="checkbox" checked class="w-5 h-5 accent-emerald-600 rounded" />
-        </label>
-        <label class="flex items-center justify-between p-3 bg-gray-50 rounded-xl cursor-pointer">
-          <div>
-            <p class="font-semibold text-sm text-gray-900">Uso de datos anónimos para investigación</p>
-            <p class="text-xs text-gray-500">Colabora con estadísticas de salud pública sin datos personales.</p>
-          </div>
-          <input type="checkbox" class="w-5 h-5 accent-emerald-600 rounded" />
-        </label>
-      </div>
+        Ir a mi perfil
+      </RouterLink>
     </div>
   </div>
 </template>

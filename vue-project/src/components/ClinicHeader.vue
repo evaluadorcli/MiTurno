@@ -1,8 +1,17 @@
-<script setup>
-import { ref } from 'vue'
-import IconMagnify from '~icons/mdi/magnify'
+<script setup lang="ts">
+import { ref, watch } from 'vue'
+import IconHospitalBuilding from '~icons/mdi/hospital-building'
 import IconBellOutline from '~icons/mdi/bell-outline'
 import IconPlus from '~icons/mdi/plus'
+import IconEmailOutline from '~icons/mdi/email-outline'
+import IconWhatsapp from '~icons/mdi/whatsapp'
+import IconRefresh from '~icons/mdi/refresh'
+import { ApiError } from '@/services/http'
+import { notificationsService } from '@/features/notifications/services/notifications.service'
+import {
+  NOTIFICATION_STATUS_LABELS,
+  type NotificationRecord,
+} from '@/features/notifications/types'
 
 defineProps({
   userName: {
@@ -20,19 +29,58 @@ defineProps({
   canCreateAppointment: {
     type: Boolean,
     default: true
+  },
+  canViewNotifications: {
+    type: Boolean,
+    default: false
   }
 })
 
 defineEmits(['toggle-mobile', 'open-new-appointment', 'logout'])
 
-const searchQuery = ref('')
 const showNotifications = ref(false)
+const notifications = ref<NotificationRecord[]>([])
+const notificationsLoading = ref(false)
+const notificationsError = ref('')
+const notificationsLoaded = ref(false)
 
-const alerts = [
-  { id: 1, title: 'Conflicto de agenda', desc: 'Dr. Gómez tiene doble reserva a las 11:30 AM', time: 'Hace 5m', type: 'warning' },
-  { id: 2, title: 'Paciente en espera prolongada', desc: 'Juan Pérez lleva > 30 min en Sala de Espera', time: 'Hace 12m', type: 'danger' },
-  { id: 3, title: 'Nueva cita online', desc: 'María González agendó cita de Cardiología', time: 'Hace 25m', type: 'info' }
-]
+const notificationDateFormatter = new Intl.DateTimeFormat('es-NI', {
+  timeZone: 'America/Managua',
+  day: '2-digit',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+function formatNotificationDate(value: string): string {
+  return notificationDateFormatter.format(new Date(value))
+}
+
+async function loadNotifications(): Promise<void> {
+  if (notificationsLoading.value) {
+    return
+  }
+  notificationsLoading.value = true
+  notificationsError.value = ''
+  try {
+    const page = await notificationsService.list({ limit: 6 })
+    notifications.value = page.items
+    notificationsLoaded.value = true
+  } catch (exception) {
+    notificationsError.value =
+      exception instanceof ApiError
+        ? exception.message
+        : 'No se pudieron cargar las notificaciones'
+  } finally {
+    notificationsLoading.value = false
+  }
+}
+
+watch(showNotifications, (open) => {
+  if (open && !notificationsLoaded.value) {
+    void loadNotifications()
+  }
+})
 </script>
 
 <template>
@@ -44,17 +92,9 @@ const alerts = [
         </svg>
       </button>
 
-      <!-- Global Search -->
-      <div class="relative w-full max-w-md hidden sm:block">
-        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
-          <IconMagnify class="h-5 w-5" />
-        </span>
-        <input 
-          type="text" 
-          v-model="searchQuery"
-          placeholder="Buscar pacientes, citas o médicos..." 
-          class="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all" 
-        />
+      <div class="hidden sm:flex items-center gap-2 text-sm font-semibold text-gray-700">
+        <IconHospitalBuilding class="h-5 w-5 text-blue-600" />
+        Panel institucional
       </div>
     </div>
 
@@ -71,33 +111,64 @@ const alerts = [
       </button>
 
       <!-- Notifications Dropdown -->
-      <div class="relative">
-        <button 
+      <div v-if="canViewNotifications" class="relative">
+        <button
           @click="showNotifications = !showNotifications"
           class="relative p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 transition-colors cursor-pointer"
           aria-label="Notificaciones"
         >
           <IconBellOutline class="h-5 w-5" />
-          <span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-white"></span>
         </button>
 
         <div v-if="showNotifications" class="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-gray-100 py-3 z-50">
-          <div class="px-4 pb-2 border-b border-gray-100 flex items-center justify-between">
-            <h4 class="font-bold text-gray-900 text-sm">Alertas del Sistema</h4>
-            <span class="text-xs text-blue-600 font-semibold cursor-pointer">Marcar leídas</span>
+          <div class="px-4 pb-2 border-b border-gray-100 flex items-center justify-between gap-3">
+            <h4 class="font-bold text-gray-900 text-sm">Notificaciones</h4>
+            <button
+              type="button"
+              class="text-gray-400 hover:text-blue-600 transition-colors disabled:opacity-50"
+              :disabled="notificationsLoading"
+              aria-label="Actualizar notificaciones"
+              @click="loadNotifications"
+            >
+              <IconRefresh class="h-4 w-4" />
+            </button>
           </div>
-          <div class="divide-y divide-gray-50 max-h-72 overflow-y-auto">
-            <div v-for="alert in alerts" :key="alert.id" class="p-3 hover:bg-gray-50 transition-colors cursor-pointer">
-              <div class="flex items-center space-x-2">
-                <span :class="[
-                  'w-2 h-2 rounded-full flex-shrink-0',
-                  alert.type === 'danger' ? 'bg-red-500' : alert.type === 'warning' ? 'bg-amber-500' : 'bg-blue-500'
-                ]"></span>
-                <p class="text-xs font-bold text-gray-900">{{ alert.title }}</p>
+
+          <div class="max-h-72 overflow-y-auto">
+            <p v-if="notificationsLoading" class="px-4 py-4 text-xs text-gray-500">
+              Cargando notificaciones…
+            </p>
+            <p v-else-if="notificationsError" class="px-4 py-4 text-xs text-red-600">
+              {{ notificationsError }}
+            </p>
+            <p v-else-if="notifications.length === 0" class="px-4 py-4 text-xs text-gray-500">
+              No hay notificaciones registradas.
+            </p>
+            <template v-else>
+              <div
+                v-for="notification in notifications"
+                :key="notification.id"
+                class="border-t border-gray-50 p-3 first:border-t-0"
+              >
+                <div class="flex items-start gap-2">
+                  <IconWhatsapp
+                    v-if="notification.channel === 'WHATSAPP'"
+                    class="h-4 w-4 text-emerald-600 shrink-0 mt-0.5"
+                  />
+                  <IconEmailOutline v-else class="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-gray-900 truncate">
+                      {{ notification.subject ?? notification.type }}
+                    </p>
+                    <p class="text-xs text-gray-600 mt-1 line-clamp-2">{{ notification.body }}</p>
+                    <p class="text-[10px] text-gray-400 mt-1">
+                      {{ formatNotificationDate(notification.createdAt) }} ·
+                      {{ NOTIFICATION_STATUS_LABELS[notification.status] }}
+                    </p>
+                  </div>
+                </div>
               </div>
-              <p class="text-xs text-gray-600 mt-1 pl-4">{{ alert.desc }}</p>
-              <span class="text-[10px] text-gray-400 mt-1 block pl-4">{{ alert.time }}</span>
-            </div>
+            </template>
           </div>
         </div>
       </div>
