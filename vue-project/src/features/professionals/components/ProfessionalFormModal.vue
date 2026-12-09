@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
+import IconClose from '~icons/mdi/close'
 import { ApiError } from '@/services/http'
 import { professionalsService } from '../services/professionals.service'
 import type { Professional } from '../types'
@@ -146,7 +147,9 @@ async function submit(): Promise<void> {
             Crea la cuenta de acceso y el registro profesional en la clínica.
           </p>
         </div>
-        <button type="button" class="text-white/80 hover:text-white" @click="close">✕</button>
+        <button type="button" class="text-white/80 hover:text-white" aria-label="Cerrar" @click="close">
+          <IconClose class="h-5 w-5" />
+        </button>
       </div>
 
       <form class="p-6 space-y-4" @submit.prevent="submit">
