@@ -15,6 +15,17 @@ const PATIENT_TWO_ID = '44444444-4444-4444-8444-444444444442';
 const PATIENT_THREE_ID = '44444444-4444-4444-8444-444444444443';
 const PATIENT_USER_ID = '22222222-2222-4222-8222-222222222225';
 
+const TEST_HOSPITAL_ID = '11111111-1111-4111-8111-111111111112';
+const TEST_ADMIN_USER_ID = '22222222-2222-4222-8222-222222222231';
+const TEST_RECEPTION_USER_ID = '22222222-2222-4222-8222-222222222232';
+const TEST_DOCTOR_ONE_USER_ID = '22222222-2222-4222-8222-222222222233';
+const TEST_DOCTOR_TWO_USER_ID = '22222222-2222-4222-8222-222222222234';
+const TEST_PROFESSIONAL_ONE_ID = '33333333-3333-4333-8333-333333333341';
+const TEST_PROFESSIONAL_TWO_ID = '33333333-3333-4333-8333-333333333342';
+const TEST_PATIENT_ONE_ID = '44444444-4444-4444-8444-444444444451';
+const TEST_PATIENT_TWO_ID = '44444444-4444-4444-8444-444444444452';
+const TEST_PATIENT_THREE_ID = '44444444-4444-4444-8444-444444444453';
+
 function at(hours: number, minutes: number, dayOffset = 0): Date {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Managua',
@@ -50,9 +61,10 @@ async function main(): Promise<void> {
     prisma.role.findUniqueOrThrow({ where: { name: 'PATIENT' } }),
   ]);
 
-  const [cardiology, generalMedicine] = await Promise.all([
+  const [cardiology, generalMedicine, pediatrics] = await Promise.all([
     prisma.specialty.findUniqueOrThrow({ where: { name: 'Cardiología' } }),
     prisma.specialty.findUniqueOrThrow({ where: { name: 'Medicina General' } }),
+    prisma.specialty.findUniqueOrThrow({ where: { name: 'Pediatría' } }),
   ]);
 
   const hospital = await prisma.hospital.upsert({
@@ -397,7 +409,304 @@ async function main(): Promise<void> {
     });
   }
 
+
+  const testHospital = await prisma.hospital.upsert({
+    where: { code: 'CLINICA-TEST' },
+    update: {
+      name: 'Clínica de Prueba MiTurno',
+      address: 'Barrio de prueba, Managua',
+      phone: '+505 0000-1000',
+      email: 'contacto@clinica-prueba.example',
+      isActive: true,
+    },
+    create: {
+      id: TEST_HOSPITAL_ID,
+      name: 'Clínica de Prueba MiTurno',
+      code: 'CLINICA-TEST',
+      address: 'Barrio de prueba, Managua',
+      phone: '+505 0000-1000',
+      email: 'contacto@clinica-prueba.example',
+    },
+  });
+
+  const testAdmin = await prisma.user.upsert({
+    where: { username: 'prueba.admin' },
+    update: {
+      email: 'prueba.admin@test.example',
+      passwordHash,
+      roleId: adminRole.id,
+      hospitalId: testHospital.id,
+      isActive: true,
+    },
+    create: {
+      id: TEST_ADMIN_USER_ID,
+      username: 'prueba.admin',
+      email: 'prueba.admin@test.example',
+      passwordHash,
+      roleId: adminRole.id,
+      hospitalId: testHospital.id,
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { username: 'prueba.recepcion' },
+    update: {
+      email: 'prueba.recepcion@test.example',
+      passwordHash,
+      roleId: receptionRole.id,
+      hospitalId: testHospital.id,
+      isActive: true,
+    },
+    create: {
+      id: TEST_RECEPTION_USER_ID,
+      username: 'prueba.recepcion',
+      email: 'prueba.recepcion@test.example',
+      passwordHash,
+      roleId: receptionRole.id,
+      hospitalId: testHospital.id,
+    },
+  });
+
+  const testDoctorOneUser = await prisma.user.upsert({
+    where: { username: 'prueba.doctor' },
+    update: {
+      email: 'prueba.doctor@test.example',
+      passwordHash,
+      roleId: doctorRole.id,
+      hospitalId: testHospital.id,
+      isActive: true,
+    },
+    create: {
+      id: TEST_DOCTOR_ONE_USER_ID,
+      username: 'prueba.doctor',
+      email: 'prueba.doctor@test.example',
+      passwordHash,
+      roleId: doctorRole.id,
+      hospitalId: testHospital.id,
+    },
+  });
+
+  const testDoctorTwoUser = await prisma.user.upsert({
+    where: { username: 'prueba.doctor2' },
+    update: {
+      email: 'prueba.doctor2@test.example',
+      passwordHash,
+      roleId: doctorRole.id,
+      hospitalId: testHospital.id,
+      isActive: true,
+    },
+    create: {
+      id: TEST_DOCTOR_TWO_USER_ID,
+      username: 'prueba.doctor2',
+      email: 'prueba.doctor2@test.example',
+      passwordHash,
+      roleId: doctorRole.id,
+      hospitalId: testHospital.id,
+    },
+  });
+
+  const testProfessionalOne = await prisma.professional.upsert({
+    where: { userId: testDoctorOneUser.id },
+    update: {
+      specialtyId: cardiology.id,
+      firstName: 'Laura',
+      lastName: 'Mendoza',
+      isActive: true,
+    },
+    create: {
+      id: TEST_PROFESSIONAL_ONE_ID,
+      userId: testDoctorOneUser.id,
+      specialtyId: cardiology.id,
+      firstName: 'Laura',
+      lastName: 'Mendoza',
+      licenseNumber: 'TEST-MINSA-0001',
+    },
+  });
+
+  const testProfessionalTwo = await prisma.professional.upsert({
+    where: { userId: testDoctorTwoUser.id },
+    update: {
+      specialtyId: pediatrics.id,
+      firstName: 'Diego',
+      lastName: 'Herrera',
+      isActive: true,
+    },
+    create: {
+      id: TEST_PROFESSIONAL_TWO_ID,
+      userId: testDoctorTwoUser.id,
+      specialtyId: pediatrics.id,
+      firstName: 'Diego',
+      lastName: 'Herrera',
+      licenseNumber: 'TEST-MINSA-0002',
+    },
+  });
+
+  for (const professional of [testProfessionalOne, testProfessionalTwo]) {
+    await prisma.professionalHospital.upsert({
+      where: {
+        professionalId_hospitalId: {
+          professionalId: professional.id,
+          hospitalId: testHospital.id,
+        },
+      },
+      update: { isActive: true },
+      create: {
+        professionalId: professional.id,
+        hospitalId: testHospital.id,
+      },
+    });
+
+    await prisma.schedule.deleteMany({
+      where: { professionalId: professional.id, hospitalId: testHospital.id },
+    });
+
+    await prisma.schedule.createMany({
+      data: Array.from({ length: 7 }, (_, index) => index + 1).flatMap(
+        (dayOfWeek) => [
+          {
+            professionalId: professional.id,
+            hospitalId: testHospital.id,
+            dayOfWeek,
+            startTime: timeAt(8, 0),
+            endTime: timeAt(12, 0),
+            slotDurationMinutes: 30,
+          },
+          {
+            professionalId: professional.id,
+            hospitalId: testHospital.id,
+            dayOfWeek,
+            startTime: timeAt(13, 0),
+            endTime: timeAt(17, 0),
+            slotDurationMinutes: 30,
+          },
+        ],
+      ),
+    });
+  }
+
+  const testPatients = [
+    {
+      id: TEST_PATIENT_ONE_ID,
+      firstName: 'Ana',
+      lastName: 'Rojas',
+      nationalId: 'TEST-0001',
+      phone: '+505 0000-1001',
+      birthDate: new Date('1990-02-14'),
+    },
+    {
+      id: TEST_PATIENT_TWO_ID,
+      firstName: 'Carlos',
+      lastName: 'López',
+      nationalId: 'TEST-0002',
+      phone: '+505 0000-1002',
+      birthDate: new Date('1988-06-09'),
+    },
+    {
+      id: TEST_PATIENT_THREE_ID,
+      firstName: 'Sofía',
+      lastName: 'Ramírez',
+      nationalId: 'TEST-0003',
+      phone: '+505 0000-1003',
+      birthDate: new Date('2015-10-21'),
+    },
+  ];
+
+  for (const patient of testPatients) {
+    await prisma.patient.upsert({
+      where: { id: patient.id },
+      update: {
+        firstName: patient.firstName,
+        lastName: patient.lastName,
+        nationalId: patient.nationalId,
+        phone: patient.phone,
+        birthDate: patient.birthDate,
+      },
+      create: patient,
+    });
+  }
+
+  const testAppointments = [
+    {
+      id: '55555555-5555-4555-8555-555555555561',
+      patientId: TEST_PATIENT_ONE_ID,
+      professionalId: testProfessionalOne.id,
+      startsAt: at(8, 30),
+      status: 'CONFIRMED',
+      reason: 'Control de presión arterial',
+    },
+    {
+      id: '55555555-5555-4555-8555-555555555562',
+      patientId: TEST_PATIENT_TWO_ID,
+      professionalId: testProfessionalTwo.id,
+      startsAt: at(9, 30),
+      status: 'PENDING',
+      reason: 'Consulta pediátrica',
+    },
+    {
+      id: '55555555-5555-4555-8555-555555555563',
+      patientId: TEST_PATIENT_THREE_ID,
+      professionalId: testProfessionalTwo.id,
+      startsAt: at(10, 30),
+      status: 'COMPLETED',
+      reason: 'Control de crecimiento',
+    },
+    {
+      id: '55555555-5555-4555-8555-555555555564',
+      patientId: TEST_PATIENT_ONE_ID,
+      professionalId: testProfessionalOne.id,
+      startsAt: at(11, 30),
+      status: 'NO_SHOW',
+      reason: 'Seguimiento cardiológico',
+    },
+    {
+      id: '55555555-5555-4555-8555-555555555565',
+      patientId: TEST_PATIENT_TWO_ID,
+      professionalId: testProfessionalOne.id,
+      startsAt: at(9, 0, 1),
+      status: 'SCHEDULED',
+      reason: 'Evaluación cardiovascular',
+    },
+    {
+      id: '55555555-5555-4555-8555-555555555566',
+      patientId: TEST_PATIENT_THREE_ID,
+      professionalId: testProfessionalTwo.id,
+      startsAt: at(10, 0, -1),
+      status: 'CANCELLED',
+      reason: 'Consulta pediátrica',
+    },
+  ];
+
+  for (const appointment of testAppointments) {
+    const endsAt = new Date(appointment.startsAt.getTime() + 30 * 60_000);
+
+    await prisma.appointment.upsert({
+      where: { id: appointment.id },
+      update: {
+        patientId: appointment.patientId,
+        professionalId: appointment.professionalId,
+        hospitalId: testHospital.id,
+        createdById: testAdmin.id,
+        startsAt: appointment.startsAt,
+        endsAt,
+        status: appointment.status,
+        reason: appointment.reason,
+      },
+      create: {
+        id: appointment.id,
+        patientId: appointment.patientId,
+        professionalId: appointment.professionalId,
+        hospitalId: testHospital.id,
+        createdById: testAdmin.id,
+        startsAt: appointment.startsAt,
+        endsAt,
+        status: appointment.status,
+        reason: appointment.reason,
+      },
+    });
+  }
+
   console.log('Datos de demostración creados o actualizados.');
+
   console.log(`Hospital: ${hospital.name} (${hospital.code})`);
   console.log(
     'Usuarios: clinica.admin, recepcion.demo, doctor.roberto, doctor.sofia, paciente.demo',
@@ -407,6 +716,13 @@ async function main(): Promise<void> {
   );
   console.log(
     'Horarios: todos los días, 08:00-12:00 y 13:00-17:00 (turnos de 30 minutos)',
+  );
+  console.log(`Clínica de prueba: ${testHospital.name} (${testHospital.code})`);
+  console.log(
+    'Usuarios de prueba: prueba.admin, prueba.recepcion, prueba.doctor, prueba.doctor2',
+  );
+  console.log(
+    'La clínica de prueba incluye pacientes TEST-0001 a TEST-0003 y citas de hoy, ayer y mañana.',
   );
   console.log('La contraseña es la indicada en SEED_DEMO_PASSWORD o SEED_ADMIN_PASSWORD.');
 }
