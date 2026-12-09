@@ -90,7 +90,7 @@ El acceso del paciente requiere una cuenta de usuario con rol `PATIENT` vinculad
 
 Este modelo corresponde al alcance del MVP definido en `PRD.md` §10, ampliado con la tabla `notifications` aprobada para el aviso de reagendamiento: 13 tablas.
 
-Quedan diferidos a fases posteriores (P1/P2): servicios clínicos, ubicaciones geográficas, expedientes clínicos, lista de espera y reportes. No deben crearse sus tablas hasta que se apruebe formalmente su incorporación al esquema.
+Quedan diferidos a fases posteriores (P1/P2): servicios clínicos, ubicaciones geográficas, expedientes clínicos, lista de espera y reportes avanzados. El resumen mensual de citas (`GET /appointments/summary`) se calcula sobre las tablas existentes y no requiere tablas nuevas. No deben crearse tablas para funcionalidades diferidas hasta que se apruebe formalmente su incorporación al esquema.
 
 ### 3.1 Tabla: hospitals
 

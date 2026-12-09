@@ -46,7 +46,7 @@ Esta sección permite a cualquier agente identificar **qué existe realmente** y
 | Frontend | 🟡 Prototipo | `vue-project/` en Vue 3 + TypeScript; login, citas institucionales, creación con disponibilidad, pacientes, personal, sala de espera y configuración institucional implementados |
 | Estilos | 🟡 Parcial | Tailwind CSS v4 compilado con `@tailwindcss/vite` (sin CDN) |
 | Navegación | 🟡 Parcial | Vue Router con `/`, `/login`, `/portal/paciente` y `/portal/clinica`; los portales del paciente e institucional consumen la API real |
-| TypeScript | 🟡 Parcial | Backend y módulos principales del frontend en TypeScript; vistas heredadas de personal, reportes y configuración en JavaScript |
+| TypeScript | 🟡 Parcial | Backend y módulos principales del frontend en TypeScript; algunos componentes heredados aún usan JavaScript |
 | Backend / API REST | 🟡 Parcial | `backend/` NestJS con auth, users, instituciones, especialidades, pacientes, profesionales, horarios, citas y notificaciones (outbox SMTP/WhatsApp); incluye disponibilidad, creación, estados, cancelación/reprogramación y portal del paciente con agendar/cancelar/reprogramar |
 | Base de datos | 🟡 Esquema + migración | `backend/prisma/schema.prisma` y migraciones con exclusión GiST y asignaciones profesional-hospital |
 | Autenticación / autorización | 🟡 Base | JWT + Argon2id + RBAC en auth/users; pruebas de alcance institucional pendientes |
@@ -56,13 +56,13 @@ Esta sección permite a cualquier agente identificar **qué existe realmente** y
 **Estado del prototipo:**
 
 - El inicio de sesión (`/login`) consume `POST /api/v1/auth/login`, conserva el token en `sessionStorage` y restaura la sesión con `GET /api/v1/auth/me`.
-- El modal de reserva del landing (`BookingModal`) sigue siendo visual; la reserva persistente se realiza desde el portal del paciente.
+- Los CTA de reserva del landing y el pie de página redirigen al flujo real de agendamiento en `/portal/paciente/citas/nueva`; no existe un modal de reserva simulado.
 - El portal del paciente (`/portal/paciente`) consume `GET /api/v1/patients/me` y `GET /api/v1/appointments/me`, con agendamiento, cancelación, reprogramación e información de reagendamiento reales. El flujo de reserva permite elegir clínica, especialidad, profesional, fecha y turno disponible, y muestra la clínica seleccionada en el resumen y en el comprobante.
 - El portal institucional (`/portal/clinica`) consume `GET /api/v1/appointments` con alcance por hospital y permite consultar el detalle con historial, cambiar estados, cancelar, reprogramar, crear citas y notificar reagendamientos.
 - La creación institucional de citas usa `GET /api/v1/professionals`, `GET /api/v1/patients`, `GET /api/v1/appointments/availability` y `POST /api/v1/appointments`; el registro de pacientes usa `POST /api/v1/patients` y el directorio `GET /api/v1/patients`.
-- Sala de espera, personal y configuración institucional consumen la API real. Reportes sigue siendo una vista heredada. La API de horarios (`/api/v1/schedules`) está implementada, pero aún no existe una pantalla para configurarlos.
+- Sala de espera, personal, configuración y reportes institucionales consumen la API real. Reportes usa `GET /api/v1/appointments/summary` con métricas del mes actual. La API de horarios (`/api/v1/schedules`) está implementada, pero aún no existe una pantalla para configurarlos.
 - Las notificaciones de reagendamiento usan SMTP y WhatsApp Cloud API mediante variables de entorno (`SMTP_*`, `WHATSAPP_*`). Sin credenciales, cada envío queda registrado como `SKIPPED`.
-- Para cargar datos de demostración en desarrollo, ejecutar dentro de `backend/` el comando `set -a; . ./.env; set +a; npx ts-node prisma/seed-demo.ts` después de `npm run prisma:seed` (requiere `SEED_DEMO_PASSWORD` o `SEED_ADMIN_PASSWORD`). El seed incluye horarios todos los días, de 08:00 a 12:00 y de 13:00 a 17:00, con turnos de 30 minutos. Ver [`docs/services.md`](docs/services.md) para usuarios demo y diagnóstico.
+- Para cargar datos de demostración en desarrollo, ejecutar dentro de `backend/` el comando `set -a; . ./.env; set +a; npm run seed:demo` después de `npm run prisma:seed` (requiere `SEED_DEMO_PASSWORD` o `SEED_ADMIN_PASSWORD`). El seed incluye horarios todos los días, de 08:00 a 12:00 y de 13:00 a 17:00, con turnos de 30 minutos, y crea la clínica de prueba `CLINICA-TEST` con usuarios `prueba.*`, pacientes `TEST-0001` a `TEST-0003` y citas de hoy, ayer y mañana. Ver [`docs/services.md`](docs/services.md) y [`docs/notes/super-admin-hospital-context.md`](docs/notes/super-admin-hospital-context.md).
 
 **Punto de partida para un agente:**
 
@@ -334,10 +334,10 @@ La API base está implementada en `backend/` (prefijo `/api/v1`). Swagger/OpenAP
 | Autenticación | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` | Implementado |
 | Usuarios | `POST/GET /users`, `GET/PATCH /users/:id` | Implementado (SUPER_ADMIN / INSTITUTION_ADMIN) |
 | Pacientes | `POST/GET /patients`, `GET/PATCH /patients/:id` | Implementado (directorio y registro para roles institucionales; `/patients/me` para pacientes) |
-| Profesionales | `GET /professionals`, `GET /professionals/:id` | Implementado (consulta con alcance por hospital); alta y edición pendientes |
-| Especialidades | `POST/GET /specialties`, `GET /specialties/:id` | Pendiente |
+| Profesionales | `POST/GET /professionals`, `GET/PATCH /professionals/:id` | Implementado (consulta con alcance por hospital, alta transaccional y edición) |
+| Especialidades | `POST/GET /specialties`, `GET /specialties/:id` | Implementado |
 | Horarios | `POST/GET /schedules`, `GET/PATCH /schedules/:id` | Implementado (API); interfaz pendiente |
-| Citas | `POST/GET /appointments`, `GET/PATCH /appointments/:id`, `GET /appointments/availability`, `POST /appointments/:id/cancel`, `POST /appointments/:id/reschedule` | Implementado (consulta institucional, creación, disponibilidad, estados, cancelación y reprogramación) |
+| Citas | `POST/GET /appointments`, `GET /appointments/summary`, `GET/PATCH /appointments/:id`, `GET /appointments/availability`, `POST /appointments/:id/cancel`, `POST /appointments/:id/reschedule` | Implementado (consulta institucional, creación, disponibilidad, resumen mensual, estados, cancelación y reprogramación) |
 | Portal del paciente | `GET /appointments/me`, `GET /appointments/me/:id`, `POST /appointments/me`, `POST /appointments/me/:id/cancel`, `POST /appointments/me/:id/reschedule`, `GET /appointments/availability/hospitals`, `GET /appointments/availability/professionals`, `GET /appointments/availability/slots` | Implementado (reserva guiada, cancelación y reprogramación) |
 
 Los contratos se documentan con Swagger/OpenAPI.

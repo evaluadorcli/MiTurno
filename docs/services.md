@@ -232,18 +232,18 @@ cd backend
 set -a
 . ./.env
 set +a
-npx ts-node prisma/seed-demo.ts
+npm run seed:demo
 ```
 
 Crea o actualiza:
 
-- Hospital `Hospital Demo MiTurno` (`HCM-DEMO`).
-- Usuarios de demostración.
-- Profesionales y asignaciones al hospital.
-- Horarios de los profesionales demo: todos los días, `08:00–12:00` y `13:00–17:00`, turnos de 30 minutos.
-- Pacientes y citas de ejemplo.
+- Hospital `Hospital Demo MiTurno` (`HCM-DEMO`) y clínica de prueba `Clínica de Prueba MiTurno` (`CLINICA-TEST`).
+- Usuarios de demostración para ambas instituciones.
+- Profesionales y asignaciones a cada institución.
+- Horarios de los profesionales: todos los días, `08:00–12:00` y `13:00–17:00`, turnos de 30 minutos.
+- Pacientes y citas de ejemplo; la clínica de prueba incluye pacientes `TEST-0001` a `TEST-0003` y citas de hoy, ayer y mañana.
 
-> `seed-demo` elimina y recrea los horarios de los profesionales demo. Usarlo solo en desarrollo.
+> `seed-demo` elimina y recrea los horarios de los profesionales demo y de prueba. Usarlo solo en desarrollo.
 
 ### 5.3 Usuarios de demostración
 
@@ -255,6 +255,10 @@ Crea o actualiza:
 | `doctor.roberto` | `DOCTOR` | Creado por `seed-demo` |
 | `doctor.sofia` | `DOCTOR` | Creado por `seed-demo` |
 | `paciente.demo` | `PATIENT` | Creado por `seed-demo`; vinculado a pacientes de ejemplo |
+| `prueba.admin` | `INSTITUTION_ADMIN` | Creado por `seed-demo`; administra `CLINICA-TEST` |
+| `prueba.recepcion` | `RECEPTIONIST` | Creado por `seed-demo`; pertenece a `CLINICA-TEST` |
+| `prueba.doctor` | `DOCTOR` | Creado por `seed-demo`; pertenece a `CLINICA-TEST` |
+| `prueba.doctor2` | `DOCTOR` | Creado por `seed-demo`; pertenece a `CLINICA-TEST` |
 
 La contraseña de los usuarios demo es `SEED_DEMO_PASSWORD` o, si no está definida, `SEED_ADMIN_PASSWORD`. No documentar ni versionar el valor.
 
@@ -306,6 +310,7 @@ No existe endpoint `/health`; usar Swagger o el login para comprobar la API.
 | `npm run prisma:migrate` | Crear/aplicar migración en desarrollo |
 | `npm run prisma:deploy` | Aplicar migraciones existentes |
 | `npm run prisma:seed` | Roles, especialidades y seeds opcionales |
+| `npm run seed:demo` | Datos de demostración y clínica de prueba |
 
 ### Frontend (`vue-project/`)
 
