@@ -360,6 +360,9 @@ Reglas:
 - No se puede modificar una cita completada como si fuera una cita pendiente.
 - Las cancelaciones deben conservarse en el historial.
 - Toda reprogramación debe dejar trazabilidad.
+- `CONFIRMED` representa la llegada confirmada del paciente y su paso a la sala de espera; no requiere un estado adicional.
+- La confirmación de llegada, el inicio/fin de consulta, la cancelación y la reprogramación generan notificaciones automáticas al paciente y/o al personal según corresponda.
+- La reprogramación desde el portal del paciente utiliza los horarios disponibles reales y conserva la duración original de la cita.
 
 Se consideran ocupados los siguientes estados:
 
@@ -454,6 +457,8 @@ Reglas:
 - Sin credenciales configuradas, el registro queda como `SKIPPED`; no se simula un envío exitoso.
 - El historial de notificaciones es auditable y no debe exponerse a usuarios no autorizados.
 - Solo los roles administrativos y de recepción pueden consultar las notificaciones de su institución.
+- Los tipos `APPOINTMENT_RESCHEDULED`, `APPOINTMENT_CANCELLED` y `APPOINTMENT_STATUS_CHANGED` registran los avisos automáticos de gestión de citas.
+- Si el canal no está configurado, la notificación queda en estado `SKIPPED`; no se reporta como enviada.
 
 ## 4. Relaciones entre entidades
 
@@ -587,6 +592,8 @@ Debe registrar:
 
 Debe ejecutarse de forma transaccional.
 
+La reprogramación del portal del paciente debe validar la nueva fecha contra la disponibilidad real del profesional y la clínica, y registrar el aviso correspondiente en `notifications`.
+
 ### Reserva de citas desde el portal del paciente
 
 1. El usuario `PATIENT` solo puede reservar para pacientes vinculados mediante `user_patients`.
@@ -692,7 +699,7 @@ Requieren autenticación con rol `PATIENT` y solo operan sobre los pacientes vin
 ```text
 GET  /api/v1/patients/me
 GET  /api/v1/appointments/me
-GET  /api/v1/appointments/me/:id
+GET  /api/v1/appointments/me/:id   # incluye history y allowedTransitions
 POST /api/v1/appointments/me
 POST /api/v1/appointments/me/:id/cancel
 POST /api/v1/appointments/me/:id/reschedule
