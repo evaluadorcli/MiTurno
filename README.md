@@ -335,8 +335,9 @@ La API base está implementada en `backend/` (prefijo `/api/v1`). Swagger/OpenAP
 | Usuarios | `POST/GET /users`, `GET/PATCH /users/:id` | Implementado (SUPER_ADMIN / INSTITUTION_ADMIN) |
 | Pacientes | `POST/GET /patients`, `GET/PATCH /patients/:id` | Implementado (directorio y registro para roles institucionales; `/patients/me` para pacientes) |
 | Profesionales | `POST/GET /professionals`, `GET/PATCH /professionals/:id` | Implementado (consulta con alcance por hospital, alta transaccional y edición) |
-| Especialidades | `POST/GET /specialties`, `GET /specialties/:id` | Implementado |
-| Horarios | `POST/GET /schedules`, `GET/PATCH /schedules/:id` | Implementado (API); interfaz pendiente |
+| Especialidades | `POST/GET /specialties`, `GET /specialties/:id` | Implementado (conteos por hospital con `?hospitalId`) |
+| Horarios | `POST/GET /schedules`, `GET/PATCH /schedules/:id` | Implementado (API e interfaz en configuración de clínica) |
+| Salud | `GET /health` | Implementado (healthcheck de despliegue) |
 | Citas | `POST/GET /appointments`, `GET /appointments/summary`, `GET/PATCH /appointments/:id`, `GET /appointments/availability`, `POST /appointments/:id/cancel`, `POST /appointments/:id/reschedule` | Implementado (consulta institucional, creación, disponibilidad, resumen mensual, estados, cancelación y reprogramación) |
 | Portal del paciente | `GET /appointments/me`, `GET /appointments/me/:id`, `POST /appointments/me`, `POST /appointments/me/:id/cancel`, `POST /appointments/me/:id/reschedule`, `GET /appointments/availability/hospitals`, `GET /appointments/availability/professionals`, `GET /appointments/availability/slots` | Implementado (reserva guiada, cancelación y reprogramación) |
 

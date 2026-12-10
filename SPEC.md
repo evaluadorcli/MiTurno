@@ -648,6 +648,14 @@ normal como identificador de acceso. No se integra OAuth de Google en esta fase.
 - Ambos endpoints aplican límite de solicitudes y validan duplicados de usuario,
   correo, documento de paciente y código de institución.
 
+### Salud
+
+```text
+GET /api/v1/health
+```
+
+Responde `200` sin autenticación y se utiliza como healthcheck del despliegue.
+
 ### Instituciones
 
 ```text
