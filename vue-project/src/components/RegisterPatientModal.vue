@@ -12,8 +12,9 @@ const props = withDefaults(
   defineProps<{
     open: boolean
     patient?: Patient | null
+    selfService?: boolean
   }>(),
-  { patient: null },
+  { patient: null, selfService: false },
 )
 
 const emit = defineEmits<{
@@ -22,14 +23,20 @@ const emit = defineEmits<{
 }>()
 
 const isEditing = computed(() => Boolean(props.patient))
-const title = computed(() =>
-  isEditing.value ? 'Editar paciente' : 'Registrar nuevo paciente',
-)
-const subtitle = computed(() =>
-  isEditing.value
+const title = computed(() => {
+  if (props.selfService) {
+    return 'Editar mi perfil'
+  }
+  return isEditing.value ? 'Editar paciente' : 'Registrar nuevo paciente'
+})
+const subtitle = computed(() => {
+  if (props.selfService) {
+    return 'Actualiza tu información personal y datos de contacto.'
+  }
+  return isEditing.value
     ? 'Actualiza los datos del expediente.'
-    : 'Completa los datos básicos del expediente.',
-)
+    : 'Completa los datos básicos del expediente.'
+})
 const submitLabel = computed(() =>
   isEditing.value ? 'Guardar cambios' : 'Registrar paciente',
 )
@@ -107,6 +114,11 @@ async function submit(): Promise<void> {
     return
   }
 
+  if (props.selfService && !props.patient) {
+    error.value = 'No se encontró el perfil del paciente.'
+    return
+  }
+
   submitting.value = true
   error.value = ''
 
@@ -125,16 +137,20 @@ async function submit(): Promise<void> {
 
   try {
     const patient = props.patient
-      ? await patientsService.update(props.patient.id, payload)
+      ? props.selfService
+        ? await patientsService.updateMine(props.patient.id, payload)
+        : await patientsService.update(props.patient.id, payload)
       : await patientsService.create(payload)
     emit('saved', patient)
   } catch (exception) {
     error.value =
       exception instanceof ApiError
         ? exception.message
-        : isEditing.value
-          ? 'No se pudo actualizar el paciente'
-          : 'No se pudo registrar el paciente'
+        : props.selfService
+          ? 'No se pudo actualizar tu perfil'
+          : isEditing.value
+            ? 'No se pudo actualizar el paciente'
+            : 'No se pudo registrar el paciente'
   } finally {
     submitting.value = false
   }

@@ -1,4 +1,5 @@
-import { ConflictException } from '@nestjs/common';
+import { ConflictException, ForbiddenException } from '@nestjs/common';
+import { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface';
 import { PrismaService } from '../../database/prisma/prisma.service';
 import { CreatePatientDto } from './dto/create-patient.dto';
 import { PatientsService } from './patients.service';
@@ -15,6 +16,7 @@ function createService() {
   };
   const userPatient = {
     findMany: jest.fn().mockResolvedValue([]),
+    findFirst: jest.fn().mockResolvedValue(null),
     deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
   };
   const appointment = {
@@ -96,6 +98,74 @@ describe('PatientsService', () => {
         }),
       }),
     );
+  });
+
+  it('updates only a patient linked to the authenticated account', async () => {
+    const { service, userPatient, patient } = createService();
+    userPatient.findFirst.mockResolvedValue({ id: 'link-1' });
+    patient.findUnique.mockResolvedValue({ id: 'patient-1' });
+    patient.findFirst.mockResolvedValue(null);
+
+    await service.updateMine('user-1', 'patient-1', { phone: '+505 8888-0000' });
+
+    expect(userPatient.findFirst).toHaveBeenCalledWith({
+      where: { userId: 'user-1', patientId: 'patient-1' },
+      select: { id: true },
+    });
+    expect(patient.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'patient-1' },
+        data: { phone: '+505 8888-0000' },
+      }),
+    );
+  });
+
+  it('rejects self-service updates for unlinked patients', async () => {
+    const { service } = createService();
+
+    await expect(
+      service.updateMine('user-1', 'patient-1', { phone: '+505 8888-0000' }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it('limits attended patients to the actor hospital', async () => {
+    const { service, patient } = createService();
+    const actor: AuthenticatedUser = {
+      id: 'user-1',
+      username: 'clinica',
+      role: 'INSTITUTION_ADMIN',
+      hospitalId: 'hospital-1',
+    };
+
+    await service.findAll(
+      { page: 1, limit: 20, skip: 0, scope: 'attended' },
+      actor,
+    );
+
+    expect(patient.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          appointments: { some: { hospitalId: 'hospital-1' } },
+        }),
+      }),
+    );
+  });
+
+  it('rejects attended scope without a hospital assignment', async () => {
+    const { service } = createService();
+    const actor: AuthenticatedUser = {
+      id: 'user-1',
+      username: 'reception',
+      role: 'RECEPTIONIST',
+      hospitalId: null,
+    };
+
+    await expect(
+      service.findAll(
+        { page: 1, limit: 20, skip: 0, scope: 'attended' },
+        actor,
+      ),
+    ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it('deactivates a patient instead of deleting the record', async () => {

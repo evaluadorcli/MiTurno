@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import { ApiError } from '@/services/http'
 import { patientsService } from '@/features/patients/services/patients.service'
-import type { Patient, UpdatePatientPayload } from '@/features/patients/types'
+import type { Patient } from '@/features/patients/types'
 
 function errorMessage(exception: unknown): string {
   return exception instanceof ApiError
@@ -20,7 +20,7 @@ export function useClinicPatients() {
     error.value = ''
 
     try {
-      const page = await patientsService.list({ limit: 100 })
+      const page = await patientsService.list({ limit: 100, scope: 'attended' })
       patients.value = page.items
       loaded.value = true
     } catch (exception) {
@@ -49,27 +49,6 @@ export function useClinicPatients() {
     replacePatient(patient)
   }
 
-  async function updatePatient(
-    id: string,
-    payload: UpdatePatientPayload,
-  ): Promise<Patient> {
-    const patient = await patientsService.update(id, payload)
-    replacePatient(patient)
-    return patient
-  }
-
-  async function deactivatePatient(id: string): Promise<Patient> {
-    const patient = await patientsService.deactivate(id)
-    patients.value = patients.value.filter((item) => item.id !== patient.id)
-    return patient
-  }
-
-  async function removePatient(id: string): Promise<Patient> {
-    const patient = await patientsService.remove(id)
-    patients.value = patients.value.filter((item) => item.id !== patient.id)
-    return patient
-  }
-
   return {
     patients,
     loading,
@@ -78,8 +57,5 @@ export function useClinicPatients() {
     fetchPatients,
     ensureLoaded,
     addPatient,
-    updatePatient,
-    deactivatePatient,
-    removePatient,
   }
 }

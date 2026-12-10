@@ -6,9 +6,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { RoleName } from '../../common/enums/role.enum';
+import { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface';
 import { PrismaService } from '../../database/prisma/prisma.service';
 import { CreatePatientDto } from './dto/create-patient.dto';
 import { PatientsQueryDto } from './dto/patients-query.dto';
+import { UpdateMyPatientDto } from './dto/update-my-patient.dto';
 import { UpdatePatientDto } from './dto/update-patient.dto';
 
 const patientSelect = {
@@ -49,10 +52,43 @@ export class PatientsService {
     return links.map((link) => link.patient);
   }
 
-  async findAll(query: PatientsQueryDto) {
+  async updateMine(
+    userId: string,
+    patientId: string,
+    dto: UpdateMyPatientDto,
+  ) {
+    const link = await this.prisma.userPatient.findFirst({
+      where: { userId, patientId },
+      select: { id: true },
+    });
+
+    if (!link) {
+      throw new ForbiddenException({
+        code: 'PATIENT_PROFILE_NOT_FOUND',
+        message: 'El paciente no está vinculado a la cuenta',
+      });
+    }
+
+    return this.update(patientId, dto);
+  }
+
+  async findAll(query: PatientsQueryDto, actor?: AuthenticatedUser) {
     const where: Prisma.PatientWhereInput = {
       isActive: query.isActive === undefined ? true : query.isActive === 'true',
     };
+
+    if (query.scope === 'attended') {
+      if (actor?.hospitalId) {
+        where.appointments = { some: { hospitalId: actor.hospitalId } };
+      } else if (actor?.role !== RoleName.SUPER_ADMIN) {
+        throw new ForbiddenException({
+          code: 'PATIENT_HOSPITAL_REQUIRED',
+          message: 'La cuenta no tiene una institución asignada',
+        });
+      } else {
+        where.appointments = { some: {} };
+      }
+    }
 
     if (query.search) {
       const search = query.search.trim();

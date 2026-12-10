@@ -11,6 +11,7 @@ export interface PatientsQuery {
   limit?: number
   search?: string
   isActive?: boolean
+  scope?: 'all' | 'attended'
 }
 
 function buildQuery(params: PatientsQuery): string {
@@ -27,6 +28,9 @@ function buildQuery(params: PatientsQuery): string {
   }
   if (params.isActive !== undefined) {
     search.set('isActive', String(params.isActive))
+  }
+  if (params.scope) {
+    search.set('scope', params.scope)
   }
 
   const query = search.toString()
@@ -55,6 +59,13 @@ export const patientsService = {
 
   update(id: string, payload: UpdatePatientPayload): Promise<Patient> {
     return apiRequest<Patient>(`/patients/${id}`, {
+      method: 'PATCH',
+      body: payload,
+    })
+  },
+
+  updateMine(id: string, payload: UpdatePatientPayload): Promise<Patient> {
+    return apiRequest<Patient>(`/patients/me/${id}`, {
       method: 'PATCH',
       body: payload,
     })

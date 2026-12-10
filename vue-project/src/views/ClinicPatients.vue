@@ -8,15 +8,12 @@ const props = withDefaults(
     loading?: boolean
     error?: string
     canRegister?: boolean
-    canManage?: boolean
   }>(),
-  { loading: false, error: '', canRegister: true, canManage: true },
+  { loading: false, error: '', canRegister: true },
 )
 
 defineEmits<{
   'register-patient': []
-  'edit-patient': [patient: Patient]
-  'deactivate-patient': [patient: Patient]
 }>()
 
 const search = ref('')
@@ -65,9 +62,9 @@ function formatCreatedAt(value: string): string {
   <div class="space-y-6 pb-12">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h2 class="text-2xl font-bold text-gray-900">Directorio de Pacientes</h2>
+        <h2 class="text-2xl font-bold text-gray-900">Pacientes de la clínica</h2>
         <p class="text-sm text-gray-500">
-          Consulta y registra pacientes para programar sus citas.
+          Pacientes con citas en tu institución. Puedes registrarlos y programar sus citas.
         </p>
       </div>
       <button
@@ -103,7 +100,7 @@ function formatCreatedAt(value: string): string {
 
     <div class="bg-white rounded-3xl shadow-xs border border-gray-100 overflow-hidden">
       <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-        <h3 class="font-bold text-gray-900">Pacientes registrados</h3>
+        <h3 class="font-bold text-gray-900">Pacientes atendidos</h3>
         <span v-if="loading" class="text-xs font-semibold text-blue-600" role="status">
           Cargando…
         </span>
@@ -116,7 +113,7 @@ function formatCreatedAt(value: string): string {
         {{
           search.trim()
             ? 'No hay pacientes que coincidan con la búsqueda.'
-            : 'Aún no hay pacientes registrados.'
+            : 'Aún no hay pacientes con citas en tu institución.'
         }}
       </div>
 
@@ -132,7 +129,6 @@ function formatCreatedAt(value: string): string {
               <th class="py-3.5 px-6">Nacimiento</th>
               <th class="py-3.5 px-6">Correo</th>
               <th class="py-3.5 px-6">Registro</th>
-              <th v-if="canManage" class="py-3.5 px-6 text-right">Acciones</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100 text-sm">
@@ -149,22 +145,6 @@ function formatCreatedAt(value: string): string {
               <td class="py-4 px-6 text-gray-600">{{ formatBirthDate(patient.birthDate) }}</td>
               <td class="py-4 px-6 text-gray-600">{{ patient.email ?? '—' }}</td>
               <td class="py-4 px-6 text-gray-500">{{ formatCreatedAt(patient.createdAt) }}</td>
-              <td v-if="canManage" class="py-4 px-6 text-right whitespace-nowrap">
-                <button
-                  type="button"
-                  class="text-xs font-semibold text-blue-600 hover:text-blue-800 px-2 py-1 rounded-lg hover:bg-blue-50"
-                  @click="$emit('edit-patient', patient)"
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  class="text-xs font-semibold text-red-600 hover:text-red-800 px-2 py-1 rounded-lg hover:bg-red-50"
-                  @click="$emit('deactivate-patient', patient)"
-                >
-                  Desactivar
-                </button>
-              </td>
             </tr>
           </tbody>
         </table>

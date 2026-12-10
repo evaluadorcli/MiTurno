@@ -20,6 +20,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface';
 import { CreatePatientDto } from './dto/create-patient.dto';
 import { PatientsQueryDto } from './dto/patients-query.dto';
+import { UpdateMyPatientDto } from './dto/update-my-patient.dto';
 import { UpdatePatientDto } from './dto/update-patient.dto';
 import { PatientsService } from './patients.service';
 
@@ -37,6 +38,17 @@ export class PatientsController {
     return this.patientsService.findMine(user.id);
   }
 
+  @Patch('me/:id')
+  @Roles(RoleName.PATIENT)
+  @ResponseMessage('Perfil de paciente actualizado correctamente')
+  updateMine(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: UpdateMyPatientDto,
+  ) {
+    return this.patientsService.updateMine(user.id, id, dto);
+  }
+
   @Post()
   @Roles(RoleName.SUPER_ADMIN, RoleName.INSTITUTION_ADMIN, RoleName.RECEPTIONIST)
   @ResponseMessage('Paciente registrado correctamente')
@@ -52,8 +64,11 @@ export class PatientsController {
     RoleName.DOCTOR,
   )
   @ResponseMessage('Pacientes obtenidos correctamente')
-  findAll(@Query() query: PatientsQueryDto) {
-    return this.patientsService.findAll(query);
+  findAll(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: PatientsQueryDto,
+  ) {
+    return this.patientsService.findAll(query, user);
   }
 
   @Get(':id')
@@ -69,7 +84,7 @@ export class PatientsController {
   }
 
   @Patch(':id')
-  @Roles(RoleName.SUPER_ADMIN, RoleName.INSTITUTION_ADMIN, RoleName.RECEPTIONIST)
+  @Roles(RoleName.SUPER_ADMIN)
   @ResponseMessage('Paciente actualizado correctamente')
   update(
     @Param('id', new ParseUUIDPipe()) id: string,
@@ -86,7 +101,7 @@ export class PatientsController {
   }
 
   @Delete(':id')
-  @Roles(RoleName.SUPER_ADMIN, RoleName.INSTITUTION_ADMIN, RoleName.RECEPTIONIST)
+  @Roles(RoleName.SUPER_ADMIN)
   @ResponseMessage('Paciente desactivado correctamente')
   deactivate(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.patientsService.deactivate(id);

@@ -82,6 +82,7 @@ Permisos:
 - Consultar sus propias citas.
 - Solicitar citas.
 - Consultar su información personal.
+- Actualizar la información personal de los pacientes vinculados a su cuenta.
 - Cancelar y reprogramar sus propias citas según las reglas configuradas.
 
 El acceso del paciente requiere una cuenta de usuario con rol `PATIENT` vinculada a uno o más registros de `patients` mediante `user_patients`. Una misma cuenta puede gestionar varios pacientes (por ejemplo, un tutor).
@@ -215,6 +216,7 @@ Reglas:
 - Un usuario puede estar vinculado a varios pacientes.
 - Un paciente puede estar vinculado a varias cuentas autorizadas.
 - Las citas visibles para un usuario `PATIENT` son únicamente las de sus pacientes vinculados.
+- El usuario `PATIENT` puede actualizar los datos personales y de contacto de los pacientes vinculados, pero no puede activarlos ni desactivarlos.
 - La cancelación y reprogramación se limitan a citas activas de los pacientes vinculados.
 - No eliminar vínculos con historial de citas; deshabilitarlos o conservarlos.
 
@@ -665,6 +667,10 @@ DELETE /api/v1/patients/:id
 DELETE /api/v1/patients/:id/hard
 ```
 
+`GET /api/v1/patients?scope=attended` limita la respuesta a los pacientes con al menos una cita en la institución del usuario autenticado. Los usuarios institucionales solo pueden consultar pacientes de su propia institución; el administrador general puede consultar pacientes con citas en cualquier institución.
+
+La edición y desactivación de pacientes se reserva al administrador general. Los usuarios institucionales pueden registrar y consultar pacientes, pero no editarlos ni desactivarlos desde el portal de la clínica.
+
 ### Profesionales
 
 ```text
@@ -724,6 +730,7 @@ Requieren autenticación con rol `PATIENT` y solo operan sobre los pacientes vin
 
 ```text
 GET  /api/v1/patients/me
+PATCH /api/v1/patients/me/:id
 GET  /api/v1/appointments/me
 GET  /api/v1/appointments/me/:id   # incluye history y allowedTransitions
 POST /api/v1/appointments/me
