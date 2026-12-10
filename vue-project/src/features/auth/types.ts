@@ -16,6 +16,32 @@ export interface LoginPayload {
   password: string
 }
 
+export interface RegisterPatientPayload {
+  username?: string
+  email?: string
+  password: string
+  firstName: string
+  middleName?: string
+  lastName: string
+  secondLastName?: string
+  nationalId?: string
+  birthDate: string
+  sex?: string
+  phone?: string
+  address?: string
+}
+
+export interface RegisterClinicPayload {
+  name: string
+  code?: string
+  address: string
+  phone?: string
+  email?: string
+  adminUsername?: string
+  adminEmail?: string
+  password: string
+}
+
 export interface LoginResult {
   accessToken: string
   tokenType: string

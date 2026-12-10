@@ -38,6 +38,12 @@ const router = createRouter({
       meta: { guestOnly: true },
     },
     {
+      path: '/registro',
+      name: 'register',
+      component: () => import('@/views/RegisterView.vue'),
+      meta: { guestOnly: true },
+    },
+    {
       path: '/portal/paciente',
       component: () => import('@/components/layout/PatientPortalLayout.vue'),
       meta: { requiresAuth: true, roles: ['PATIENT'] },

@@ -1,7 +1,12 @@
 import { computed, ref } from 'vue'
 import { clearAccessToken, getAccessToken, setAccessToken } from '@/lib/token-storage'
 import { authService } from '../services/auth.service'
-import type { AuthenticatedUser } from '../types'
+import type {
+  AuthenticatedUser,
+  LoginResult,
+  RegisterClinicPayload,
+  RegisterPatientPayload,
+} from '../types'
 
 const user = ref<AuthenticatedUser | null>(null)
 const token = ref<string | null>(getAccessToken())
@@ -33,11 +38,22 @@ export function useAuth() {
     }
   }
 
-  async function login(identifier: string, password: string): Promise<void> {
-    const result = await authService.login({ identifier, password })
+  function applySession(result: LoginResult): void {
     token.value = result.accessToken
     setAccessToken(result.accessToken)
     user.value = result.user
+  }
+
+  async function login(identifier: string, password: string): Promise<void> {
+    applySession(await authService.login({ identifier, password }))
+  }
+
+  async function registerPatient(payload: RegisterPatientPayload): Promise<void> {
+    applySession(await authService.registerPatient(payload))
+  }
+
+  async function registerClinic(payload: RegisterClinicPayload): Promise<void> {
+    applySession(await authService.registerClinic(payload))
   }
 
   async function logout(): Promise<void> {
@@ -56,6 +72,8 @@ export function useAuth() {
     isAuthenticated,
     initialize,
     login,
+    registerPatient,
+    registerClinic,
     logout,
     clearSession,
   }
