@@ -387,6 +387,26 @@ Estrategia objetivo:
 
 El backend incluye `backend/Dockerfile` y `docker-compose.yml` para desarrollo local. La integración continua aún no está configurada.
 
+### Railway
+
+El repositorio incluye lo necesario para desplegar dos servicios:
+
+- **Backend**: imagen `backend/Dockerfile`, configuración `backend/railway.toml`. En Railway: Root Directory `backend`, Config File Path `/backend/railway.toml`. El pre-deploy ejecuta `npx prisma migrate deploy`; inicia con `node dist/main.js`; healthcheck `GET /api/v1/health`.
+- **Frontend**: imagen `vue-project/Dockerfile` (build Vite + nginx con fallback SPA), configuración `vue-project/railway.toml`. En Railway: Root Directory `vue-project`, Config File Path `/vue-project/railway.toml`. El build exige `VITE_API_URL` porque Vite la incrusta en el bundle.
+
+Variables mínimas:
+
+| Servicio | Variables |
+|---|---|
+| Backend | `DATABASE_URL` (referencia al plugin PostgreSQL), `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGIN` (dominio del frontend) y `NODE_ENV=production`. Opcionales: `SMTP_*`, `WHATSAPP_*`. |
+| Frontend | `VITE_API_URL=https://<backend>/api/v1` |
+
+Notas:
+
+- `railway.toml` es Config as Code (en desuso). Solo se lee en servicios existentes; para servicios nuevos aplicar los mismos valores desde el dashboard o migrar a `.railway/railway.ts`.
+- Las variables `VITE_*` deben existir antes del build del frontend; el Dockerfile las declara como `ARG`.
+- No versionar `.env` ni secretos.
+
 Objetivo según [`ARCHITECTURE.md`](ARCHITECTURE.md):
 
 - Docker y Docker Compose para backend y base de datos.
