@@ -47,6 +47,9 @@ const notificationsLoading = ref(false)
 const notificationsError = ref('')
 
 const canEdit = computed(() => props.canManage && Boolean(hospital.value))
+const hospitalId = computed(
+  () => hospital.value?.id ?? user.value?.hospitalId ?? null,
+)
 
 const notificationDateFormatter = new Intl.DateTimeFormat('es-NI', {
   timeZone: 'America/Managua',
@@ -96,7 +99,9 @@ async function loadSpecialties(): Promise<void> {
   specialtiesLoading.value = true
   specialtiesError.value = ''
   try {
-    specialties.value = await specialtiesService.list()
+    specialties.value = await specialtiesService.list({
+      hospitalId: hospitalId.value ?? undefined,
+    })
   } catch (exception) {
     specialtiesError.value =
       exception instanceof ApiError

@@ -701,6 +701,8 @@ GET  /api/v1/specialties
 GET  /api/v1/specialties/:id
 ```
 
+`GET /api/v1/specialties?hospitalId=:hospitalId` limita la respuesta a las especialidades con profesionales asignados a esa institución y calcula `professionalCount` solo con dichos profesionales. Los usuarios institucionales solo pueden consultar su propia institución.
+
 ### Horarios
 
 ```text
