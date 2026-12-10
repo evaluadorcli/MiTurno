@@ -62,13 +62,20 @@ async function handleLogout() {
             Cerrar sesión
           </button>
         </template>
-        <RouterLink
-          v-else
-          to="/login"
-          class="hidden sm:inline-flex text-sm font-medium text-gray-300 hover:text-white px-3 py-2 transition-colors"
-        >
-          Iniciar sesión
-        </RouterLink>
+        <template v-else>
+          <RouterLink
+            to="/login"
+            class="hidden sm:inline-flex text-sm font-medium text-gray-300 hover:text-white px-3 py-2 transition-colors"
+          >
+            Iniciar sesión
+          </RouterLink>
+          <RouterLink
+            to="/registro"
+            class="hidden sm:inline-flex text-sm font-semibold text-emerald-400 hover:text-emerald-300 px-3 py-2 transition-colors"
+          >
+            Crear cuenta
+          </RouterLink>
+        </template>
         <BaseButton buttonText="Reservar Cita" size="sm" @click="$emit('open-booking')" />
 
         <button 
@@ -94,14 +101,22 @@ async function handleLogout() {
       <a href="#beneficios" @click="isMobileMenuOpen = false" class="block py-2 text-gray-300 hover:text-emerald-400 font-medium">Beneficios</a>
       <a href="#como-funciona" @click="isMobileMenuOpen = false" class="block py-2 text-gray-300 hover:text-emerald-400 font-medium">Cómo Funciona</a>
       <a href="#faq" @click="isMobileMenuOpen = false" class="block py-2 text-gray-300 hover:text-emerald-400 font-medium">FAQ</a>
-      <RouterLink
-        v-if="!isAuthenticated"
-        to="/login"
-        @click="isMobileMenuOpen = false"
-        class="block py-2 text-gray-300 hover:text-emerald-400 font-medium"
-      >
-        Iniciar sesión
-      </RouterLink>
+      <template v-if="!isAuthenticated">
+        <RouterLink
+          to="/login"
+          @click="isMobileMenuOpen = false"
+          class="block py-2 text-gray-300 hover:text-emerald-400 font-medium"
+        >
+          Iniciar sesión
+        </RouterLink>
+        <RouterLink
+          to="/registro"
+          @click="isMobileMenuOpen = false"
+          class="block py-2 font-semibold text-emerald-400 hover:text-emerald-300"
+        >
+          Crear cuenta
+        </RouterLink>
+      </template>
       <template v-else>
         <RouterLink
           :to="panelRoute"

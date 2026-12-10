@@ -232,7 +232,7 @@ function goTo(path: string) {
             <p class="text-emerald-100 mb-8 leading-relaxed">
               Optimiza la gestión de pacientes, reduce el ausentismo y digitaliza tu consultorio con nuestras herramientas avanzadas para profesionales.
             </p>
-            <BaseButton buttonText="Unirme como Profesional" variant="white" size="lg" @click="goTo('/portal/clinica')" />
+            <BaseButton buttonText="Unirme como Profesional" variant="white" size="lg" @click="goTo('/registro?tipo=clinica')" />
           </div>
         </div>
       </div>

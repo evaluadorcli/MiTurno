@@ -117,6 +117,13 @@ const onSubmit = handleSubmit(async (values) => {
         </form>
 
         <p class="mt-6 text-center text-sm text-gray-500">
+          ¿No tienes cuenta?
+          <RouterLink to="/registro" class="font-semibold text-emerald-700 hover:text-emerald-800">
+            Crear una cuenta
+          </RouterLink>
+        </p>
+
+        <p class="mt-3 text-center text-sm text-gray-500">
           <RouterLink to="/" class="font-medium text-emerald-700 hover:text-emerald-800">
             Volver al inicio
           </RouterLink>
