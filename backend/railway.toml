@@ -1,0 +1,13 @@
+# Railwconfig-as-code para el servicio backend.
+# En Railway, configura Root Directory = backend y Config File Path = /backend/railway.toml.
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+preDeployCommand = ["npx prisma migrate deploy"]
+startCommand = "node dist/main.js"
+healthcheckPath = "/api/v1/health"
+healthcheckTimeout = 30
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3

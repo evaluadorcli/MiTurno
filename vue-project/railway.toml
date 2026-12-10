@@ -1,0 +1,12 @@
+# Config-as-code para el servicio frontend.
+# En Railway, configura Root Directory = vue-project y Config File Path = /vue-project/railway.toml.
+# VITE_API_URL debe existir como variable del servicio: Railway la inyecta al build Docker.
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/"
+healthcheckTimeout = 30
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3
