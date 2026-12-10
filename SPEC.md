@@ -712,6 +712,8 @@ GET   /api/v1/schedules/:id
 PATCH /api/v1/schedules/:id
 ```
 
+La configuración institucional permite administrar los horarios semanales por profesional. Un profesional sin horarios activos no genera turnos disponibles para agendar citas.
+
 ### Citas
 
 ```text

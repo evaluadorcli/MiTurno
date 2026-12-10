@@ -9,6 +9,7 @@ import type { Specialty } from '@/features/specialties/types'
 import { notificationsService } from '@/features/notifications/services/notifications.service'
 import type { NotificationRecord } from '@/features/notifications/types'
 import { NOTIFICATION_STATUS_LABELS } from '@/features/notifications/types'
+import ClinicScheduleSettings from '@/features/schedules/components/ClinicScheduleSettings.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -23,11 +24,14 @@ const emit = defineEmits<{
 
 const { user } = useAuth()
 
-const activeTab = ref<'clinica' | 'especialidades' | 'notificaciones'>('clinica')
+const activeTab = ref<'clinica' | 'especialidades' | 'horarios' | 'notificaciones'>(
+  'clinica',
+)
 
 const tabs = [
   { id: 'clinica', label: 'Clínica' },
   { id: 'especialidades', label: 'Especialidades' },
+  { id: 'horarios', label: 'Horarios' },
   { id: 'notificaciones', label: 'Notificaciones' },
 ] as const
 
@@ -344,6 +348,10 @@ async function save(): Promise<void> {
           </span>
         </div>
       </div>
+    </div>
+
+    <div v-if="activeTab === 'horarios'">
+      <ClinicScheduleSettings :can-manage="props.canManage" :hospital-id="hospitalId" />
     </div>
 
     <div v-if="activeTab === 'notificaciones'" class="bg-white p-8 rounded-3xl shadow-xs border border-gray-100 space-y-4">
