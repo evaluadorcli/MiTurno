@@ -20,4 +20,5 @@ reference.md
 
 # Local tooling and build metadata
 herdr/
+.dev-run/
 *.tsbuildinfo
