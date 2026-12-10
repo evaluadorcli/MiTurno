@@ -549,6 +549,20 @@ Si se necesita impedir también la duplicación de pacientes en un mismo horario
 
 ## 6. Reglas de negocio
 
+### Registro público de cuentas
+
+1. El paciente puede registrarse con usuario, correo o ambos; si solo indica correo,
+   el backend genera un usuario único a partir del correo.
+2. El registro de paciente crea cuenta, paciente y vínculo en una sola transacción.
+3. La clínica puede registrarse con su nombre, dirección y datos de contacto; el
+   código se genera desde el nombre cuando no se envía.
+4. El registro de clínica crea la institución y su primer administrador
+   institucional en una sola transacción.
+5. Las contraseñas se almacenan con hash Argon2 y nunca en texto plano.
+6. No se permite duplicar usuario, correo, documento de paciente o código de clínica.
+7. El registro público no habilita roles `SUPER_ADMIN`, `RECEPTIONIST` ni `DOCTOR`.
+8. La cuenta creada inicia sesión automáticamente al completar el registro.
+
 ### Registro de pacientes
 
 1. Validar los campos obligatorios.
@@ -618,7 +632,19 @@ Endpoints iniciales:
 POST /api/v1/auth/login
 POST /api/v1/auth/logout
 GET  /api/v1/auth/me
+POST /api/v1/auth/register/patient
+POST /api/v1/auth/register/clinic
 ```
+
+El registro público acepta correo electrónico (incluido Gmail) o nombre de usuario
+normal como identificador de acceso. No se integra OAuth de Google en esta fase.
+
+- `register/patient` crea en una transacción la cuenta `PATIENT`, el registro de
+  `patients` y el vínculo `user_patients`, y devuelve una sesión iniciada.
+- `register/clinic` crea en una transacción la `Hospital` y su primer usuario
+  `INSTITUTION_ADMIN`, y devuelve una sesión iniciada.
+- Ambos endpoints aplican límite de solicitudes y validan duplicados de usuario,
+  correo, documento de paciente y código de institución.
 
 ### Instituciones
 
