@@ -4,6 +4,12 @@ import type { Specialty } from '../types'
 export interface SpecialtiesQuery {
   isActive?: boolean
   hospitalId?: string
+  catalog?: boolean
+}
+
+export interface CreateSpecialtyPayload {
+  name: string
+  description?: string
 }
 
 export const specialtiesService = {
@@ -15,7 +21,17 @@ export const specialtiesService = {
     if (params.hospitalId) {
       search.set('hospitalId', params.hospitalId)
     }
+    if (params.catalog) {
+      search.set('catalog', 'true')
+    }
     const query = search.toString()
     return apiRequest<Specialty[]>(`/specialties${query ? `?${query}` : ''}`)
+  },
+
+  create(payload: CreateSpecialtyPayload): Promise<Specialty> {
+    return apiRequest<Specialty>('/specialties', {
+      method: 'POST',
+      body: payload,
+    })
   },
 }

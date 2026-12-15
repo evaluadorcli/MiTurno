@@ -3,6 +3,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import AppAlert from '@/components/ui/AppAlert.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import IconAccountTie from '~icons/mdi/account-tie'
+import IconPlus from '~icons/mdi/plus'
 import { ApiError } from '@/services/http'
 import { professionalsService } from '../services/professionals.service'
 import type { Professional } from '../types'
@@ -26,6 +27,10 @@ const specialties = ref<Specialty[]>([])
 const loadingSpecialties = ref(false)
 const submitting = ref(false)
 const error = ref('')
+const showNewSpecialty = ref(false)
+const newSpecialtyName = ref('')
+const creatingSpecialty = ref(false)
+const specialtyError = ref('')
 
 const isEditing = computed(() => Boolean(props.professional))
 const title = computed(() =>
@@ -50,6 +55,9 @@ function optional(value: string): string | undefined {
 
 function fillForm(professional: Professional | null): void {
   error.value = ''
+  showNewSpecialty.value = false
+  newSpecialtyName.value = ''
+  specialtyError.value = ''
   form.password = ''
   form.isActive = professional ? professional.user.isActive : true
   form.username = professional?.user.username ?? ''
@@ -66,7 +74,7 @@ async function loadSpecialties(): Promise<void> {
   }
   loadingSpecialties.value = true
   try {
-    specialties.value = await specialtiesService.list({ isActive: true })
+    specialties.value = await specialtiesService.list({ isActive: true, catalog: true })
   } catch {
     specialties.value = []
   } finally {
@@ -87,6 +95,39 @@ watch(
 
 function close(): void {
   emit('close')
+}
+
+function sortSpecialties(): void {
+  specialties.value = [...specialties.value].sort((a, b) =>
+    a.name.localeCompare(b.name, 'es'),
+  )
+}
+
+async function createSpecialty(): Promise<void> {
+  const name = newSpecialtyName.value.trim()
+  if (name.length < 2) {
+    specialtyError.value = 'Escribe el nombre de la especialidad.'
+    return
+  }
+
+  creatingSpecialty.value = true
+  specialtyError.value = ''
+
+  try {
+    const created = await specialtiesService.create({ name })
+    specialties.value = [...specialties.value, created]
+    sortSpecialties()
+    form.specialtyId = created.id
+    showNewSpecialty.value = false
+    newSpecialtyName.value = ''
+  } catch (exception) {
+    specialtyError.value =
+      exception instanceof ApiError
+        ? exception.message
+        : 'No se pudo crear la especialidad'
+  } finally {
+    creatingSpecialty.value = false
+  }
 }
 
 async function submit(): Promise<void> {
@@ -233,6 +274,57 @@ async function submit(): Promise<void> {
                 {{ item.name }}
               </option>
             </select>
+
+            <button
+              v-if="!showNewSpecialty"
+              type="button"
+              class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#B8A7FF] transition-colors hover:text-white"
+              @click="showNewSpecialty = true; specialtyError = ''"
+            >
+              <IconPlus class="h-3.5 w-3.5" />
+              Agregar nueva especialidad
+            </button>
+
+            <div
+              v-else
+              class="mt-2 space-y-2 rounded-xl border border-[#6A5ACD]/25 bg-neutral-950/60 p-3"
+            >
+              <label for="professional-new-specialty" class="app-label">
+                Nueva especialidad
+              </label>
+              <div class="flex flex-col gap-2 sm:flex-row">
+                <input
+                  id="professional-new-specialty"
+                  v-model="newSpecialtyName"
+                  type="text"
+                  maxlength="100"
+                  class="app-input flex-1"
+                  placeholder="Ej. Cardiología"
+                  @keydown.enter.prevent="createSpecialty"
+                />
+                <div class="flex gap-2">
+                  <button
+                    type="button"
+                    class="app-btn-secondary flex-1 sm:flex-none"
+                    :disabled="creatingSpecialty"
+                    @click="showNewSpecialty = false; newSpecialtyName = ''; specialtyError = ''"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    class="app-btn-primary flex-1 sm:flex-none"
+                    :disabled="creatingSpecialty"
+                    @click="createSpecialty"
+                  >
+                    {{ creatingSpecialty ? 'Creando…' : 'Crear' }}
+                  </button>
+                </div>
+              </div>
+              <p v-if="specialtyError" class="text-xs font-medium text-rose-400">
+                {{ specialtyError }}
+              </p>
+            </div>
           </div>
         </div>
       </section>
