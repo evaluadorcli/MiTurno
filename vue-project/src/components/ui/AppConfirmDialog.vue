@@ -43,18 +43,18 @@ const emit = defineEmits<{
         :class="[
           'flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl',
           tone === 'danger'
-            ? 'bg-rose-50 text-rose-600'
-            : 'bg-emerald-50 text-emerald-600',
+            ? 'bg-rose-500/10 text-rose-300'
+            : 'bg-[#6A5ACD]/15 text-[#B8A7FF]',
         ]"
       >
         <IconAlertOutline class="h-6 w-6" />
       </div>
-      <p class="pt-1 text-sm leading-relaxed text-slate-600">{{ message }}</p>
+      <p class="pt-1 text-sm leading-relaxed text-neutral-300">{{ message }}</p>
     </div>
 
     <p
       v-if="error"
-      class="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+      class="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-300"
       role="alert"
     >
       {{ error }}

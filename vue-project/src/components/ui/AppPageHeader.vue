@@ -14,14 +14,14 @@ withDefaults(
     <div class="min-w-0">
       <p
         v-if="eyebrow"
-        class="mb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-600"
+        class="mb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#B8A7FF]"
       >
         {{ eyebrow }}
       </p>
-      <h1 class="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+      <h1 class="text-2xl font-black tracking-tight text-white sm:text-3xl">
         {{ title }}
       </h1>
-      <p v-if="description" class="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-500">
+      <p v-if="description" class="mt-1.5 max-w-2xl text-sm leading-relaxed text-neutral-400">
         {{ description }}
       </p>
     </div>

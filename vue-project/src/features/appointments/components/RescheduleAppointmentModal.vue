@@ -154,22 +154,22 @@ function todayInManagua(): string {
     @close="emit('close')"
   >
     <div v-if="appointment" class="space-y-5">
-      <section class="rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-100">
+      <section class="rounded-2xl bg-[#6A5ACD]/15 p-4 ring-1 ring-[#6A5ACD]/20">
         <div class="flex items-start gap-3">
           <div
-            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm"
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-900 text-[#B8A7FF] shadow-sm"
           >
             <IconCalendarClock class="h-5 w-5" />
           </div>
           <div class="min-w-0">
-            <h4 class="font-bold text-slate-900">
+            <h4 class="font-bold text-white">
               {{ appointment.professional.specialty?.name ?? 'Consulta médica' }}
             </h4>
-            <p class="text-xs font-medium text-emerald-800">
+            <p class="text-xs font-medium text-[#B8A7FF]">
               Dr(a). {{ appointment.professional.firstName }}
               {{ appointment.professional.lastName }} · {{ appointment.hospital.name }}
             </p>
-            <p class="mt-1 text-xs text-slate-500">
+            <p class="mt-1 text-xs text-neutral-400">
               Cita actual: {{ currentLabel }}
             </p>
           </div>
@@ -190,13 +190,13 @@ function todayInManagua(): string {
 
       <section>
         <div class="mb-2 flex items-center justify-between gap-3">
-          <h4 class="text-sm font-bold text-slate-900">Horarios disponibles</h4>
-          <span v-if="loadingSlots" class="text-xs text-slate-500" role="status">
+          <h4 class="text-sm font-bold text-white">Horarios disponibles</h4>
+          <span v-if="loadingSlots" class="text-xs text-neutral-400" role="status">
             Consultando…
           </span>
         </div>
 
-        <p v-if="loadingSlots" class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500">
+        <p v-if="loadingSlots" class="rounded-xl border border-[#6A5ACD]/20 bg-neutral-950 p-4 text-sm text-neutral-400">
           Buscando espacios disponibles para esta fecha.
         </p>
 
@@ -204,7 +204,7 @@ function todayInManagua(): string {
 
         <p
           v-else-if="slots.length === 0"
-          class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500"
+          class="rounded-xl border border-[#6A5ACD]/20 bg-neutral-950 p-4 text-sm text-neutral-400"
         >
           No hay horarios disponibles para esta fecha. Prueba con otro día.
         </p>
@@ -217,8 +217,8 @@ function todayInManagua(): string {
             class="flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition"
             :class="
               selectedStartsAt === slot.startsAt
-                ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50'
+                ? 'border-[#6A5ACD] bg-[#6A5ACD] text-white shadow-sm'
+                : 'border-[#6A5ACD]/20 bg-neutral-900 text-neutral-200 hover:border-[#B8A7FF] hover:bg-[#6A5ACD]/15'
             "
             :aria-pressed="selectedStartsAt === slot.startsAt"
             @click="selectedStartsAt = slot.startsAt"
@@ -231,9 +231,9 @@ function todayInManagua(): string {
 
       <div
         v-if="selectedSlot"
-        class="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900"
+        class="flex items-start gap-2 rounded-xl border border-[#6A5ACD]/30 bg-[#6A5ACD]/15 p-3 text-sm text-[#E6E1FF]"
       >
-        <IconCheckCircle class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+        <IconCheckCircle class="mt-0.5 h-4 w-4 shrink-0 text-[#B8A7FF]" />
         <p>
           Nueva cita: <strong>{{ selectedLabel }}</strong>
         </p>

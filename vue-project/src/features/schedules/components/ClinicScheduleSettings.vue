@@ -236,10 +236,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="bg-white p-8 rounded-3xl shadow-xs border border-gray-100 space-y-6">
+  <div class="bg-neutral-900 p-8 rounded-3xl shadow-xs border border-[#6A5ACD]/20 space-y-6">
     <div>
-      <h3 class="font-bold text-gray-900 text-lg">Horarios de atención</h3>
-      <p class="text-sm text-gray-500">
+      <h3 class="font-bold text-white text-lg">Horarios de atención</h3>
+      <p class="text-sm text-neutral-400">
         Define los días, horas y duración de los turnos con que la clínica permite
         agendar citas. Sin horarios activos no se muestran turnos disponibles.
       </p>
@@ -274,7 +274,7 @@ onMounted(() => {
             Dr(a). {{ professionalFullName(professional) }} — {{ professional.specialty.name }}
           </option>
         </select>
-        <p v-if="!loadingProfessionals && professionals.length === 0" class="mt-2 text-xs text-amber-700">
+        <p v-if="!loadingProfessionals && professionals.length === 0" class="mt-2 text-xs text-amber-300">
           La clínica aún no tiene profesionales activos registrados.
         </p>
       </div>
@@ -282,11 +282,11 @@ onMounted(() => {
       <template v-if="selectedProfessionalId">
         <section
           v-if="props.canManage"
-          class="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-4"
+          class="rounded-2xl border border-[#6A5ACD]/20 bg-neutral-950 p-5 space-y-4"
         >
           <div class="flex items-center gap-2">
-            <IconCalendarClock class="h-5 w-5 text-emerald-600" />
-            <h4 class="text-sm font-bold text-slate-900">
+            <IconCalendarClock class="h-5 w-5 text-[#B8A7FF]" />
+            <h4 class="text-sm font-bold text-white">
               {{ isEditing ? 'Editar horario' : 'Agregar horario' }}
             </h4>
           </div>
@@ -342,11 +342,11 @@ onMounted(() => {
           Solo los administradores de la clínica pueden modificar los horarios de atención.
         </AppAlert>
 
-        <div v-if="loadingSchedules" class="text-sm text-gray-500" role="status">
+        <div v-if="loadingSchedules" class="text-sm text-neutral-400" role="status">
           Cargando horarios…
         </div>
 
-        <div v-else-if="!hasSchedules" class="rounded-2xl border border-dashed border-amber-200 bg-amber-50 px-4 py-6 text-sm text-amber-800">
+        <div v-else-if="!hasSchedules" class="rounded-2xl border border-dashed border-amber-500/30 bg-amber-500/10 px-4 py-6 text-sm text-amber-300">
           Este profesional todavía no tiene horarios configurados. Agrega al menos un
           horario para que sus turnos aparezcan disponibles al agendar una cita.
         </div>
@@ -355,13 +355,13 @@ onMounted(() => {
           <div
             v-for="group in groupedSchedules"
             :key="group.day"
-            class="rounded-2xl border border-slate-200 bg-white p-4"
+            class="rounded-2xl border border-[#6A5ACD]/20 bg-neutral-900 p-4"
           >
-            <p class="text-xs font-bold uppercase tracking-wide text-slate-500">
+            <p class="text-xs font-bold uppercase tracking-wide text-neutral-400">
               {{ group.label }}
             </p>
 
-            <p v-if="group.items.length === 0" class="mt-2 text-sm text-slate-400">
+            <p v-if="group.items.length === 0" class="mt-2 text-sm text-neutral-500">
               Sin horarios
             </p>
 
@@ -369,12 +369,12 @@ onMounted(() => {
               <div
                 v-for="schedule in group.items"
                 :key="schedule.id"
-                class="flex flex-col gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                class="flex flex-col gap-3 rounded-xl border border-[#6A5ACD]/20 bg-neutral-950 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div class="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                  <IconClockOutline class="h-4 w-4 text-slate-500" />
+                <div class="flex items-center gap-2 text-sm font-semibold text-white">
+                  <IconClockOutline class="h-4 w-4 text-neutral-400" />
                   {{ schedule.startTime }} – {{ schedule.endTime }}
-                  <span class="text-xs font-normal text-slate-500">
+                  <span class="text-xs font-normal text-neutral-400">
                     ({{ schedule.slotDurationMinutes }} min por turno)
                   </span>
                 </div>
@@ -384,8 +384,8 @@ onMounted(() => {
                     :class="[
                       'text-xs font-semibold px-2.5 py-1 rounded-full',
                       schedule.isActive
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-gray-200 text-gray-600',
+                        ? 'bg-[#6A5ACD]/20 text-[#B8A7FF]'
+                        : 'bg-neutral-800 text-neutral-300',
                     ]"
                   >
                     {{ schedule.isActive ? 'Activo' : 'Inactivo' }}
@@ -394,7 +394,7 @@ onMounted(() => {
                   <template v-if="props.canManage">
                     <button
                       type="button"
-                      class="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200 hover:bg-slate-50"
+                      class="inline-flex items-center gap-1 rounded-lg bg-neutral-900 px-2.5 py-1.5 text-xs font-semibold text-neutral-200 border border-[#6A5ACD]/20 hover:bg-neutral-800"
                       @click="startEdit(schedule)"
                     >
                       <IconPencilOutline class="h-3.5 w-3.5" />
@@ -405,8 +405,8 @@ onMounted(() => {
                       class="rounded-lg px-2.5 py-1.5 text-xs font-semibold"
                       :class="
                         schedule.isActive
-                          ? 'bg-rose-50 text-rose-700 hover:bg-rose-100'
-                          : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                          ? 'bg-rose-500/10 text-rose-300 hover:bg-rose-500/15'
+                          : 'bg-[#6A5ACD]/15 text-[#B8A7FF] hover:bg-[#6A5ACD]/20'
                       "
                       :disabled="togglingId === schedule.id"
                       @click="toggleActive(schedule)"

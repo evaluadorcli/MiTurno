@@ -300,54 +300,54 @@ function errorMessage(exception: unknown, fallback: string): string {
 
 <template>
   <div class="space-y-6 pb-12">
-    <div v-if="created" class="max-w-2xl mx-auto bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
-      <div class="bg-gradient-to-r from-emerald-600 to-teal-700 px-6 py-8 text-white text-center">
-        <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto">
+    <div v-if="created" class="max-w-2xl mx-auto bg-neutral-900 rounded-3xl border border-[#6A5ACD]/20 shadow-sm overflow-hidden">
+      <div class="bg-gradient-to-r from-[#6A5ACD] to-[#2A2455] px-6 py-8 text-white text-center">
+        <div class="w-16 h-16 bg-white/15 rounded-full flex items-center justify-center mx-auto">
           <IconCheckBold class="h-8 w-8" />
         </div>
         <h2 class="mt-4 text-2xl font-black tracking-tight">¡Cita agendada correctamente!</h2>
-        <p class="mt-1 text-sm text-emerald-100">Tu turno quedó registrado en la clínica seleccionada.</p>
+        <p class="mt-1 text-sm text-[#E6E1FF]/90">Tu turno quedó registrado en la clínica seleccionada.</p>
       </div>
 
       <div class="p-6 space-y-5">
-        <div class="rounded-2xl bg-emerald-50 border border-emerald-100 p-4">
-          <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700">Clínica donde te atenderás</p>
-          <p class="mt-1 text-lg font-bold text-gray-900">{{ created.hospital.name }}</p>
-          <p class="text-sm text-gray-600">{{ selectedHospital?.address }}</p>
-          <p v-if="selectedHospital?.phone" class="text-sm text-gray-600">{{ selectedHospital.phone }}</p>
+        <div class="rounded-2xl bg-[#6A5ACD]/15 border border-[#6A5ACD]/20 p-4">
+          <p class="text-xs font-semibold uppercase tracking-wide text-[#B8A7FF]">Clínica donde te atenderás</p>
+          <p class="mt-1 text-lg font-bold text-white">{{ created.hospital.name }}</p>
+          <p class="text-sm text-neutral-300">{{ selectedHospital?.address }}</p>
+          <p v-if="selectedHospital?.phone" class="text-sm text-neutral-300">{{ selectedHospital.phone }}</p>
         </div>
 
         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div>
-            <dt class="text-xs font-semibold uppercase text-gray-500">Paciente</dt>
-            <dd class="mt-1 font-semibold text-gray-900">{{ createdPatientName }}</dd>
+            <dt class="text-xs font-semibold uppercase text-neutral-400">Paciente</dt>
+            <dd class="mt-1 font-semibold text-white">{{ createdPatientName }}</dd>
           </div>
           <div>
-            <dt class="text-xs font-semibold uppercase text-gray-500">Especialidad</dt>
-            <dd class="mt-1 font-semibold text-gray-900">
+            <dt class="text-xs font-semibold uppercase text-neutral-400">Especialidad</dt>
+            <dd class="mt-1 font-semibold text-white">
               {{ created.professional.specialty?.name ?? specialtyName }}
             </dd>
           </div>
           <div>
-            <dt class="text-xs font-semibold uppercase text-gray-500">Profesional</dt>
-            <dd class="mt-1 font-semibold text-gray-900">
+            <dt class="text-xs font-semibold uppercase text-neutral-400">Profesional</dt>
+            <dd class="mt-1 font-semibold text-white">
               Dr(a). {{ created.professional.firstName }} {{ created.professional.lastName }}
             </dd>
           </div>
           <div>
-            <dt class="text-xs font-semibold uppercase text-gray-500">Fecha y hora</dt>
-            <dd class="mt-1 font-semibold text-gray-900">{{ createdDateTimeLabel }}</dd>
+            <dt class="text-xs font-semibold uppercase text-neutral-400">Fecha y hora</dt>
+            <dd class="mt-1 font-semibold text-white">{{ createdDateTimeLabel }}</dd>
           </div>
           <div class="sm:col-span-2">
-            <dt class="text-xs font-semibold uppercase text-gray-500">Motivo</dt>
-            <dd class="mt-1 text-gray-700">{{ created.reason || 'No especificado' }}</dd>
+            <dt class="text-xs font-semibold uppercase text-neutral-400">Motivo</dt>
+            <dd class="mt-1 text-neutral-200">{{ created.reason || 'No especificado' }}</dd>
           </div>
         </dl>
 
         <div class="flex flex-col sm:flex-row gap-3 pt-2">
           <RouterLink
             :to="{ name: 'patient-appointments' }"
-            class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition-colors"
+            class="inline-flex items-center justify-center rounded-xl bg-[#6A5ACD] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#7c6dd8] transition-colors"
           >
             Ver mis citas
           </RouterLink>
@@ -362,15 +362,13 @@ function errorMessage(exception: unknown, fallback: string): string {
 
     <template v-else>
       <div>
-        <h2 class="text-2xl font-bold text-gray-900">Agendar nueva cita</h2>
-        <p class="text-sm text-gray-500">
-          Selecciona la clínica, la especialidad, el profesional y el horario disponible.
-        </p>
+        <h2 class="text-xl font-bold text-white sm:text-2xl">Agendar nueva cita</h2>
+        <p class="text-sm text-neutral-400">Selecciona clínica, especialidad, profesional y horario.</p>
       </div>
 
       <div
         v-if="catalogError"
-        class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+        class="rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-sm text-rose-300"
         role="alert"
       >
         {{ catalogError }}
@@ -378,25 +376,25 @@ function errorMessage(exception: unknown, fallback: string): string {
 
       <div
         v-if="loadingCatalog"
-        class="bg-white p-8 rounded-3xl border border-gray-100 text-center text-sm text-gray-500"
+        class="bg-neutral-900 p-6 sm:p-8 rounded-3xl border border-[#6A5ACD]/20 text-center text-sm text-neutral-400"
       >
         Cargando pacientes y clínicas…
       </div>
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <div class="lg:col-span-2 space-y-5">
-          <section class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 space-y-4">
+          <section class="bg-neutral-900 rounded-3xl border border-[#6A5ACD]/20 shadow-sm p-6 space-y-4">
             <div class="flex items-start gap-3">
-              <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center flex-shrink-0">1</span>
+              <span class="w-8 h-8 rounded-full bg-[#6A5ACD]/20 text-[#B8A7FF] font-bold flex items-center justify-center flex-shrink-0">1</span>
               <div>
-                <h3 class="font-bold text-gray-900">Paciente</h3>
-                <p class="text-sm text-gray-500">Selecciona para quién será la cita.</p>
+                <h3 class="font-bold text-white">Paciente</h3>
+                <p class="text-sm text-neutral-400">Selecciona para quién será la cita.</p>
               </div>
             </div>
 
             <select
               v-model="form.patientId"
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              class="w-full px-4 py-2.5 rounded-xl border border-[#6A5ACD]/25 bg-neutral-950 text-white focus:ring-2 focus:ring-[#B8A7FF] focus:outline-none"
               :disabled="patients.length === 0"
             >
               <option value="">Selecciona un paciente</option>
@@ -405,23 +403,23 @@ function errorMessage(exception: unknown, fallback: string): string {
               </option>
             </select>
 
-            <p v-if="patients.length === 0" class="text-sm text-gray-500">
+            <p v-if="patients.length === 0" class="text-sm text-neutral-400">
               Tu cuenta no tiene pacientes vinculados.
             </p>
           </section>
 
-          <section class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 space-y-4">
+          <section class="bg-neutral-900 rounded-3xl border border-[#6A5ACD]/20 shadow-sm p-6 space-y-4">
             <div class="flex items-start gap-3">
-              <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center flex-shrink-0">2</span>
+              <span class="w-8 h-8 rounded-full bg-[#6A5ACD]/20 text-[#B8A7FF] font-bold flex items-center justify-center flex-shrink-0">2</span>
               <div>
-                <h3 class="font-bold text-gray-900">Clínica</h3>
-                <p class="text-sm text-gray-500">Elige la institución donde deseas atenderte.</p>
+                <h3 class="font-bold text-white">Clínica</h3>
+                <p class="text-sm text-neutral-400">Elige la institución donde deseas atenderte.</p>
               </div>
             </div>
 
             <select
               v-model="form.hospitalId"
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              class="w-full px-4 py-2.5 rounded-xl border border-[#6A5ACD]/25 bg-neutral-950 text-white focus:ring-2 focus:ring-[#B8A7FF] focus:outline-none"
               :disabled="hospitals.length === 0"
               @change="onHospitalChange"
             >
@@ -431,47 +429,47 @@ function errorMessage(exception: unknown, fallback: string): string {
               </option>
             </select>
 
-            <p v-if="hospitals.length === 0" class="text-sm text-gray-500">
+            <p v-if="hospitals.length === 0" class="text-sm text-neutral-400">
               No hay clínicas con profesionales disponibles registrados.
             </p>
 
             <div
               v-if="selectedHospital"
-              class="rounded-2xl bg-emerald-50 border border-emerald-100 p-4 space-y-1"
+              class="rounded-2xl bg-[#6A5ACD]/15 border border-[#6A5ACD]/20 p-4 space-y-1"
             >
               <div class="flex items-center justify-between gap-3">
-                <p class="font-bold text-gray-900">{{ selectedHospital.name }}</p>
-                <span class="text-[10px] font-bold uppercase tracking-wide text-emerald-700 bg-emerald-100 px-2 py-1 rounded-full">
+                <p class="font-bold text-white">{{ selectedHospital.name }}</p>
+                <span class="text-[10px] font-bold uppercase tracking-wide text-[#B8A7FF] bg-[#6A5ACD]/20 px-2 py-1 rounded-full">
                   {{ selectedHospital.code }}
                 </span>
               </div>
-              <p class="text-sm text-gray-600">{{ selectedHospital.address }}</p>
-              <p v-if="selectedHospital.phone" class="text-sm text-gray-600">
+              <p class="text-sm text-neutral-300">{{ selectedHospital.address }}</p>
+              <p v-if="selectedHospital.phone" class="text-sm text-neutral-300">
                 Teléfono: {{ selectedHospital.phone }}
               </p>
-              <p class="text-xs font-semibold text-emerald-700">
+              <p class="text-xs font-semibold text-[#B8A7FF]">
                 {{ selectedHospital.professionalsCount }} profesional(es) disponible(s)
               </p>
             </div>
           </section>
 
-          <section class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 space-y-4">
+          <section class="bg-neutral-900 rounded-3xl border border-[#6A5ACD]/20 shadow-sm p-6 space-y-4">
             <div class="flex items-start gap-3">
-              <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center flex-shrink-0">3</span>
+              <span class="w-8 h-8 rounded-full bg-[#6A5ACD]/20 text-[#B8A7FF] font-bold flex items-center justify-center flex-shrink-0">3</span>
               <div>
-                <h3 class="font-bold text-gray-900">Especialidad y profesional</h3>
-                <p class="text-sm text-gray-500">Selecciona el área médica y el especialista.</p>
+                <h3 class="font-bold text-white">Especialidad y profesional</h3>
+                <p class="text-sm text-neutral-400">Selecciona el área médica y el especialista.</p>
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">
+                <label class="block text-xs font-semibold text-neutral-300 uppercase mb-1">
                   Especialidad
                 </label>
                 <select
                   v-model="form.specialtyId"
-                  class="w-full px-4 py-2.5 rounded-xl border border-gray-300 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  class="w-full px-4 py-2.5 rounded-xl border border-[#6A5ACD]/25 bg-neutral-950 text-white focus:ring-2 focus:ring-[#B8A7FF] focus:outline-none"
                   :disabled="!form.hospitalId || loadingProfessionals"
                   @change="onSpecialtyChange"
                 >
@@ -483,12 +481,12 @@ function errorMessage(exception: unknown, fallback: string): string {
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">
+                <label class="block text-xs font-semibold text-neutral-300 uppercase mb-1">
                   Profesional
                 </label>
                 <select
                   v-model="form.professionalId"
-                  class="w-full px-4 py-2.5 rounded-xl border border-gray-300 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  class="w-full px-4 py-2.5 rounded-xl border border-[#6A5ACD]/25 bg-neutral-950 text-white focus:ring-2 focus:ring-[#B8A7FF] focus:outline-none"
                   :disabled="!form.specialtyId || loadingProfessionals"
                   @change="onProfessionalChange"
                 >
@@ -504,52 +502,52 @@ function errorMessage(exception: unknown, fallback: string): string {
               </div>
             </div>
 
-            <p v-if="loadingProfessionals" class="text-sm text-gray-500">
+            <p v-if="loadingProfessionals" class="text-sm text-neutral-400">
               Cargando profesionales de la clínica…
             </p>
-            <p v-else-if="professionalsError" class="text-sm text-red-600" role="alert">
+            <p v-else-if="professionalsError" class="text-sm text-rose-400" role="alert">
               {{ professionalsError }}
             </p>
             <p
               v-else-if="form.hospitalId && professionals.length === 0"
-              class="text-sm text-gray-500"
+              class="text-sm text-neutral-400"
             >
               La clínica seleccionada aún no tiene profesionales disponibles.
             </p>
           </section>
 
-          <section class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 space-y-4">
+          <section class="bg-neutral-900 rounded-3xl border border-[#6A5ACD]/20 shadow-sm p-6 space-y-4">
             <div class="flex items-start gap-3">
-              <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center flex-shrink-0">4</span>
+              <span class="w-8 h-8 rounded-full bg-[#6A5ACD]/20 text-[#B8A7FF] font-bold flex items-center justify-center flex-shrink-0">4</span>
               <div>
-                <h3 class="font-bold text-gray-900">Fecha y horario</h3>
-                <p class="text-sm text-gray-500">Consulta los turnos libres del profesional.</p>
+                <h3 class="font-bold text-white">Fecha y horario</h3>
+                <p class="text-sm text-neutral-400">Consulta los turnos libres del profesional.</p>
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">
+              <label class="block text-xs font-semibold text-neutral-300 uppercase mb-1">
                 Fecha de la cita
               </label>
               <input
                 v-model="form.date"
                 type="date"
                 :min="minDate"
-                class="w-full sm:w-64 px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                class="w-full sm:w-64 px-4 py-2.5 rounded-xl border border-[#6A5ACD]/25 bg-neutral-950 text-white focus:ring-2 focus:ring-[#B8A7FF] focus:outline-none"
                 :disabled="!form.professionalId"
                 @change="onDateChange"
               />
             </div>
 
-            <p v-if="loadingSlots" class="text-sm text-gray-500">
+            <p v-if="loadingSlots" class="text-sm text-neutral-400">
               Consultando horarios disponibles…
             </p>
-            <p v-else-if="slotsError" class="text-sm text-red-600" role="alert">
+            <p v-else-if="slotsError" class="text-sm text-rose-400" role="alert">
               {{ slotsError }}
             </p>
             <p
               v-else-if="form.professionalId && form.date && slots.length === 0"
-              class="text-sm text-gray-500"
+              class="text-sm text-neutral-400"
             >
               No hay horarios disponibles para esta fecha. Prueba con otro día.
             </p>
@@ -562,8 +560,8 @@ function errorMessage(exception: unknown, fallback: string): string {
                 :class="[
                   'py-2.5 px-3 rounded-xl text-sm font-semibold border transition-all',
                   form.startsAt === slot.startsAt
-                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                    : 'bg-white text-gray-700 border-gray-200 hover:border-emerald-500',
+                    ? 'bg-[#6A5ACD] text-white border-[#6A5ACD] shadow-sm'
+                    : 'bg-neutral-900 text-neutral-200 border-[#6A5ACD]/25 hover:border-[#B8A7FF]',
                 ]"
                 @click="form.startsAt = slot.startsAt"
               >
@@ -571,17 +569,17 @@ function errorMessage(exception: unknown, fallback: string): string {
               </button>
             </div>
 
-            <p v-if="selectedSlot" class="text-xs text-gray-500">
+            <p v-if="selectedSlot" class="text-xs text-neutral-400">
               Turno seleccionado: {{ selectedDateTimeLabel }} (hora de Nicaragua).
             </p>
           </section>
 
-          <section class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 space-y-4">
+          <section class="bg-neutral-900 rounded-3xl border border-[#6A5ACD]/20 shadow-sm p-6 space-y-4">
             <div class="flex items-start gap-3">
-              <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center flex-shrink-0">5</span>
+              <span class="w-8 h-8 rounded-full bg-[#6A5ACD]/20 text-[#B8A7FF] font-bold flex items-center justify-center flex-shrink-0">5</span>
               <div>
-                <h3 class="font-bold text-gray-900">Motivo de consulta</h3>
-                <p class="text-sm text-gray-500">Opcional. Ayuda al profesional a prepararse.</p>
+                <h3 class="font-bold text-white">Motivo de consulta</h3>
+                <p class="text-sm text-neutral-400">Opcional. Ayuda al profesional a prepararse.</p>
               </div>
             </div>
 
@@ -590,60 +588,60 @@ function errorMessage(exception: unknown, fallback: string): string {
               rows="3"
               maxlength="500"
               placeholder="Ej. Dolor de cabeza recurrente"
-              class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              class="w-full px-4 py-2.5 rounded-xl border border-[#6A5ACD]/25 bg-neutral-950 text-white focus:ring-2 focus:ring-[#B8A7FF] focus:outline-none"
             />
-            <p class="text-xs text-gray-400 text-right">{{ form.reason.length }}/500</p>
+            <p class="text-xs text-neutral-500 text-right">{{ form.reason.length }}/500</p>
           </section>
         </div>
 
         <aside class="lg:sticky lg:top-24">
-          <div class="bg-gray-900 text-white rounded-3xl p-6 space-y-5 shadow-xl">
+          <div class="rounded-3xl border border-[#6A5ACD]/20 bg-neutral-900 p-6 space-y-5 text-white shadow-xl">
             <div>
-              <p class="text-xs font-semibold uppercase tracking-widest text-emerald-300">Resumen</p>
+              <p class="text-xs font-semibold uppercase tracking-widest text-[#B8A7FF]">Resumen</p>
               <h3 class="text-lg font-bold mt-1">Tu nueva cita</h3>
             </div>
 
             <dl class="space-y-3 text-sm">
               <div>
-                <dt class="text-xs text-gray-400">Paciente</dt>
+                <dt class="text-xs text-neutral-500">Paciente</dt>
                 <dd class="font-semibold">
                   {{ selectedPatient ? patientFullName(selectedPatient) : 'Sin seleccionar' }}
                 </dd>
               </div>
               <div>
-                <dt class="text-xs text-gray-400">Clínica</dt>
+                <dt class="text-xs text-neutral-500">Clínica</dt>
                 <dd class="font-semibold">
                   {{ selectedHospital?.name ?? 'Sin seleccionar' }}
                 </dd>
               </div>
               <div>
-                <dt class="text-xs text-gray-400">Especialidad</dt>
+                <dt class="text-xs text-neutral-500">Especialidad</dt>
                 <dd class="font-semibold">
                   {{ selectedProfessional?.specialty.name ?? 'Sin seleccionar' }}
                 </dd>
               </div>
               <div>
-                <dt class="text-xs text-gray-400">Profesional</dt>
+                <dt class="text-xs text-neutral-500">Profesional</dt>
                 <dd class="font-semibold">
                   {{ selectedProfessional ? doctorName(selectedProfessional) : 'Sin seleccionar' }}
                 </dd>
               </div>
               <div>
-                <dt class="text-xs text-gray-400">Fecha y hora</dt>
+                <dt class="text-xs text-neutral-500">Fecha y hora</dt>
                 <dd class="font-semibold">{{ selectedDateTimeLabel }}</dd>
               </div>
             </dl>
 
             <p
               v-if="!canSubmit"
-              class="rounded-xl bg-white/10 px-3 py-2 text-xs text-amber-200"
+              class="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300"
             >
               Completa la clínica, el profesional y el horario para confirmar.
             </p>
 
             <p
               v-if="submitError"
-              class="rounded-xl bg-red-500/20 border border-red-400/40 px-3 py-2 text-xs text-red-100"
+              class="rounded-xl bg-rose-500/20 border border-rose-500/40 px-3 py-2 text-xs text-rose-200"
               role="alert"
             >
               {{ submitError }}

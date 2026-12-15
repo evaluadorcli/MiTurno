@@ -37,70 +37,70 @@ const view = computed(() =>
     @close="emit('close')"
   >
     <div v-if="appointment && view" class="space-y-6">
-      <section class="rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-100">
+      <section class="rounded-2xl bg-[#6A5ACD]/15 p-4 ring-1 ring-[#6A5ACD]/20">
         <div class="flex items-start gap-3">
-          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-emerald-600 shadow-sm">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-neutral-900 text-[#B8A7FF] shadow-sm">
             <IconStethoscope class="h-6 w-6" />
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
-              <h3 class="text-lg font-bold text-slate-900">{{ view.specialty }}</h3>
+              <h3 class="text-lg font-bold text-white">{{ view.specialty }}</h3>
               <AppStatusBadge :status="appointment.status" size="sm" />
             </div>
-            <p class="mt-0.5 text-sm font-medium text-emerald-800">{{ view.doctor }}</p>
+            <p class="mt-0.5 text-sm font-medium text-[#B8A7FF]">{{ view.doctor }}</p>
           </div>
         </div>
       </section>
 
       <section class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div class="rounded-xl bg-slate-50 p-3">
-          <p class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div class="rounded-xl bg-neutral-950 p-3">
+          <p class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-400">
             <IconCalendarOutline class="h-4 w-4" />
             Fecha
           </p>
-          <p class="mt-1 text-sm font-semibold text-slate-900">
+          <p class="mt-1 text-sm font-semibold text-white">
             {{ formatAppointmentDate(appointment.startsAt) }}
           </p>
         </div>
-        <div class="rounded-xl bg-slate-50 p-3">
-          <p class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div class="rounded-xl bg-neutral-950 p-3">
+          <p class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-400">
             <IconClockOutline class="h-4 w-4" />
             Hora
           </p>
-          <p class="mt-1 text-sm font-semibold text-slate-900">
+          <p class="mt-1 text-sm font-semibold text-white">
             {{ formatAppointmentTime(appointment.startsAt) }}
           </p>
         </div>
-        <div class="rounded-xl bg-slate-50 p-3 sm:col-span-2">
-          <p class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div class="rounded-xl bg-neutral-950 p-3 sm:col-span-2">
+          <p class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-400">
             <IconMapMarkerOutline class="h-4 w-4" />
             Clínica
           </p>
-          <p class="mt-1 text-sm font-semibold text-slate-900">{{ view.clinic }}</p>
+          <p class="mt-1 text-sm font-semibold text-white">{{ view.clinic }}</p>
         </div>
       </section>
 
-      <section v-if="appointment.reason" class="rounded-xl border border-slate-200 p-4">
-        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+      <section v-if="appointment.reason" class="rounded-xl border border-[#6A5ACD]/20 p-4">
+        <p class="text-xs font-semibold uppercase tracking-wide text-neutral-400">
           Motivo de la consulta
         </p>
-        <p class="mt-1 text-sm leading-relaxed text-slate-700">{{ appointment.reason }}</p>
+        <p class="mt-1 text-sm leading-relaxed text-neutral-200">{{ appointment.reason }}</p>
       </section>
 
       <section
         v-if="appointment.cancellationReason"
-        class="rounded-xl border border-rose-200 bg-rose-50 p-4"
+        class="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4"
       >
-        <p class="text-xs font-semibold uppercase tracking-wide text-rose-600">
+        <p class="text-xs font-semibold uppercase tracking-wide text-rose-400">
           Motivo de cancelación
         </p>
-        <p class="mt-1 text-sm leading-relaxed text-rose-800">
+        <p class="mt-1 text-sm leading-relaxed text-rose-300">
           {{ appointment.cancellationReason }}
         </p>
       </section>
 
       <section>
-        <h3 class="mb-3 text-sm font-bold text-slate-900">Actividad de la cita</h3>
+        <h3 class="mb-3 text-sm font-bold text-white">Actividad de la cita</h3>
         <AppTimeline :entries="appointment.history ?? []" />
       </section>
     </div>

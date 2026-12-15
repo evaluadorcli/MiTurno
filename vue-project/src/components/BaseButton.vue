@@ -33,16 +33,16 @@ const props = defineProps({
 const variantClasses = computed(() => {
   switch (props.variant) {
     case 'secondary':
-      return 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 active:bg-emerald-300 focus:ring-emerald-400'
+      return 'bg-[#6A5ACD]/15 text-[#B8A7FF] hover:bg-[#6A5ACD]/25 active:bg-[#6A5ACD]/30 focus:ring-[#B8A7FF]'
     case 'outline':
-      return 'border-2 border-emerald-600 text-emerald-600 hover:bg-emerald-50 active:bg-emerald-100 focus:ring-emerald-500'
+      return 'border border-[#6A5ACD]/50 text-[#B8A7FF] hover:bg-[#6A5ACD]/10 active:bg-[#6A5ACD]/15 focus:ring-[#B8A7FF]'
     case 'white':
-      return 'bg-white text-gray-900 hover:bg-gray-100 active:bg-gray-200 shadow-md focus:ring-emerald-400'
+      return 'bg-white text-neutral-900 hover:bg-neutral-200 active:bg-neutral-300 shadow-md focus:ring-white'
     case 'dark':
-      return 'bg-gray-900 text-white hover:bg-gray-800 active:bg-black focus:ring-gray-700'
+      return 'border border-[#6A5ACD]/30 bg-neutral-900 text-white hover:bg-neutral-800 active:bg-neutral-950 focus:ring-[#B8A7FF]'
     case 'primary':
     default:
-      return 'bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-800 shadow-sm focus:ring-emerald-500'
+      return 'bg-[#6A5ACD] text-white hover:bg-[#7c6dd8] active:bg-[#5a4bb8] shadow-sm focus:ring-[#B8A7FF]'
   }
 })
 
@@ -64,7 +64,7 @@ const sizeClasses = computed(() => {
     :type="type"
     :disabled="disabled"
     :class="[
-      'inline-flex items-center justify-center rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer',
+      'inline-flex cursor-pointer items-center justify-center rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-neutral-950 disabled:cursor-not-allowed disabled:opacity-50',
       variantClasses,
       sizeClasses,
       block ? 'w-full' : ''

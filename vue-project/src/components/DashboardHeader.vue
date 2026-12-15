@@ -24,53 +24,73 @@ const showUserMenu = ref(false)
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gray-100 px-6 py-4 flex items-center justify-between shadow-xs">
-    <div class="flex items-center space-x-4">
-      <button @click="$emit('toggle-mobile')" class="lg:hidden text-gray-600 hover:text-gray-900 focus:outline-none">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+  <header class="sticky top-0 z-30 flex items-center justify-between border-b border-[#6A5ACD]/20 bg-neutral-950/90 px-5 py-4 backdrop-blur-md sm:px-6">
+    <div class="flex items-center gap-4">
+      <button
+        class="text-neutral-400 hover:text-white focus:outline-none lg:hidden"
+        aria-label="Abrir menú"
+        @click="$emit('toggle-mobile')"
+      >
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
       <div>
-        <h1 class="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">
+        <h1 class="text-xl font-bold tracking-tight text-white sm:text-2xl">
           Hola, {{ userName }}
-          <IconHandWave class="inline-block h-6 w-6 text-amber-500 align-text-bottom" />
+          <IconHandWave class="inline-block h-6 w-6 align-text-bottom text-amber-400" />
         </h1>
-        <p class="text-xs sm:text-sm text-gray-500">Bienvenido a tu panel personal de salud</p>
+        <p class="text-xs text-neutral-400 sm:text-sm">Bienvenido a tu panel personal de salud</p>
       </div>
     </div>
 
-    <!-- Right Side Actions -->
-    <div class="flex items-center space-x-4 relative">
+    <div class="relative flex items-center gap-3 sm:gap-4">
       <RouterLink
         :to="{ name: 'patient-book-appointment' }"
-        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors shadow-sm"
+        class="inline-flex items-center gap-1.5 rounded-xl bg-[#6A5ACD] px-3.5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#7c6dd8]"
       >
         <IconPlus class="h-4 w-4" />
         <span class="hidden sm:inline">Agendar cita</span>
       </RouterLink>
 
-      <!-- User Profile Dropdown -->
       <div class="relative">
-        <button 
+        <button
+          class="flex items-center gap-3 rounded-xl p-1.5 transition-colors hover:bg-neutral-800"
           @click="showUserMenu = !showUserMenu"
-          class="flex items-center space-x-3 p-1.5 rounded-xl hover:bg-gray-50 transition-colors"
         >
-          <div class="w-10 h-10 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm">
+          <div class="flex h-10 w-10 items-center justify-center rounded-full bg-[#6A5ACD] font-bold text-white">
             {{ userInitials }}
           </div>
-          <span class="hidden sm:inline font-semibold text-sm text-gray-700">{{ userName }}</span>
+          <span class="hidden text-sm font-semibold text-neutral-200 sm:inline">{{ userName }}</span>
         </button>
 
-        <div v-if="showUserMenu" class="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50">
-          <div class="px-4 py-2 border-b border-gray-100">
-            <p class="text-sm font-bold text-gray-900">{{ userName }}</p>
-            <p class="text-xs text-gray-500">{{ roleLabel }}</p>
+        <div
+          v-if="showUserMenu"
+          class="absolute right-0 z-50 mt-2 w-56 rounded-2xl border border-[#6A5ACD]/25 bg-neutral-900 py-2 shadow-xl shadow-black/50"
+        >
+          <div class="border-b border-[#6A5ACD]/20 px-4 py-2">
+            <p class="text-sm font-bold text-white">{{ userName }}</p>
+            <p class="text-xs text-neutral-400">{{ roleLabel }}</p>
           </div>
-          <button @click="$emit('navigate', 'profile'); showUserMenu = false" class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Mi Perfil</button>
-          <button @click="$emit('navigate', 'settings'); showUserMenu = false" class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Configuración</button>
-          <div class="border-t border-gray-100 my-1"></div>
-          <button @click="$emit('logout')" class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">Cerrar sesión</button>
+          <button
+            class="block w-full px-4 py-2 text-left text-sm text-neutral-300 hover:bg-neutral-800 hover:text-white"
+            @click="$emit('navigate', 'profile'); showUserMenu = false"
+          >
+            Mi perfil
+          </button>
+          <button
+            class="block w-full px-4 py-2 text-left text-sm text-neutral-300 hover:bg-neutral-800 hover:text-white"
+            @click="$emit('navigate', 'settings'); showUserMenu = false"
+          >
+            Configuración
+          </button>
+          <div class="my-1 border-t border-[#6A5ACD]/20"></div>
+          <button
+            class="block w-full px-4 py-2 text-left text-sm text-rose-400 hover:bg-rose-500/10"
+            @click="$emit('logout')"
+          >
+            Cerrar sesión
+          </button>
         </div>
       </div>
     </div>

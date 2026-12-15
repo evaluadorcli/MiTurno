@@ -16,23 +16,23 @@ const styles = computed(() => {
   switch (props.tone) {
     case 'success':
       return {
-        wrapper: 'border-emerald-200 bg-emerald-50 text-emerald-900',
+        wrapper: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
         icon: IconCheckCircleOutline,
       }
     case 'warning':
       return {
-        wrapper: 'border-amber-200 bg-amber-50 text-amber-900',
+        wrapper: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
         icon: IconAlertCircleOutline,
       }
     case 'danger':
       return {
-        wrapper: 'border-rose-200 bg-rose-50 text-rose-900',
+        wrapper: 'border-rose-500/30 bg-rose-500/10 text-rose-300',
         icon: IconAlertCircleOutline,
       }
     case 'info':
     default:
       return {
-        wrapper: 'border-sky-200 bg-sky-50 text-sky-900',
+        wrapper: 'border-[#6A5ACD]/40 bg-[#6A5ACD]/10 text-[#E6E1FF]',
         icon: IconInformationOutline,
       }
   }

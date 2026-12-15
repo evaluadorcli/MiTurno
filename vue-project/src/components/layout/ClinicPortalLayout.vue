@@ -219,7 +219,7 @@ async function handleLogout(): Promise<void> {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50 flex font-sans">
+  <div class="flex min-h-screen bg-neutral-950 font-sans">
     <ClinicSidebar
       :current-view="currentSection"
       :is-mobile-open="isMobileOpen"
@@ -242,17 +242,17 @@ async function handleLogout(): Promise<void> {
         @logout="handleLogout"
       />
 
-      <main class="flex-1 p-4 sm:p-6 lg:p-8">
+      <main class="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
         <div
           v-if="loading"
-          class="mb-4 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-700"
+          class="mb-4 rounded-xl border border-[#6A5ACD]/30 bg-[#6A5ACD]/10 px-4 py-3 text-sm font-medium text-[#B8A7FF]"
           role="status"
         >
           Cargando citas de la institución…
         </div>
         <div
           v-else-if="error"
-          class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+          class="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-300"
           role="alert"
         >
           {{ error }}
@@ -262,8 +262,8 @@ async function handleLogout(): Promise<void> {
           :class="[
             'mb-4 rounded-xl border px-4 py-3 text-sm font-medium',
             noticeType === 'success'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-              : 'border-amber-200 bg-amber-50 text-amber-800',
+              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+              : 'border-amber-500/30 bg-amber-500/10 text-amber-300',
           ]"
           role="status"
         >

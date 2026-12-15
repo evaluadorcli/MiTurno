@@ -57,15 +57,15 @@ function onConfirm(): void {
     @close="emit('close')"
   >
     <div v-if="appointment" class="space-y-5">
-      <div class="rounded-2xl bg-rose-50 p-4 ring-1 ring-rose-100">
-        <h4 class="font-bold text-slate-900">
+      <div class="rounded-2xl bg-rose-500/10 p-4 ring-1 ring-rose-500/30">
+        <h4 class="font-bold text-white">
           {{ appointment.professional.specialty?.name ?? 'Consulta médica' }}
         </h4>
-        <p class="text-xs font-medium text-rose-700">
+        <p class="text-xs font-medium text-rose-300">
           Dr(a). {{ appointment.professional.firstName }}
           {{ appointment.professional.lastName }} · {{ appointment.hospital.name }}
         </p>
-        <p class="mt-1 text-xs text-slate-500">
+        <p class="mt-1 text-xs text-neutral-400">
           {{ formatAppointmentDate(appointment.startsAt) }} a las
           {{ formatAppointmentTime(appointment.startsAt) }}
         </p>

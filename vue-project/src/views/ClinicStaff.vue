@@ -68,15 +68,15 @@ function handleSaved(): void {
   <div class="space-y-6 pb-12">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h2 class="text-2xl font-bold text-gray-900">Médicos y Personal Clínico</h2>
-        <p class="text-sm text-gray-500">
+        <h2 class="text-xl font-bold text-white sm:text-2xl">Médicos y Personal Clínico</h2>
+        <p class="text-sm text-neutral-400">
           {{ activeCount }} profesionales activos en la institución.
         </p>
       </div>
       <button
         v-if="props.canManage"
         type="button"
-        class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-xl"
+        class="w-full rounded-xl bg-[#6A5ACD] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7c6dd8] sm:w-auto"
         @click="openCreate"
       >
         + Nuevo profesional
@@ -85,7 +85,7 @@ function handleSaved(): void {
 
     <div
       v-if="error"
-      class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+      class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-300"
       role="alert"
     >
       {{ error }}
@@ -93,72 +93,72 @@ function handleSaved(): void {
 
     <div
       v-if="notice"
-      class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
+      class="rounded-xl border border-[#6A5ACD]/30 bg-[#6A5ACD]/15 px-4 py-3 text-sm font-medium text-[#B8A7FF]"
       role="status"
     >
       {{ notice }}
     </div>
 
-    <div v-if="loading" class="bg-white p-8 rounded-3xl border border-gray-100 text-center text-sm text-gray-500">
+    <div v-if="loading" class="bg-neutral-900 p-6 sm:p-8 rounded-3xl border border-[#6A5ACD]/20 text-center text-sm text-neutral-400">
       Cargando profesionales…
     </div>
 
     <div
       v-else-if="professionals.length === 0"
-      class="bg-white p-8 rounded-3xl border border-gray-100 text-center text-sm text-gray-500"
+      class="bg-neutral-900 p-6 sm:p-8 rounded-3xl border border-[#6A5ACD]/20 text-center text-sm text-neutral-400"
     >
       Aún no hay profesionales registrados en la institución.
     </div>
 
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 sm:gap-6">
       <div
         v-for="professional in professionals"
         :key="professional.id"
-        class="bg-white rounded-3xl p-6 shadow-xs border border-gray-100 flex flex-col justify-between space-y-4"
+        class="bg-neutral-900 rounded-3xl p-6 shadow-xs border border-[#6A5ACD]/20 flex flex-col justify-between space-y-4"
       >
         <div class="flex items-start justify-between">
           <div class="flex items-center space-x-4">
-            <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-base">
+            <div class="w-12 h-12 rounded-2xl bg-[#6A5ACD]/20 text-[#B8A7FF] font-bold flex items-center justify-center text-base">
               {{ professional.firstName.slice(0, 1) }}{{ professional.lastName.slice(0, 1) }}
             </div>
             <div>
-              <h3 class="font-bold text-gray-900 text-base">
+              <h3 class="font-bold text-white text-base">
                 Dr(a). {{ professionalFullName(professional) }}
               </h3>
-              <p class="text-xs text-blue-600 font-semibold">{{ professional.specialty.name }}</p>
+              <p class="text-xs text-[#B8A7FF] font-semibold">{{ professional.specialty.name }}</p>
             </div>
           </div>
           <span
             :class="[
               'text-[10px] font-bold px-2.5 py-1 rounded-full uppercase',
               professional.isActive && professional.user.isActive
-                ? 'bg-emerald-100 text-emerald-700'
-                : 'bg-gray-200 text-gray-600',
+                ? 'bg-[#6A5ACD]/20 text-[#B8A7FF]'
+                : 'bg-neutral-800 text-neutral-300',
             ]"
           >
             {{ professional.isActive && professional.user.isActive ? 'Activo' : 'Inactivo' }}
           </span>
         </div>
 
-        <div class="bg-gray-50 rounded-2xl p-4 text-xs space-y-2 text-gray-600">
+        <div class="bg-neutral-950 rounded-2xl p-4 text-xs space-y-2 text-neutral-300">
           <div class="flex justify-between">
             <span>Licencia:</span>
-            <span class="font-bold text-gray-900">{{ professional.licenseNumber }}</span>
+            <span class="font-bold text-white">{{ professional.licenseNumber }}</span>
           </div>
           <div class="flex justify-between">
             <span>Usuario:</span>
-            <span class="font-bold text-gray-900">{{ professional.user.username }}</span>
+            <span class="font-bold text-white">{{ professional.user.username }}</span>
           </div>
           <div class="flex justify-between">
             <span>Correo:</span>
-            <span class="font-bold text-gray-900">{{ professional.user.email ?? '—' }}</span>
+            <span class="font-bold text-white">{{ professional.user.email ?? '—' }}</span>
           </div>
         </div>
 
         <button
           v-if="props.canManage"
           type="button"
-          class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold py-2.5 rounded-xl text-xs transition-colors"
+          class="w-full bg-[#6A5ACD]/15 hover:bg-[#6A5ACD]/20 text-[#B8A7FF] font-semibold py-2.5 rounded-xl text-xs transition-colors"
           @click="openEdit(professional)"
         >
           Editar profesional

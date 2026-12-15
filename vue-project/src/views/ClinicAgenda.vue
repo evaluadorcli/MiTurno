@@ -28,55 +28,54 @@ const dayAppointments = computed(() =>
   <div class="space-y-6 pb-12">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h2 class="text-2xl font-bold text-gray-900">Agenda Médica</h2>
-        <p class="text-sm text-gray-500">Citas de la institución para el día seleccionado.</p>
+        <h2 class="text-xl font-bold text-white sm:text-2xl">Agenda Médica</h2>
       </div>
 
-      <div class="flex items-center space-x-3">
+      <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:space-x-3">
         <input
           type="date"
           v-model="selectedDate"
-          class="px-3 py-1.5 bg-white border border-gray-200 rounded-xl text-sm font-medium"
+          class="w-full rounded-xl border border-[#6A5ACD]/25 bg-neutral-900 px-3 py-2 text-sm font-medium sm:w-auto"
         />
         <button
           v-if="canCreate"
           @click="$emit('new-appointment')"
-          class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-xl"
+          class="w-full rounded-xl bg-[#6A5ACD] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7c6dd8] sm:w-auto"
         >
           + Programar Cita
         </button>
       </div>
     </div>
 
-    <div class="bg-white rounded-3xl shadow-xs border border-gray-100 overflow-hidden">
-      <div class="px-6 py-4 border-b border-gray-100">
-        <h3 class="font-bold text-gray-900">Agenda del día - {{ selectedDate }}</h3>
+    <div class="bg-neutral-900 rounded-3xl shadow-xs border border-[#6A5ACD]/20 overflow-hidden">
+      <div class="border-b border-[#6A5ACD]/20 px-4 py-4 sm:px-6">
+        <h3 class="font-bold text-white">Agenda del día - {{ selectedDate }}</h3>
       </div>
 
-      <div v-if="dayAppointments.length === 0" class="px-6 py-12 text-center text-sm text-gray-500">
+      <div v-if="dayAppointments.length === 0" class="px-4 py-10 text-center text-sm text-neutral-400 sm:px-6 sm:py-12">
         No hay citas registradas para esta fecha.
       </div>
 
-      <ul v-else class="divide-y divide-gray-100">
+      <ul v-else class="divide-y divide-white/10">
         <li
           v-for="app in dayAppointments"
           :key="app.id"
-          class="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          class="flex flex-col justify-between gap-3 px-4 py-4 sm:flex-row sm:items-center sm:px-6"
         >
           <div class="flex items-center space-x-4">
-            <span class="text-sm font-bold text-gray-900 w-20">{{ app.time }}</span>
+            <span class="w-16 text-sm font-bold text-white sm:w-20">{{ app.time }}</span>
             <div>
-              <p class="text-sm font-semibold text-gray-900">{{ app.patientName }}</p>
-              <p class="text-xs text-gray-500">{{ app.doctor }} · {{ app.specialty }}</p>
+              <p class="text-sm font-semibold text-white">{{ app.patientName }}</p>
+              <p class="text-xs text-neutral-400">{{ app.doctor }} · {{ app.specialty }}</p>
             </div>
           </div>
-          <div class="flex items-center space-x-3">
-            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-blue-100 text-blue-700">
+          <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:space-x-3">
+            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#6A5ACD]/20 text-[#B8A7FF]">
               {{ app.status }}
             </span>
             <button
               @click="$emit('view-appointment', app)"
-              class="text-blue-600 hover:text-blue-800 font-semibold text-xs bg-blue-50 px-3 py-1.5 rounded-lg transition-colors"
+              class="text-[#B8A7FF] hover:text-[#E6E1FF] font-semibold text-xs bg-[#6A5ACD]/15 px-3 py-1.5 rounded-lg transition-colors"
             >
               Ver
             </button>

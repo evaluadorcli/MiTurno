@@ -107,31 +107,31 @@ async function onCancel(reason: string): Promise<void> {
 </script>
 
 <template>
-  <div class="space-y-8 pb-12">
+  <div class="space-y-6 pb-12">
     <div
       v-if="error"
-      class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+      class="rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-sm text-rose-300"
       role="alert"
     >
       {{ error }}
     </div>
 
-    <div v-if="loading" class="bg-white p-8 rounded-3xl border border-gray-100 text-center text-sm text-gray-500">
+    <div v-if="loading" class="bg-neutral-900 p-6 sm:p-8 rounded-3xl border border-[#6A5ACD]/20 text-center text-sm text-neutral-400">
       Cargando tus citas…
     </div>
 
     <template v-else>
       <section>
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-bold text-gray-900">Próxima cita</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg font-bold text-white">Próxima cita</h2>
           <div class="flex items-center gap-4">
             <RouterLink
               :to="{ name: 'patient-book-appointment' }"
-              class="text-xs font-semibold text-emerald-600 hover:underline"
+              class="text-xs font-semibold text-[#B8A7FF] hover:underline"
             >
               + Agendar cita
             </RouterLink>
-            <RouterLink to="/portal/paciente/citas" class="text-xs font-semibold text-emerald-600 hover:underline">
+            <RouterLink to="/portal/paciente/citas" class="text-xs font-semibold text-[#B8A7FF] hover:underline">
               Ver todas
             </RouterLink>
           </div>
@@ -144,14 +144,14 @@ async function onCancel(reason: string): Promise<void> {
           @reschedule="openReschedule"
           @cancel="openCancel"
         />
-        <div v-else class="bg-white p-8 rounded-3xl border border-gray-100 text-center">
-          <p class="text-gray-500">No tienes citas próximas programadas.</p>
+        <div v-else class="bg-neutral-900 p-6 sm:p-8 rounded-3xl border border-[#6A5ACD]/20 text-center">
+          <p class="text-neutral-400">No tienes citas próximas.</p>
         </div>
       </section>
 
       <section>
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-bold text-gray-900">Mis próximas citas</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg font-bold text-white">Mis próximas citas</h2>
         </div>
 
         <div class="space-y-4">
@@ -164,17 +164,17 @@ async function onCancel(reason: string): Promise<void> {
           />
           <p
             v-if="upcomingViews.length === 0"
-            class="text-sm text-gray-500 bg-white p-6 rounded-2xl border border-gray-100 text-center"
+            class="text-sm text-neutral-400 bg-neutral-900 p-6 rounded-2xl border border-[#6A5ACD]/20 text-center"
           >
-            No hay más citas próximas registradas.
+            No hay más citas próximas.
           </p>
         </div>
       </section>
 
       <section>
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-bold text-gray-900">Citas anteriores</h2>
-          <RouterLink to="/portal/paciente/historial" class="text-xs font-semibold text-emerald-600 hover:underline">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg font-bold text-white">Citas anteriores</h2>
+          <RouterLink to="/portal/paciente/historial" class="text-xs font-semibold text-[#B8A7FF] hover:underline">
             Ver historial completo
           </RouterLink>
         </div>
@@ -189,9 +189,9 @@ async function onCancel(reason: string): Promise<void> {
           />
           <p
             v-if="pastViews.length === 0"
-            class="text-sm text-gray-500 bg-white p-6 rounded-2xl border border-gray-100 text-center"
+            class="text-sm text-neutral-400 bg-neutral-900 p-6 rounded-2xl border border-[#6A5ACD]/20 text-center"
           >
-            Aún no tienes citas anteriores registradas.
+            Aún no hay citas anteriores.
           </p>
         </div>
       </section>

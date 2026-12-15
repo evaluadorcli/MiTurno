@@ -31,63 +31,58 @@ const lastLogin = computed(() => {
 <template>
   <div class="space-y-6 pb-12 max-w-4xl">
     <div>
-      <h2 class="text-2xl font-bold text-gray-900">Configuración de la Cuenta</h2>
-      <p class="text-sm text-gray-500">
-        Información real de tu cuenta. Las preferencias de notificaciones y seguridad se gestionan
-        desde la clínica.
-      </p>
+      <h2 class="text-xl font-bold text-white sm:text-2xl">Configuración de la Cuenta</h2>
     </div>
 
-    <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-100 space-y-5">
+    <div class="bg-neutral-900 p-5 sm:p-8 rounded-3xl shadow-sm border border-[#6A5ACD]/20 space-y-4 sm:space-y-5">
       <div class="flex items-center gap-3">
-        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+        <div class="w-12 h-12 rounded-2xl bg-[#6A5ACD]/15 text-[#B8A7FF] flex items-center justify-center">
           <IconAccountCircleOutline class="h-7 w-7" />
         </div>
         <div>
-          <h3 class="text-lg font-bold text-gray-900">{{ displayName }}</h3>
-          <p class="text-xs text-gray-500">{{ displayRole }}</p>
+          <h3 class="text-lg font-bold text-white">{{ displayName }}</h3>
+          <p class="text-xs text-neutral-400">{{ displayRole }}</p>
         </div>
       </div>
 
-      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="rounded-2xl bg-gray-50 p-4">
-          <dt class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase">
+      <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+        <div class="rounded-2xl bg-neutral-950 p-4">
+          <dt class="flex items-center gap-2 text-xs font-semibold text-neutral-400 uppercase">
             <IconEmailOutline class="h-4 w-4" />
             Correo electrónico
           </dt>
-          <dd class="mt-1 text-sm font-semibold text-gray-900 break-all">{{ displayEmail }}</dd>
+          <dd class="mt-1 text-sm font-semibold text-white break-all">{{ displayEmail }}</dd>
         </div>
-        <div class="rounded-2xl bg-gray-50 p-4">
-          <dt class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase">
+        <div class="rounded-2xl bg-neutral-950 p-4">
+          <dt class="flex items-center gap-2 text-xs font-semibold text-neutral-400 uppercase">
             <IconShieldAccountOutline class="h-4 w-4" />
             Rol de acceso
           </dt>
-          <dd class="mt-1 text-sm font-semibold text-gray-900">{{ displayRole }}</dd>
+          <dd class="mt-1 text-sm font-semibold text-white">{{ displayRole }}</dd>
         </div>
-        <div class="rounded-2xl bg-gray-50 p-4">
-          <dt class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase">
+        <div class="rounded-2xl bg-neutral-950 p-4">
+          <dt class="flex items-center gap-2 text-xs font-semibold text-neutral-400 uppercase">
             <IconHospitalBuilding class="h-4 w-4" />
             Clínica
           </dt>
-          <dd class="mt-1 text-sm font-semibold text-gray-900">{{ displayHospital }}</dd>
+          <dd class="mt-1 text-sm font-semibold text-white">{{ displayHospital }}</dd>
         </div>
-        <div class="rounded-2xl bg-gray-50 p-4">
-          <dt class="text-xs font-semibold text-gray-500 uppercase">Último acceso</dt>
-          <dd class="mt-1 text-sm font-semibold text-gray-900">{{ lastLogin }}</dd>
+        <div class="rounded-2xl bg-neutral-950 p-4">
+          <dt class="text-xs font-semibold text-neutral-400 uppercase">Último acceso</dt>
+          <dd class="mt-1 text-sm font-semibold text-white">{{ lastLogin }}</dd>
         </div>
       </dl>
 
-      <div class="flex items-start gap-3 rounded-2xl border border-blue-100 bg-blue-50 p-4">
-        <IconInformationOutline class="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
-        <p class="text-sm text-blue-800">
-          Las preferencias de notificaciones, seguridad y privacidad todavía no se administran
-          desde este portal. Para actualizar tus datos personales, visita tu perfil.
+      <div class="flex items-start gap-3 rounded-2xl border border-[#6A5ACD]/20 bg-[#6A5ACD]/15 p-4">
+        <IconInformationOutline class="h-5 w-5 text-[#B8A7FF] shrink-0 mt-0.5" />
+        <p class="text-sm text-[#B8A7FF]">
+          Notificaciones, seguridad y privacidad se gestionan desde la clínica.
         </p>
       </div>
 
       <RouterLink
         to="/portal/paciente/perfil"
-        class="inline-flex items-center rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 transition-colors"
+        class="inline-flex w-full items-center justify-center rounded-xl bg-[#6A5ACD] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#7c6dd8] sm:w-auto"
       >
         Ir a mi perfil
       </RouterLink>

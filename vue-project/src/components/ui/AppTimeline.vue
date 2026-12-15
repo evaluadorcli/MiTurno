@@ -95,7 +95,7 @@ const items = computed<TimelineItem[]>(() =>
             : 'Reprogramación',
           description: parseReschedule(entry.comment),
           icon: IconCalendarClock,
-          tone: 'text-amber-600',
+          tone: 'text-amber-400',
         }
       }
 
@@ -123,28 +123,28 @@ const items = computed<TimelineItem[]>(() =>
     >
       <div class="flex flex-col items-center">
         <div
-          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-slate-200"
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-950 ring-1 ring-[#6A5ACD]/30"
         >
           <component :is="item.icon" class="h-5 w-5" :class="item.tone" />
         </div>
         <div
           v-if="index < items.length - 1"
-          class="mt-1 w-px flex-1 bg-slate-200"
+          class="mt-1 w-px flex-1 bg-white/10"
           aria-hidden="true"
         />
       </div>
 
       <div class="min-w-0 flex-1 pt-0.5">
         <div class="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between">
-          <p class="text-sm font-semibold text-slate-900">{{ item.title }}</p>
-          <p class="text-xs text-slate-500">
+          <p class="text-sm font-semibold text-white">{{ item.title }}</p>
+          <p class="text-xs text-neutral-500">
             {{ formatAppointmentDateTime(item.entry.changedAt) }}
           </p>
         </div>
-        <p v-if="item.description" class="mt-0.5 text-xs leading-relaxed text-slate-500">
+        <p v-if="item.description" class="mt-0.5 text-xs leading-relaxed text-neutral-400">
           {{ item.description }}
         </p>
-        <p class="mt-1 text-[11px] font-medium text-slate-400">
+        <p class="mt-1 text-[11px] font-medium text-neutral-500">
           {{ item.entry.changedBy.username }}
           · {{ roleLabel(item.entry.changedBy.role.name) }}
         </p>
@@ -152,7 +152,7 @@ const items = computed<TimelineItem[]>(() =>
     </article>
   </div>
 
-  <p v-else class="text-sm text-slate-500">
+  <p v-else class="text-sm text-neutral-400">
     Aún no hay actividad registrada para esta cita.
   </p>
 </template>

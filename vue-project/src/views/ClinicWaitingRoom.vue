@@ -57,7 +57,7 @@ const stages = computed(() => [
     description: 'Pacientes con cita hoy que aún no confirman su llegada.',
     items: pending.value,
     icon: IconAccountClock,
-    tone: 'text-amber-600',
+    tone: 'text-amber-400',
     empty: 'No hay pacientes pendientes de llegada.',
   },
   {
@@ -66,7 +66,7 @@ const stages = computed(() => [
     description: 'Llegada confirmada. Ordena la atención según el tiempo de espera.',
     items: waiting.value,
     icon: IconSeatOutline,
-    tone: 'text-sky-600',
+    tone: 'text-sky-400',
     empty: 'Nadie está esperando en este momento.',
   },
   {
@@ -75,7 +75,7 @@ const stages = computed(() => [
     description: 'Consultas que están siendo atendidas por el profesional.',
     items: inProgress.value,
     icon: IconStethoscope,
-    tone: 'text-violet-600',
+    tone: 'text-violet-300',
     empty: 'No hay consultas en curso.',
   },
 ])
@@ -121,44 +121,44 @@ function changeStatus(appointment: ClinicAppointmentRow, status: AppointmentStat
     <AppPageHeader
       eyebrow="Recepción"
       title="Sala de espera"
-      description="Confirma llegadas, ordena la espera y da seguimiento a las consultas del día."
+      description="Confirma llegadas y da seguimiento a las consultas del día."
     />
 
     <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <div class="app-card p-4">
-        <div class="flex items-center justify-between text-slate-500">
+        <div class="flex items-center justify-between text-neutral-400">
           <span class="text-xs font-semibold uppercase tracking-wide">Citas de hoy</span>
           <IconCalendarToday class="h-5 w-5" />
         </div>
-        <p class="mt-2 text-2xl font-black text-slate-900">{{ appointments.length }}</p>
+        <p class="mt-2 text-2xl font-black text-white">{{ appointments.length }}</p>
       </div>
       <div class="app-card p-4">
-        <div class="flex items-center justify-between text-slate-500">
+        <div class="flex items-center justify-between text-neutral-400">
           <span class="text-xs font-semibold uppercase tracking-wide">Por llegar</span>
-          <IconAccountClock class="h-5 w-5 text-amber-500" />
+          <IconAccountClock class="h-5 w-5 text-amber-400" />
         </div>
-        <p class="mt-2 text-2xl font-black text-amber-600">{{ pending.length }}</p>
+        <p class="mt-2 text-2xl font-black text-amber-400">{{ pending.length }}</p>
       </div>
       <div class="app-card p-4">
-        <div class="flex items-center justify-between text-slate-500">
+        <div class="flex items-center justify-between text-neutral-400">
           <span class="text-xs font-semibold uppercase tracking-wide">En espera</span>
           <IconSeatOutline class="h-5 w-5 text-sky-500" />
         </div>
-        <p class="mt-2 text-2xl font-black text-sky-600">{{ waiting.length }}</p>
+        <p class="mt-2 text-2xl font-black text-sky-400">{{ waiting.length }}</p>
       </div>
       <div class="app-card p-4">
-        <div class="flex items-center justify-between text-slate-500">
+        <div class="flex items-center justify-between text-neutral-400">
           <span class="text-xs font-semibold uppercase tracking-wide">En consulta</span>
-          <IconStethoscope class="h-5 w-5 text-violet-500" />
+          <IconStethoscope class="h-5 w-5 text-violet-400" />
         </div>
-        <p class="mt-2 text-2xl font-black text-violet-600">{{ inProgress.length }}</p>
+        <p class="mt-2 text-2xl font-black text-violet-300">{{ inProgress.length }}</p>
       </div>
     </section>
 
     <AppEmptyState
       v-if="appointments.length === 0"
       title="No hay citas programadas para hoy"
-      description="Cuando la agenda del día tenga citas, aparecerán aquí para gestionar la llegada de los pacientes."
+      description="Aparecerán aquí cuando la agenda del día tenga citas."
       :icon="IconCalendarToday"
     />
 
@@ -167,19 +167,19 @@ function changeStatus(appointment: ClinicAppointmentRow, status: AppointmentStat
         <div class="flex items-start gap-2">
           <component :is="stage.icon" class="mt-0.5 h-5 w-5" :class="stage.tone" />
           <div>
-            <h2 class="text-lg font-bold text-slate-900">
+            <h2 class="text-lg font-bold text-white">
               {{ stage.title }}
-              <span class="ml-1 text-sm font-semibold text-slate-400">
+              <span class="ml-1 text-sm font-semibold text-neutral-500">
                 {{ stage.items.length }}
               </span>
             </h2>
-            <p class="text-sm text-slate-500">{{ stage.description }}</p>
+            <p class="text-sm text-neutral-400">{{ stage.description }}</p>
           </div>
         </div>
 
         <p
           v-if="stage.items.length === 0"
-          class="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-5 text-sm text-slate-500"
+          class="rounded-xl border border-dashed border-[#6A5ACD]/20 bg-neutral-900 px-4 py-5 text-sm text-neutral-400"
         >
           {{ stage.empty }}
         </p>
@@ -189,23 +189,23 @@ function changeStatus(appointment: ClinicAppointmentRow, status: AppointmentStat
             v-for="appointment in stage.items"
             :key="appointment.id"
             class="app-card flex flex-col p-4"
-            :class="{ 'ring-2 ring-rose-300': isDelayed(appointment) }"
+            :class="{ 'ring-2 ring-rose-400/60': isDelayed(appointment) }"
           >
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
-                <h3 class="truncate text-base font-bold text-slate-900">
+                <h3 class="truncate text-base font-bold text-white">
                   {{ appointment.patientName }}
                 </h3>
-                <p class="mt-0.5 text-xs text-slate-500">
+                <p class="mt-0.5 text-xs text-neutral-400">
                   {{ appointment.time }} · {{ appointment.specialty }}
                 </p>
               </div>
               <AppStatusBadge :status="appointment.statusCode" clinic size="sm" />
             </div>
 
-            <div class="mt-3 rounded-xl bg-slate-50 p-3 text-xs">
-              <p class="font-semibold text-slate-900">{{ appointment.doctor }}</p>
-              <p class="mt-0.5 text-slate-500">{{ appointment.clinic }}</p>
+            <div class="mt-3 rounded-xl bg-neutral-950 p-3 text-xs">
+              <p class="font-semibold text-white">{{ appointment.doctor }}</p>
+              <p class="mt-0.5 text-neutral-400">{{ appointment.clinic }}</p>
             </div>
 
             <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
@@ -213,8 +213,8 @@ function changeStatus(appointment: ClinicAppointmentRow, status: AppointmentStat
                 class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold"
                 :class="
                   isDelayed(appointment)
-                    ? 'bg-rose-50 text-rose-700'
-                    : 'bg-slate-100 text-slate-600'
+                    ? 'bg-rose-500/10 text-rose-300'
+                    : 'bg-neutral-900 text-neutral-300'
                 "
               >
                 <IconTimerAlert v-if="isDelayed(appointment)" class="h-3.5 w-3.5" />
@@ -224,7 +224,7 @@ function changeStatus(appointment: ClinicAppointmentRow, status: AppointmentStat
               </span>
               <span
                 v-if="isDelayed(appointment)"
-                class="rounded-full bg-rose-50 px-2.5 py-1 font-semibold text-rose-700"
+                class="rounded-full bg-rose-500/10 px-2.5 py-1 font-semibold text-rose-300"
               >
                 Espera alta
               </span>
@@ -249,7 +249,7 @@ function changeStatus(appointment: ClinicAppointmentRow, status: AppointmentStat
                 {{ transitionLabel(appointment.statusCode, secondaryAction(appointment)!) }}
               </button>
             </div>
-            <p v-else class="mt-auto pt-4 text-xs text-slate-500">
+            <p v-else class="mt-auto pt-4 text-xs text-neutral-400">
               No tienes permisos para cambiar el estado.
             </p>
           </article>
@@ -257,18 +257,18 @@ function changeStatus(appointment: ClinicAppointmentRow, status: AppointmentStat
       </section>
 
       <section v-if="closed.length" class="space-y-3">
-        <h2 class="text-lg font-bold text-slate-900">Finalizadas hoy</h2>
-        <div class="app-card divide-y divide-slate-100">
+        <h2 class="text-lg font-bold text-white">Finalizadas hoy</h2>
+        <div class="app-card divide-y divide-white/10">
           <div
             v-for="appointment in closed"
             :key="appointment.id"
             class="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <div class="min-w-0">
-              <p class="truncate text-sm font-semibold text-slate-900">
+              <p class="truncate text-sm font-semibold text-white">
                 {{ appointment.patientName }}
               </p>
-              <p class="text-xs text-slate-500">
+              <p class="text-xs text-neutral-400">
                 {{ appointment.time }} · {{ appointment.doctor }} · {{ appointment.specialty }}
               </p>
             </div>

@@ -41,51 +41,55 @@ const navItems = [
 </script>
 
 <template>
-  <!-- Sidebar for Desktop & Mobile Drawer -->
-  <aside 
+  <aside
     :class="[
-      'fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-100 shadow-sm flex flex-col transition-transform duration-300 lg:translate-x-0',
+      'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#6A5ACD]/20 bg-neutral-900 transition-transform duration-300 lg:translate-x-0',
       isMobileOpen ? 'translate-x-0' : '-translate-x-full'
     ]"
   >
-    <!-- Logo & Brand -->
-    <div class="p-6 border-b border-gray-100 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <img src="@/assets/logoMI.png" class="h-8 w-auto" alt="Logo MiTurno" />
-        <span class="text-xl font-bold tracking-tight text-gray-900">MiTurno</span>
-      </div>
-      <button @click="$emit('close-mobile')" class="lg:hidden text-gray-400 hover:text-gray-600" aria-label="Cerrar menú">
+    <div class="flex items-center justify-between border-b border-[#6A5ACD]/20 p-6">
+      <RouterLink to="/" class="flex items-center gap-3">
+        <img
+          src="@/assets/logo-isotipo.jpg"
+          class="h-9 w-9 rounded-lg object-cover mix-blend-screen"
+          alt="Logo MiTurno"
+        />
+        <span class="text-xl font-bold tracking-tight text-white">MiTurno</span>
+      </RouterLink>
+      <button
+        class="text-neutral-500 hover:text-white lg:hidden"
+        aria-label="Cerrar menú"
+        @click="$emit('close-mobile')"
+      >
         <IconClose class="h-5 w-5" />
       </button>
     </div>
 
-    <!-- Navigation Links -->
-    <nav class="flex-1 px-4 py-2 space-y-1 overflow-y-auto">
+    <nav class="flex-1 space-y-1 overflow-y-auto px-4 py-4">
       <button
         v-for="item in navItems"
         :key="item.id"
-        @click="$emit('navigate', item.id)"
         :class="[
-          'w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-colors text-left cursor-pointer',
-          currentView === item.id 
-            ? 'bg-emerald-50 text-emerald-700 font-semibold' 
-            : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+          'flex w-full cursor-pointer items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium transition-colors',
+          currentView === item.id
+            ? 'bg-[#6A5ACD]/15 font-semibold text-[#B8A7FF] ring-1 ring-[#6A5ACD]/30'
+            : 'text-neutral-400 hover:bg-neutral-800 hover:text-white'
         ]"
+        @click="$emit('navigate', item.id)"
       >
         <component :is="item.icon" class="h-5 w-5 shrink-0" />
         <span>{{ item.label }}</span>
       </button>
     </nav>
 
-    <!-- Patient quick card / Footer in sidebar -->
-    <div class="p-4 border-t border-gray-100">
-      <div class="bg-gray-50 p-3 rounded-xl flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center">
+    <div class="border-t border-[#6A5ACD]/20 p-4">
+      <div class="flex items-center gap-3 rounded-xl border border-[#6A5ACD]/20 bg-neutral-950 p-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-[#6A5ACD] font-bold text-white">
           {{ initials }}
         </div>
         <div class="overflow-hidden">
-          <p class="text-sm font-semibold text-gray-900 truncate">{{ displayName }}</p>
-          <p class="text-xs text-gray-500 truncate">{{ displayEmail }}</p>
+          <p class="truncate text-sm font-semibold text-white">{{ displayName }}</p>
+          <p class="truncate text-xs text-neutral-500">{{ displayEmail }}</p>
         </div>
       </div>
     </div>

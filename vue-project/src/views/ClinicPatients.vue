@@ -62,14 +62,11 @@ function formatCreatedAt(value: string): string {
   <div class="space-y-6 pb-12">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h2 class="text-2xl font-bold text-gray-900">Pacientes de la clínica</h2>
-        <p class="text-sm text-gray-500">
-          Pacientes con citas en tu institución. Puedes registrarlos y programar sus citas.
-        </p>
+        <h2 class="text-xl font-bold text-white sm:text-2xl">Pacientes de la clínica</h2>
       </div>
       <button
         v-if="canRegister"
-        class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-xl"
+        class="w-full rounded-xl bg-[#6A5ACD] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7c6dd8] sm:w-auto"
         @click="$emit('register-patient')"
       >
         + Registrar Paciente
@@ -78,37 +75,37 @@ function formatCreatedAt(value: string): string {
 
     <div
       v-if="error"
-      class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+      class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-300"
       role="alert"
     >
       {{ error }}
     </div>
 
-    <div class="bg-white rounded-3xl shadow-xs border border-gray-100 p-4 sm:p-5">
+    <div class="bg-neutral-900 rounded-3xl shadow-xs border border-[#6A5ACD]/20 p-4 sm:p-5">
       <div class="flex flex-col sm:flex-row sm:items-center gap-3">
         <input
           v-model="search"
           type="search"
-          placeholder="Buscar por nombre, documento, teléfono o correo"
-          class="flex-1 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          placeholder="Buscar paciente"
+          class="w-full rounded-xl border border-[#6A5ACD]/25 bg-neutral-950 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6A5ACD]"
         />
-        <span class="text-xs font-semibold text-gray-500">
+        <span class="text-xs font-semibold text-neutral-400">
           {{ filteredPatients.length }} de {{ patients.length }} pacientes
         </span>
       </div>
     </div>
 
-    <div class="bg-white rounded-3xl shadow-xs border border-gray-100 overflow-hidden">
-      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-        <h3 class="font-bold text-gray-900">Pacientes atendidos</h3>
-        <span v-if="loading" class="text-xs font-semibold text-blue-600" role="status">
+    <div class="bg-neutral-900 rounded-3xl shadow-xs border border-[#6A5ACD]/20 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-[#6A5ACD]/20 px-4 py-4 sm:px-6">
+        <h3 class="font-bold text-white">Pacientes atendidos</h3>
+        <span v-if="loading" class="text-xs font-semibold text-[#B8A7FF]" role="status">
           Cargando…
         </span>
       </div>
 
       <div
         v-if="!loading && filteredPatients.length === 0"
-        class="px-6 py-12 text-center text-sm text-gray-500"
+        class="px-4 py-10 text-center text-sm text-neutral-400 sm:px-6 sm:py-12"
       >
         {{
           search.trim()
@@ -117,11 +114,45 @@ function formatCreatedAt(value: string): string {
         }}
       </div>
 
-      <div v-else class="overflow-x-auto">
+      <div v-else>
+        <ul class="divide-y divide-white/10 lg:hidden">
+          <li
+            v-for="patient in filteredPatients"
+            :key="patient.id"
+            class="px-4 py-4"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <p class="font-bold text-white">{{ patientFullName(patient) }}</p>
+              <span class="shrink-0 text-xs text-neutral-500">
+                {{ formatCreatedAt(patient.createdAt) }}
+              </span>
+            </div>
+            <dl class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+              <div>
+                <dt class="text-neutral-500">Documento</dt>
+                <dd class="text-neutral-300">{{ patient.nationalId ?? '—' }}</dd>
+              </div>
+              <div>
+                <dt class="text-neutral-500">Teléfono</dt>
+                <dd class="text-neutral-300">{{ patient.phone ?? '—' }}</dd>
+              </div>
+              <div>
+                <dt class="text-neutral-500">Nacimiento</dt>
+                <dd class="text-neutral-300">{{ formatBirthDate(patient.birthDate) }}</dd>
+              </div>
+              <div class="col-span-2">
+                <dt class="text-neutral-500">Correo</dt>
+                <dd class="break-all text-neutral-300">{{ patient.email ?? '—' }}</dd>
+              </div>
+            </dl>
+          </li>
+        </ul>
+
+        <div class="hidden overflow-x-auto lg:block">
         <table class="w-full text-left border-collapse">
           <thead>
             <tr
-              class="bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking-wider border-b border-gray-100"
+              class="bg-neutral-950 text-xs font-semibold text-neutral-400 uppercase tracking-wider border-b border-[#6A5ACD]/20"
             >
               <th class="py-3.5 px-6">Paciente</th>
               <th class="py-3.5 px-6">Documento / ID</th>
@@ -131,23 +162,24 @@ function formatCreatedAt(value: string): string {
               <th class="py-3.5 px-6">Registro</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-100 text-sm">
+          <tbody class="divide-y divide-white/10 text-sm">
             <tr
               v-for="patient in filteredPatients"
               :key="patient.id"
-              class="hover:bg-gray-50 transition-colors"
+              class="hover:bg-neutral-800 transition-colors"
             >
-              <td class="py-4 px-6 font-bold text-gray-900">
+              <td class="py-4 px-6 font-bold text-white">
                 {{ patientFullName(patient) }}
               </td>
-              <td class="py-4 px-6 text-gray-600">{{ patient.nationalId ?? '—' }}</td>
-              <td class="py-4 px-6 text-gray-600">{{ patient.phone ?? '—' }}</td>
-              <td class="py-4 px-6 text-gray-600">{{ formatBirthDate(patient.birthDate) }}</td>
-              <td class="py-4 px-6 text-gray-600">{{ patient.email ?? '—' }}</td>
-              <td class="py-4 px-6 text-gray-500">{{ formatCreatedAt(patient.createdAt) }}</td>
+              <td class="py-4 px-6 text-neutral-300">{{ patient.nationalId ?? '—' }}</td>
+              <td class="py-4 px-6 text-neutral-300">{{ patient.phone ?? '—' }}</td>
+              <td class="py-4 px-6 text-neutral-300">{{ formatBirthDate(patient.birthDate) }}</td>
+              <td class="py-4 px-6 text-neutral-300">{{ patient.email ?? '—' }}</td>
+              <td class="py-4 px-6 text-neutral-400">{{ formatCreatedAt(patient.createdAt) }}</td>
             </tr>
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   </div>

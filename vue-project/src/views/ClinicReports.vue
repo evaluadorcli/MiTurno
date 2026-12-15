@@ -82,11 +82,11 @@ const distribution = computed(() =>
 const statusBarClasses: Record<AppointmentStatus, string> = {
   PENDING: 'bg-amber-500',
   SCHEDULED: 'bg-sky-500',
-  CONFIRMED: 'bg-blue-600',
+  CONFIRMED: 'bg-[#6A5ACD]',
   IN_PROGRESS: 'bg-violet-500',
-  COMPLETED: 'bg-emerald-500',
-  CANCELLED: 'bg-gray-400',
-  NO_SHOW: 'bg-red-500',
+  COMPLETED: 'bg-[#B8A7FF]',
+  CANCELLED: 'bg-neutral-500',
+  NO_SHOW: 'bg-rose-500',
 }
 
 function startOfMonthIso(): string {
@@ -134,14 +134,12 @@ onMounted(() => {
   <div class="space-y-6 pb-12">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h2 class="text-2xl font-bold text-gray-900">Reportes y Estadísticas Clínicas</h2>
-        <p class="text-sm text-gray-500">
-          Resumen real de citas de {{ monthLabel }} según los registros de la clínica.
-        </p>
+        <h2 class="text-xl font-bold text-white sm:text-2xl">Reportes y Estadísticas</h2>
+        <p class="text-sm text-neutral-400">{{ monthLabel }}</p>
       </div>
       <button
         type="button"
-        class="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-4 py-2 rounded-xl text-xs transition-colors disabled:opacity-60"
+        class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#6A5ACD]/30 bg-neutral-800 px-4 py-2 text-xs font-semibold text-neutral-200 transition-colors hover:bg-neutral-700 disabled:opacity-60 sm:w-auto"
         :disabled="loading"
         @click="load"
       >
@@ -152,7 +150,7 @@ onMounted(() => {
 
     <div
       v-if="error"
-      class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+      class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-300"
       role="alert"
     >
       {{ error }}
@@ -160,74 +158,71 @@ onMounted(() => {
 
     <div
       v-if="loading && summary.length === 0"
-      class="bg-white p-8 rounded-3xl border border-gray-100 text-center text-sm text-gray-500"
+      class="bg-neutral-900 p-6 sm:p-8 rounded-3xl border border-[#6A5ACD]/20 text-center text-sm text-neutral-400"
     >
       Cargando métricas de citas…
     </div>
 
     <template v-else>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white p-6 rounded-3xl shadow-xs border border-gray-100">
+        <div class="bg-neutral-900 p-5 sm:p-6 rounded-3xl shadow-xs border border-[#6A5ACD]/20">
           <div class="flex items-center justify-between">
-            <p class="text-xs font-semibold text-gray-500 uppercase">Tasa de Asistencia</p>
-            <IconCheckCircle class="h-5 w-5 text-emerald-600" />
+            <p class="text-xs font-semibold text-neutral-400 uppercase">Tasa de Asistencia</p>
+            <IconCheckCircle class="h-5 w-5 text-[#B8A7FF]" />
           </div>
-          <h3 class="text-3xl font-black text-emerald-600 mt-2">
+          <h3 class="text-3xl font-black text-[#B8A7FF] mt-2">
             {{ attendanceRate === null ? '—' : `${attendanceRate}%` }}
           </h3>
-          <p class="text-xs text-gray-500 mt-1">Completadas sobre completadas y ausencias</p>
         </div>
 
-        <div class="bg-white p-6 rounded-3xl shadow-xs border border-gray-100">
+        <div class="bg-neutral-900 p-5 sm:p-6 rounded-3xl shadow-xs border border-[#6A5ACD]/20">
           <div class="flex items-center justify-between">
-            <p class="text-xs font-semibold text-gray-500 uppercase">Total Citas del Mes</p>
-            <IconCalendarCheck class="h-5 w-5 text-blue-600" />
+            <p class="text-xs font-semibold text-neutral-400 uppercase">Total Citas del Mes</p>
+            <IconCalendarCheck class="h-5 w-5 text-[#B8A7FF]" />
           </div>
-          <h3 class="text-3xl font-black text-gray-900 mt-2">{{ total }}</h3>
-          <p class="text-xs text-gray-500 mt-1">Todos los estados registrados</p>
+          <h3 class="text-3xl font-black text-white mt-2">{{ total }}</h3>
         </div>
 
-        <div class="bg-white p-6 rounded-3xl shadow-xs border border-gray-100">
+        <div class="bg-neutral-900 p-5 sm:p-6 rounded-3xl shadow-xs border border-[#6A5ACD]/20">
           <div class="flex items-center justify-between">
-            <p class="text-xs font-semibold text-gray-500 uppercase">Completadas</p>
-            <IconCheckCircle class="h-5 w-5 text-emerald-600" />
+            <p class="text-xs font-semibold text-neutral-400 uppercase">Completadas</p>
+            <IconCheckCircle class="h-5 w-5 text-[#B8A7FF]" />
           </div>
-          <h3 class="text-3xl font-black text-emerald-600 mt-2">{{ completed }}</h3>
-          <p class="text-xs text-gray-500 mt-1">Citas atendidas en el mes</p>
+          <h3 class="text-3xl font-black text-[#B8A7FF] mt-2">{{ completed }}</h3>
         </div>
 
-        <div class="bg-white p-6 rounded-3xl shadow-xs border border-gray-100">
+        <div class="bg-neutral-900 p-5 sm:p-6 rounded-3xl shadow-xs border border-[#6A5ACD]/20">
           <div class="flex items-center justify-between">
-            <p class="text-xs font-semibold text-gray-500 uppercase">Canceladas / No asistió</p>
-            <IconCloseCircle class="h-5 w-5 text-red-500" />
+            <p class="text-xs font-semibold text-neutral-400 uppercase">Canceladas / No asistió</p>
+            <IconCloseCircle class="h-5 w-5 text-rose-400" />
           </div>
-          <h3 class="text-3xl font-black text-red-500 mt-2">{{ cancelled + noShow }}</h3>
-          <p class="text-xs text-gray-500 mt-1">
+          <h3 class="text-3xl font-black text-rose-400 mt-2">{{ cancelled + noShow }}</h3>
+          <p class="text-xs text-neutral-400 mt-1">
             {{ cancelled }} canceladas · {{ noShow }} ausencias
           </p>
         </div>
       </div>
 
-      <div class="bg-white p-6 rounded-3xl shadow-xs border border-gray-100 space-y-4">
+      <div class="bg-neutral-900 p-5 sm:p-6 rounded-3xl shadow-xs border border-[#6A5ACD]/20 space-y-4">
         <div class="flex items-center justify-between gap-4">
           <div>
-            <h3 class="font-bold text-gray-900 text-base">Distribución por Estado</h3>
-            <p class="text-xs text-gray-500 mt-1">Porcentaje calculado sobre el total del mes.</p>
+            <h3 class="font-bold text-white text-base">Distribución por Estado</h3>
+            <p class="text-xs text-neutral-400 mt-1">Porcentaje calculado sobre el total del mes.</p>
           </div>
-          <IconAccountAlert v-if="total === 0" class="h-6 w-6 text-gray-300" />
+          <IconAccountAlert v-if="total === 0" class="h-6 w-6 text-neutral-300" />
         </div>
 
-        <p v-if="total === 0" class="text-sm text-gray-500">
+        <p v-if="total === 0" class="text-sm text-neutral-400">
           No hay citas registradas para este mes. Crea o agenda una cita para ver métricas reales.
         </p>
 
         <div v-else class="space-y-3">
           <div v-for="item in distribution" :key="item.status">
-            <div class="flex justify-between text-xs font-semibold text-gray-700 mb-1">
+            <div class="flex justify-between text-xs font-semibold text-neutral-200 mb-1">
               <span>{{ item.label }}</span>
               <span>{{ item.count }} · {{ item.percent }}%</span>
             </div>
-            <div class="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
+            <div class="w-full bg-neutral-800 h-2.5 rounded-full overflow-hidden">
               <div
                 :class="['h-2.5 rounded-full', statusBarClasses[item.status]]"
                 :style="{ width: `${item.percent}%` }"

@@ -171,7 +171,7 @@ async function submit(): Promise<void> {
       <AppAlert v-if="error" tone="danger">{{ error }}</AppAlert>
 
       <section>
-        <h4 class="mb-3 text-sm font-bold text-slate-900">Datos personales</h4>
+        <h4 class="mb-3 text-sm font-bold text-white">Datos personales</h4>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label for="patient-first-name" class="app-label">Primer nombre *</label>
@@ -219,7 +219,7 @@ async function submit(): Promise<void> {
       </section>
 
       <section>
-        <h4 class="mb-3 text-sm font-bold text-slate-900">Identificación</h4>
+        <h4 class="mb-3 text-sm font-bold text-white">Identificación</h4>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label for="patient-national-id" class="app-label">Documento / ID</label>
@@ -246,7 +246,7 @@ async function submit(): Promise<void> {
       </section>
 
       <section>
-        <h4 class="mb-3 text-sm font-bold text-slate-900">Contacto</h4>
+        <h4 class="mb-3 text-sm font-bold text-white">Contacto</h4>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
             <label for="patient-sex" class="app-label">Sexo</label>

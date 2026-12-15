@@ -150,7 +150,7 @@ async function submit(): Promise<void> {
       <AppAlert v-if="error" tone="danger">{{ error }}</AppAlert>
 
       <section v-if="!isEditing">
-        <h4 class="mb-3 text-sm font-bold text-slate-900">Cuenta de acceso</h4>
+        <h4 class="mb-3 text-sm font-bold text-white">Cuenta de acceso</h4>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label for="professional-username" class="app-label">Usuario *</label>
@@ -188,7 +188,7 @@ async function submit(): Promise<void> {
       </section>
 
       <section>
-        <h4 class="mb-3 text-sm font-bold text-slate-900">Datos profesionales</h4>
+        <h4 class="mb-3 text-sm font-bold text-white">Datos profesionales</h4>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label for="professional-first-name" class="app-label">Nombres *</label>
@@ -237,9 +237,9 @@ async function submit(): Promise<void> {
         </div>
       </section>
 
-      <label class="flex items-center gap-3 rounded-xl border border-slate-200 p-3">
-        <input v-model="form.isActive" type="checkbox" class="h-5 w-5 rounded accent-emerald-600" />
-        <span class="text-sm font-medium text-slate-700">Profesional activo</span>
+      <label class="flex items-center gap-3 rounded-xl border border-[#6A5ACD]/20 p-3">
+        <input v-model="form.isActive" type="checkbox" class="h-5 w-5 rounded accent-[#6A5ACD]" />
+        <span class="text-sm font-medium text-neutral-200">Profesional activo</span>
       </label>
     </div>
 

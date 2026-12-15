@@ -158,7 +158,7 @@ async function submit(): Promise<void> {
           <label for="clinic-patient-search" class="app-label">Paciente</label>
           <div class="relative">
             <IconAccountSearch
-              class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500"
             />
             <input
               id="clinic-patient-search"
@@ -183,12 +183,12 @@ async function submit(): Promise<void> {
             {{ patientOptionLabel(patient) }}
           </option>
         </select>
-        <p v-if="!loadingOptions && patients.length === 0" class="text-xs text-amber-700">
+        <p v-if="!loadingOptions && patients.length === 0" class="text-xs text-amber-300">
           No hay pacientes registrados. Registra uno desde el directorio de pacientes.
         </p>
         <p
           v-else-if="!loadingOptions && filteredPatients.length === 0"
-          class="text-xs text-slate-500"
+          class="text-xs text-neutral-400"
         >
           No hay pacientes que coincidan con la búsqueda.
         </p>
@@ -232,24 +232,24 @@ async function submit(): Promise<void> {
 
       <section>
         <div class="mb-2 flex items-center justify-between gap-3">
-          <h4 class="flex items-center gap-1.5 text-sm font-bold text-slate-900">
-            <IconClockOutline class="h-4 w-4 text-slate-500" />
+          <h4 class="flex items-center gap-1.5 text-sm font-bold text-white">
+            <IconClockOutline class="h-4 w-4 text-neutral-400" />
             Horarios disponibles
           </h4>
-          <span v-if="loadingSlots" class="text-xs text-slate-500" role="status">
+          <span v-if="loadingSlots" class="text-xs text-neutral-400" role="status">
             Consultando…
           </span>
         </div>
 
         <p
           v-if="!form.professionalId || !form.date"
-          class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500"
+          class="rounded-xl border border-dashed border-[#6A5ACD]/20 bg-neutral-950 px-4 py-6 text-center text-sm text-neutral-400"
         >
           Selecciona un profesional y una fecha para consultar la disponibilidad.
         </p>
         <p
           v-else-if="!loadingSlots && slots.length === 0"
-          class="rounded-xl border border-dashed border-amber-200 bg-amber-50 px-4 py-6 text-center text-sm text-amber-700"
+          class="rounded-xl border border-dashed border-amber-500/30 bg-amber-500/10 px-4 py-6 text-center text-sm text-amber-300"
         >
           No hay horarios disponibles para la fecha seleccionada.
         </p>
@@ -261,8 +261,8 @@ async function submit(): Promise<void> {
             class="rounded-xl border px-3 py-2.5 text-sm font-semibold transition"
             :class="
               selectedSlot?.startsAt === slot.startsAt
-                ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50'
+                ? 'border-[#6A5ACD] bg-[#6A5ACD] text-white shadow-sm'
+                : 'border-[#6A5ACD]/20 bg-neutral-900 text-neutral-200 hover:border-[#B8A7FF] hover:bg-[#6A5ACD]/15'
             "
             @click="selectSlot(slot)"
           >

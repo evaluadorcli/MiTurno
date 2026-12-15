@@ -131,12 +131,11 @@ async function onCancel(reason: string): Promise<void> {
   <div class="space-y-6 pb-12">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h2 class="text-2xl font-bold text-gray-900">Mis Citas Médicas</h2>
-        <p class="text-sm text-gray-500">Consulta y gestiona tus citas programadas.</p>
+        <h2 class="text-xl font-bold text-white sm:text-2xl">Mis Citas Médicas</h2>
       </div>
       <RouterLink
         :to="{ name: 'patient-book-appointment' }"
-        class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition-colors"
+        class="inline-flex w-full items-center justify-center rounded-xl bg-[#6A5ACD] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#7c6dd8] sm:w-auto"
       >
         + Agendar cita
       </RouterLink>
@@ -144,7 +143,7 @@ async function onCancel(reason: string): Promise<void> {
 
     <div
       v-if="error"
-      class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+      class="rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-sm text-rose-300"
       role="alert"
     >
       {{ error }}
@@ -152,18 +151,18 @@ async function onCancel(reason: string): Promise<void> {
 
     <div
       v-if="notice"
-      class="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800"
+      class="rounded-xl bg-[#6A5ACD]/15 border border-[#6A5ACD]/30 px-4 py-3 text-sm text-[#B8A7FF]"
       role="status"
     >
       {{ notice }}
     </div>
 
-    <div v-if="loading" class="bg-white p-8 rounded-3xl border border-gray-100 text-center text-sm text-gray-500">
+    <div v-if="loading" class="bg-neutral-900 p-6 sm:p-8 rounded-3xl border border-[#6A5ACD]/20 text-center text-sm text-neutral-400">
       Cargando tus citas…
     </div>
 
-    <div v-else-if="upcomingViews.length === 0" class="bg-white p-8 rounded-3xl border border-gray-100 text-center">
-      <p class="text-gray-500">No tienes citas próximas programadas.</p>
+    <div v-else-if="upcomingViews.length === 0" class="bg-neutral-900 p-6 sm:p-8 rounded-3xl border border-[#6A5ACD]/20 text-center">
+      <p class="text-neutral-400">No tienes citas próximas.</p>
     </div>
 
     <div v-else class="space-y-4">
@@ -173,16 +172,16 @@ async function onCancel(reason: string): Promise<void> {
           @view-details="openDetails"
           @reschedule="openReschedule"
         />
-        <div class="flex justify-end gap-2">
+        <div class="flex flex-wrap justify-end gap-2">
           <button
-            class="text-xs font-semibold text-amber-600 hover:text-amber-800 px-2 py-1 rounded-lg hover:bg-amber-50 transition-colors disabled:opacity-50"
+            class="text-xs font-semibold text-amber-400 hover:text-amber-300 px-2 py-1 rounded-lg hover:bg-amber-500/10 transition-colors disabled:opacity-50"
             :disabled="submitting"
             @click="onNotifyReschedule(appointment.id)"
           >
             Informar que reagendaré
           </button>
           <button
-            class="text-xs font-semibold text-red-600 hover:text-red-800 px-2 py-1 rounded-lg hover:bg-red-50 transition-colors"
+            class="text-xs font-semibold text-rose-400 hover:text-rose-300 px-2 py-1 rounded-lg hover:bg-rose-500/10 transition-colors"
             @click="openCancel(appointment)"
           >
             Cancelar cita

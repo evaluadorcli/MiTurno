@@ -51,7 +51,7 @@ async function handleLogout(): Promise<void> {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50 flex font-sans">
+  <div class="flex min-h-screen bg-neutral-950 font-sans">
     <DashboardSidebar
       :current-view="currentSection"
       :is-mobile-open="isMobileOpen"
@@ -70,7 +70,7 @@ async function handleLogout(): Promise<void> {
         @logout="handleLogout"
       />
 
-      <main class="flex-1 p-4 sm:p-6 lg:p-8">
+      <main class="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
         <PatientDashboard v-if="currentSection === 'dashboard'" />
         <AppointmentsView v-else-if="currentSection === 'appointments'" />
         <BookAppointmentView v-else-if="currentSection === 'book-appointment'" />

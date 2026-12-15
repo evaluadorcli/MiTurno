@@ -84,48 +84,52 @@ watch(showNotifications, (open) => {
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-200 px-6 py-3.5 flex items-center justify-between shadow-xs">
-    <div class="flex items-center space-x-4 flex-1 max-w-xl">
-      <button @click="$emit('toggle-mobile')" class="lg:hidden text-gray-600 hover:text-gray-900 focus:outline-none">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+  <header class="sticky top-0 z-30 flex items-center justify-between border-b border-[#6A5ACD]/20 bg-neutral-950/95 px-5 py-3.5 backdrop-blur-md sm:px-6">
+    <div class="flex max-w-xl flex-1 items-center gap-4">
+      <button
+        class="text-neutral-400 hover:text-white focus:outline-none lg:hidden"
+        aria-label="Abrir menú"
+        @click="$emit('toggle-mobile')"
+      >
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
 
-      <div class="hidden sm:flex items-center gap-2 text-sm font-semibold text-gray-700">
-        <IconHospitalBuilding class="h-5 w-5 text-blue-600" />
+      <div class="hidden items-center gap-2 text-sm font-semibold text-neutral-300 sm:flex">
+        <IconHospitalBuilding class="h-5 w-5 text-[#B8A7FF]" />
         Panel institucional
       </div>
     </div>
 
-    <!-- Right Actions -->
-    <div class="flex items-center space-x-3">
-      <!-- Quick Action Button -->
+    <div class="flex items-center gap-3">
       <button
         v-if="canCreateAppointment"
+        class="hidden cursor-pointer items-center gap-1.5 rounded-xl bg-[#6A5ACD] px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-[#7c6dd8] md:inline-flex"
         @click="$emit('open-new-appointment')"
-        class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition-all cursor-pointer hidden md:inline-flex items-center space-x-1.5"
       >
         <IconPlus class="h-4 w-4" />
-        <span>Nueva Cita</span>
+        <span>Nueva cita</span>
       </button>
 
-      <!-- Notifications Dropdown -->
       <div v-if="canViewNotifications" class="relative">
         <button
-          @click="showNotifications = !showNotifications"
-          class="relative p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 transition-colors cursor-pointer"
+          class="relative cursor-pointer rounded-xl border border-[#6A5ACD]/25 bg-neutral-900 p-2.5 text-neutral-300 transition-colors hover:bg-neutral-800 hover:text-white"
           aria-label="Notificaciones"
+          @click="showNotifications = !showNotifications"
         >
           <IconBellOutline class="h-5 w-5" />
         </button>
 
-        <div v-if="showNotifications" class="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-gray-100 py-3 z-50">
-          <div class="px-4 pb-2 border-b border-gray-100 flex items-center justify-between gap-3">
-            <h4 class="font-bold text-gray-900 text-sm">Notificaciones</h4>
+        <div
+          v-if="showNotifications"
+          class="absolute right-0 z-50 mt-2 w-80 rounded-2xl border border-[#6A5ACD]/25 bg-neutral-900 py-3 shadow-xl shadow-black/50"
+        >
+          <div class="flex items-center justify-between gap-3 border-b border-[#6A5ACD]/20 px-4 pb-2">
+            <h4 class="text-sm font-bold text-white">Notificaciones</h4>
             <button
               type="button"
-              class="text-gray-400 hover:text-blue-600 transition-colors disabled:opacity-50"
+              class="text-neutral-500 transition-colors hover:text-[#B8A7FF] disabled:opacity-50"
               :disabled="notificationsLoading"
               aria-label="Actualizar notificaciones"
               @click="loadNotifications"
@@ -135,33 +139,33 @@ watch(showNotifications, (open) => {
           </div>
 
           <div class="max-h-72 overflow-y-auto">
-            <p v-if="notificationsLoading" class="px-4 py-4 text-xs text-gray-500">
+            <p v-if="notificationsLoading" class="px-4 py-4 text-xs text-neutral-400">
               Cargando notificaciones…
             </p>
-            <p v-else-if="notificationsError" class="px-4 py-4 text-xs text-red-600">
+            <p v-else-if="notificationsError" class="px-4 py-4 text-xs text-rose-400">
               {{ notificationsError }}
             </p>
-            <p v-else-if="notifications.length === 0" class="px-4 py-4 text-xs text-gray-500">
+            <p v-else-if="notifications.length === 0" class="px-4 py-4 text-xs text-neutral-400">
               No hay notificaciones registradas.
             </p>
             <template v-else>
               <div
                 v-for="notification in notifications"
                 :key="notification.id"
-                class="border-t border-gray-50 p-3 first:border-t-0"
+                class="border-t border-white/5 p-3 first:border-t-0"
               >
                 <div class="flex items-start gap-2">
                   <IconWhatsapp
                     v-if="notification.channel === 'WHATSAPP'"
-                    class="h-4 w-4 text-emerald-600 shrink-0 mt-0.5"
+                    class="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
                   />
-                  <IconEmailOutline v-else class="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
+                  <IconEmailOutline v-else class="mt-0.5 h-4 w-4 shrink-0 text-[#B8A7FF]" />
                   <div class="min-w-0">
-                    <p class="text-xs font-bold text-gray-900 truncate">
+                    <p class="truncate text-xs font-bold text-white">
                       {{ notification.subject ?? notification.type }}
                     </p>
-                    <p class="text-xs text-gray-600 mt-1 line-clamp-2">{{ notification.body }}</p>
-                    <p class="text-[10px] text-gray-400 mt-1">
+                    <p class="mt-1 line-clamp-2 text-xs text-neutral-400">{{ notification.body }}</p>
+                    <p class="mt-1 text-[10px] text-neutral-500">
                       {{ formatNotificationDate(notification.createdAt) }} ·
                       {{ NOTIFICATION_STATUS_LABELS[notification.status] }}
                     </p>
@@ -173,18 +177,17 @@ watch(showNotifications, (open) => {
         </div>
       </div>
 
-      <!-- User Info -->
-      <div class="flex items-center space-x-3 pl-2 border-l border-gray-200">
-        <div class="w-9 h-9 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm shadow-xs">
+      <div class="flex items-center gap-3 border-l border-[#6A5ACD]/20 pl-2">
+        <div class="flex h-9 w-9 items-center justify-center rounded-full bg-[#6A5ACD] text-sm font-bold text-white">
           {{ userInitials }}
         </div>
         <div class="hidden md:block">
-          <p class="text-xs font-bold text-gray-900 leading-tight">{{ userName }}</p>
-          <p class="text-[10px] text-gray-500 font-medium">{{ roleLabel }}</p>
+          <p class="text-xs leading-tight font-bold text-white">{{ userName }}</p>
+          <p class="text-[10px] font-medium text-neutral-400">{{ roleLabel }}</p>
         </div>
         <button
           type="button"
-          class="text-xs font-semibold text-gray-500 hover:text-red-600 px-2 py-1 rounded-lg hover:bg-red-50 transition-colors"
+          class="rounded-lg px-2 py-1 text-xs font-semibold text-neutral-400 transition-colors hover:bg-rose-500/10 hover:text-rose-400"
           @click="$emit('logout')"
         >
           Salir
