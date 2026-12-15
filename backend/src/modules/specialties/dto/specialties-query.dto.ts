@@ -8,4 +8,8 @@ export class SpecialtiesQueryDto {
   @IsOptional()
   @IsUUID()
   hospitalId?: string;
+
+  @IsOptional()
+  @IsBooleanString()
+  catalog?: string;
 }

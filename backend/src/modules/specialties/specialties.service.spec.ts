@@ -1,4 +1,4 @@
-import { ForbiddenException } from '@nestjs/common';
+import { ConflictException, ForbiddenException } from '@nestjs/common';
 import { RoleName } from '../../common/enums/role.enum';
 import { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface';
 import { PrismaService } from '../../database/prisma/prisma.service';
@@ -13,11 +13,17 @@ const specialtyRow = {
 };
 
 function createService() {
-  const specialty = { findMany: jest.fn() };
+  const specialty = {
+    findMany: jest.fn(),
+    findFirst: jest.fn(),
+    create: jest.fn(),
+  };
   const professional = { groupBy: jest.fn() };
+  const auditLog = { create: jest.fn() };
   const prisma = {
     specialty,
     professional,
+    auditLog,
     $transaction: jest.fn((operations: Promise<unknown>[]) => Promise.all(operations)),
   };
 
@@ -25,6 +31,7 @@ function createService() {
     service: new SpecialtiesService(prisma as unknown as PrismaService),
     specialty,
     professional,
+    auditLog,
   };
 }
 
@@ -111,5 +118,68 @@ describe('SpecialtiesService', () => {
         actor(RoleName.INSTITUTION_ADMIN, 'hospital-1'),
       ),
     ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it('includes unassigned specialties when catalog mode is requested', async () => {
+    const { service, specialty, professional } = createService();
+    specialty.findMany.mockResolvedValue([specialtyRow]);
+    professional.groupBy.mockResolvedValue([]);
+
+    await service.findAll(
+      { catalog: 'true' },
+      actor(RoleName.INSTITUTION_ADMIN, 'hospital-1'),
+    );
+
+    expect(specialty.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: {} }),
+    );
+    expect(professional.groupBy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          professionalHospitals: {
+            some: { hospitalId: 'hospital-1', isActive: true },
+          },
+        },
+      }),
+    );
+  });
+
+  it('creates a specialty and records the audit entry', async () => {
+    const { service, specialty, auditLog } = createService();
+    specialty.findFirst.mockResolvedValue(null);
+    specialty.create.mockResolvedValue(specialtyRow);
+
+    const result = await service.create(
+      { name: '  Cardiología  ', description: 'Corazón' },
+      actor(RoleName.INSTITUTION_ADMIN, 'hospital-1'),
+    );
+
+    expect(specialty.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: { name: 'Cardiología', description: 'Corazón' },
+      }),
+    );
+    expect(auditLog.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          action: 'SPECIALTY_CREATE',
+          entityType: 'SPECIALTY',
+          entityId: 'specialty-1',
+        }),
+      }),
+    );
+    expect(result).toEqual({ ...specialtyRow, professionalCount: 0 });
+  });
+
+  it('rejects duplicated specialty names', async () => {
+    const { service, specialty } = createService();
+    specialty.findFirst.mockResolvedValue({ id: 'specialty-1' });
+
+    await expect(
+      service.create(
+        { name: 'Cardiología' },
+        actor(RoleName.INSTITUTION_ADMIN, 'hospital-1'),
+      ),
+    ).rejects.toBeInstanceOf(ConflictException);
   });
 });
