@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import BaseButton from '@/components/BaseButton.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import IconAccount from '~icons/mdi/account'
 import IconHospitalBuilding from '~icons/mdi/hospital-building'
@@ -11,8 +11,15 @@ import IconShimmer from '~icons/mdi/shimmer'
 import IconStethoscope from '~icons/mdi/stethoscope'
 import IconToothOutline from '~icons/mdi/tooth-outline'
 import IconEyeOutline from '~icons/mdi/eye-outline'
-import IconCheck from '~icons/mdi/check'
 import IconArrowRight from '~icons/mdi/arrow-right'
+import IconPlus from '~icons/mdi/plus'
+import IconMinus from '~icons/mdi/minus'
+import IconCalendarClock from '~icons/mdi/calendar-clock'
+import IconBellRingOutline from '~icons/mdi/bell-ring-outline'
+import IconClockCheckOutline from '~icons/mdi/clock-check-outline'
+import IconShieldLockOutline from '~icons/mdi/shield-lock-outline'
+import IconAccountGroupOutline from '~icons/mdi/account-group-outline'
+import IconCalendarBlankOutline from '~icons/mdi/calendar-blank-outline'
 
 const router = useRouter()
 
@@ -20,14 +27,37 @@ function goToBooking(): void {
   void router.push({ name: 'patient-book-appointment' })
 }
 
+function scrollTo(sectionId: string): void {
+  document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' })
+}
+
+function goTo(path: string): void {
+  void router.push(path)
+}
+
 const portals = [
-  { title: 'Portal del paciente', desc: 'Consulta y gestiona tus citas, historial y perfil personal.', icon: IconAccount, to: '/portal/paciente', iconClass: 'bg-emerald-50 text-emerald-600', linkClass: 'text-emerald-600' },
-  { title: 'Portal de la clínica', desc: 'Administra agenda, pacientes, personal médico y reportes.', icon: IconHospitalBuilding, to: '/portal/clinica', iconClass: 'bg-blue-50 text-blue-600', linkClass: 'text-blue-600' },
-  { title: 'Administración general', desc: 'Accede a los módulos de supervisión y configuración del sistema.', icon: IconShieldAccount, to: '/portal/admin', iconClass: 'bg-gray-100 text-gray-700', linkClass: 'text-gray-700' }
+  {
+    title: 'Portal del paciente',
+    desc: 'Consulta y gestiona tus citas, historial y perfil personal.',
+    icon: IconAccount,
+    to: '/portal/paciente'
+  },
+  {
+    title: 'Portal de la clínica',
+    desc: 'Administra agenda, pacientes, personal médico y reportes.',
+    icon: IconHospitalBuilding,
+    to: '/portal/clinica'
+  },
+  {
+    title: 'Administración general',
+    desc: 'Accede a los módulos de supervisión y configuración del sistema.',
+    icon: IconShieldAccount,
+    to: '/portal/admin'
+  }
 ]
 
 const specialties = [
-  { id: 1, name: 'Cardiología', icon: IconHeartPulse, desc: 'Cuidado integral de tu corazón y sistema circulatorio con especialistas top.' },
+  { id: 1, name: 'Cardiología', icon: IconHeartPulse, desc: 'Cuidado integral de tu corazón y sistema circulatorio con especialistas de confianza.' },
   { id: 2, name: 'Pediatría', icon: IconBabyFaceOutline, desc: 'Atención cálida y profesional para el crecimiento y salud de tus hijos.' },
   { id: 3, name: 'Dermatología', icon: IconShimmer, desc: 'Salud de la piel, diagnóstico temprano y tratamientos dermatológicos avanzados.' },
   { id: 4, name: 'Medicina General', icon: IconStethoscope, desc: 'Consulta primaria, chequeos preventivos y derivación experta.' },
@@ -35,10 +65,17 @@ const specialties = [
   { id: 6, name: 'Oftalmología', icon: IconEyeOutline, desc: 'Exámenes visuales completos, cirugía láser y corrección óptica.' }
 ]
 
+const benefits = [
+  { icon: IconCalendarClock, title: 'Agenda 24/7 en tiempo real', desc: 'Reserva turnos a cualquier hora del día desde cualquier dispositivo.' },
+  { icon: IconBellRingOutline, title: 'Recordatorios automáticos', desc: 'Notificaciones inteligentes para que nunca olvides una cita importante.' },
+  { icon: IconClockCheckOutline, title: 'Historial y seguimiento', desc: 'Accede a tus citas pasadas y futuras de forma organizada y segura.' },
+  { icon: IconShieldLockOutline, title: 'Datos protegidos', desc: 'Tu información médica se gestiona con autorización y privacidad.' }
+]
+
 const steps = [
-  { num: '01', title: 'Busca tu Especialista', desc: 'Filtra por especialidad médica, ubicación o profesional de confianza.' },
-  { num: '02', title: 'Elige Día y Hora', desc: 'Visualiza la agenda en tiempo real y selecciona el turno que mejor se adapte a ti.' },
-  { num: '03', title: 'Confirma y Asiste', desc: 'Recibe recordatorios automáticos por correo y acude a tu consulta sin filas.' }
+  { num: '01', title: 'Busca tu especialista', desc: 'Filtra por especialidad médica, ubicación o profesional de confianza.' },
+  { num: '02', title: 'Elige día y hora', desc: 'Visualiza la agenda en tiempo real y selecciona el turno que mejor se adapte a ti.' },
+  { num: '03', title: 'Confirma y asiste', desc: 'Recibe recordatorios automáticos por correo y acude a tu consulta sin filas.' }
 ]
 
 const faqs = [
@@ -48,97 +85,75 @@ const faqs = [
   { q: '¿Trabajan con seguros médicos y convenios?', a: 'Sí, cada profesional e institución indica en su perfil los seguros médicos y convenios con los que opera.' }
 ]
 
-function scrollTo(sectionId: string) {
-  document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' })
-}
+const openFaq = ref<number | null>(0)
 
-function goTo(path: string) {
-  router.push(path)
+function toggleFaq(index: number): void {
+  openFaq.value = openFaq.value === index ? null : index
 }
 </script>
 
 <template>
-  <div class="min-h-screen bg-white text-gray-800 flex flex-col font-sans">
-    
-    <!-- Hero Section -->
-    <section class="relative bg-gradient-to-br from-gray-900 via-gray-800 to-emerald-950 text-white overflow-hidden py-20 lg:py-28">
-      <!-- Background decorative glow -->
-      <div class="absolute -top-40 -right-40 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-teal-500/20 rounded-full blur-3xl pointer-events-none"></div>
+  <main id="home" class="flex flex-col gap-10 bg-neutral-950 font-sans text-neutral-400 antialiased lg:gap-14">
 
-      <div class="max-w-screen-xl mx-auto px-4 lg:px-6 relative z-10">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          
-          <div class="lg:col-span-7 space-y-6">
-            <span class="inline-flex items-center space-x-2 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-emerald-400 uppercase bg-emerald-950/80 border border-emerald-800/60 rounded-full shadow-inner">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              Plataforma Médica Inteligente
-            </span>
-            <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-tight">
-              Tu Salud, <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Nuestra Prioridad</span>
-            </h1>
-            <p class="text-lg sm:text-xl text-gray-300 max-w-2xl leading-relaxed">
-              Agenda, administra y consulta tus turnos médicos fácilmente. Conéctate con los mejores profesionales organizando una experiencia de salud sin complicaciones.
-            </p>
+    <!-- Hero -->
+    <section class="relative flex min-h-[calc(100svh-3.75rem)] items-center overflow-hidden border-b border-[#6A5ACD]/20">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+        <div class="absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-[#6A5ACD]/20 blur-3xl"></div>
+        <div class="absolute -bottom-40 right-0 h-72 w-72 rounded-full bg-[#B8A7FF]/10 blur-3xl"></div>
+      </div>
 
-            <div class="flex flex-wrap gap-4 pt-2">
-              <BaseButton buttonText="Reservar Cita Ahora" size="lg" @click="goToBooking()" />
-              <BaseButton buttonText="Ver Especialidades" variant="outline" size="lg" class="border-gray-600 text-white hover:bg-gray-800" @click="scrollTo('especialidades')" />
-            </div>
+      <div class="relative mx-auto w-full max-w-4xl px-5 py-24 text-center lg:py-32">
+        <h1 class="text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
+          Agenda médica <span class="text-[#B8A7FF]">sin filas</span> ni llamadas
+        </h1>
 
-          </div>
+        <p class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-neutral-400 sm:text-xl">
+          MiTurno conecta pacientes, clínicas y profesionales en una sola plataforma.
+          Reserva, administra y consulta tus turnos médicos en tiempo real, desde donde estés.
+        </p>
 
-          <!-- Booking CTA Card -->
-          <div class="lg:col-span-5">
-            <div class="bg-white/10 backdrop-blur-xl border border-white/20 p-6 sm:p-8 rounded-3xl shadow-2xl space-y-5">
-              <h3 class="text-xl font-bold text-white">Agenda en línea</h3>
-              <p class="text-sm text-emerald-100 leading-relaxed">
-                Inicia sesión con tu cuenta de paciente para elegir clínica, especialidad,
-                profesional, fecha y turno disponible en tiempo real.
-              </p>
-              <div class="space-y-3 text-sm text-gray-200">
-                <p class="flex items-center gap-2">
-                  <IconCheck class="h-4 w-4 text-emerald-400" />
-                  Disponibilidad real por profesional
-                </p>
-                <p class="flex items-center gap-2">
-                  <IconCheck class="h-4 w-4 text-emerald-400" />
-                  Confirmación y gestión de citas
-                </p>
-                <p class="flex items-center gap-2">
-                  <IconCheck class="h-4 w-4 text-emerald-400" />
-                  Recordatorios y reagendamiento
-                </p>
-              </div>
-              <BaseButton buttonText="Agendar mi cita" block size="lg" @click="goToBooking" />
-            </div>
-          </div>
+        <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            class="inline-flex items-center justify-center rounded-lg bg-[#6A5ACD] px-7 py-3.5 text-base font-semibold text-white shadow-sm transition hover:bg-[#7c6dd8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8A7FF] focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950"
+            @click="goToBooking()"
+          >
+            Reservar cita ahora
+          </button>
+          <button
+            type="button"
+            class="inline-flex items-center gap-2 rounded-lg border border-[#6A5ACD]/40 bg-neutral-900 px-7 py-3.5 text-base font-semibold text-white transition hover:border-[#6A5ACD]/70 hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8A7FF] focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950"
+            @click="scrollTo('especialidades')"
+          >
+            Ver especialidades
+            <IconArrowRight class="h-4 w-4" />
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- Portal Access Section -->
-    <section class="py-16 bg-white border-b border-gray-100">
-      <div class="max-w-screen-xl mx-auto px-4 lg:px-6">
-        <div class="text-center max-w-2xl mx-auto mb-10 space-y-3">
-          <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest bg-emerald-100 px-3 py-1 rounded-full">Accesos</span>
-          <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900">Ingresa a tu portal</h2>
-          <p class="text-gray-600">Pacientes, clínicas y administradores acceden con la cuenta asignada por su institución.</p>
-        </div>
+    <!-- Accesos / Portales -->
+    <section class="border-b border-[#6A5ACD]/20 py-16 lg:py-20">
+      <div class="mx-auto w-full max-w-5xl px-5">
+        <header class="mx-auto mb-10 max-w-2xl text-center">
+          <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B8A7FF]">Accesos</p>
+          <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Ingresa a tu portal</h2>
+          <p class="mt-2 text-sm text-neutral-400">Pacientes, clínicas y administradores acceden con la cuenta asignada por su institución.</p>
+        </header>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
           <RouterLink
             v-for="portal in portals"
             :key="portal.title"
             :to="portal.to"
-            class="group bg-gray-50 p-6 rounded-2xl border border-gray-100 hover:shadow-lg hover:-translate-y-0.5 transition-all"
+            class="group rounded-2xl border border-[#6A5ACD]/20 bg-neutral-900 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-[#6A5ACD]/50 hover:bg-neutral-800/80"
           >
-            <div :class="['w-12 h-12 rounded-2xl flex items-center justify-center text-2xl', portal.iconClass]">
-              <component :is="portal.icon" class="h-6 w-6" />
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl border border-[#6A5ACD]/40 bg-[#6A5ACD]/15 text-[#B8A7FF]">
+              <component :is="portal.icon" class="h-5 w-5" />
             </div>
-            <h3 class="mt-4 text-lg font-bold text-gray-900">{{ portal.title }}</h3>
-            <p class="mt-1 text-sm text-gray-600 leading-relaxed">{{ portal.desc }}</p>
-            <span :class="['mt-4 inline-flex items-center gap-1 text-sm font-semibold group-hover:translate-x-1 transition-transform', portal.linkClass]">
+            <h3 class="mt-4 text-base font-bold text-white">{{ portal.title }}</h3>
+            <p class="mt-1 text-sm leading-relaxed text-neutral-400">{{ portal.desc }}</p>
+            <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#B8A7FF] transition-transform group-hover:translate-x-1">
               Ingresar <IconArrowRight class="h-4 w-4" />
             </span>
           </RouterLink>
@@ -146,153 +161,186 @@ function goTo(path: string) {
       </div>
     </section>
 
-    <!-- Specialties Section -->
-    <section id="especialidades" class="py-20 bg-gray-50">
-      <div class="max-w-screen-xl mx-auto px-4 lg:px-6">
-        <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
-          <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest bg-emerald-100 px-3 py-1 rounded-full">Especialidades Médicas</span>
-          <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900">Encuentra al especialista que necesitas</h2>
-          <p class="text-gray-600">Profesionales certificados listos para atenderte con la más alta calidad humana y tecnológica.</p>
-        </div>
+    <!-- Especialidades -->
+    <section id="especialidades" class="border-b border-[#6A5ACD]/20 py-16 lg:py-20">
+      <div class="mx-auto w-full max-w-5xl px-5">
+        <header class="mx-auto mb-10 max-w-2xl text-center">
+          <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B8A7FF]">Especialidades médicas</p>
+          <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Encuentra al especialista que necesitas</h2>
+          <p class="mt-2 text-sm text-neutral-400">Profesionales certificados listos para atenderte con la más alta calidad humana y tecnológica.</p>
+        </header>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          <div 
-            v-for="spec in specialties" 
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <button
+            v-for="spec in specialties"
             :key="spec.id"
-            class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group cursor-pointer"
+            type="button"
+            class="group flex h-full flex-col justify-between rounded-2xl border border-[#6A5ACD]/20 bg-neutral-900 p-5 text-left transition duration-300 hover:-translate-y-0.5 hover:border-[#6A5ACD]/50 hover:bg-neutral-800/80"
             @click="goToBooking()"
           >
-            <div class="space-y-4">
-              <div class="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center text-3xl group-hover:scale-110 transition-transform">
-                <component :is="spec.icon" class="h-7 w-7 text-emerald-600" />
+            <div>
+              <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-[#6A5ACD]/40 bg-[#6A5ACD]/15 text-[#B8A7FF] transition-transform group-hover:scale-105">
+                <component :is="spec.icon" class="h-6 w-6" />
               </div>
-              <h3 class="text-xl font-bold text-gray-900">{{ spec.name }}</h3>
-              <p class="text-sm text-gray-600 leading-relaxed">{{ spec.desc }}</p>
+              <h3 class="mt-4 text-lg font-bold text-white">{{ spec.name }}</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-neutral-400">{{ spec.desc }}</p>
             </div>
-            <div class="pt-6 mt-6 border-t border-gray-100 flex items-center justify-end">
-              <span class="text-sm font-bold text-emerald-600 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
+            <div class="mt-5 flex items-center justify-end border-t border-white/10 pt-4">
+              <span class="inline-flex items-center gap-1.5 text-sm font-bold text-[#B8A7FF] transition-transform group-hover:translate-x-1">
                 Agendar turno <IconArrowRight class="h-4 w-4" />
               </span>
             </div>
-          </div>
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- Benefits Section / Why Choose Us -->
-    <section id="beneficios" class="py-20 bg-white">
-      <div class="max-w-screen-xl mx-auto px-4 lg:px-6">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div class="space-y-6">
-            <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest bg-emerald-100 px-3 py-1 rounded-full">¿Por qué elegir MiTurno?</span>
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 leading-tight">
-              Una experiencia de salud moderna, rápida y sin esperas
-            </h2>
-            <p class="text-gray-600 leading-relaxed">
-              Eliminamos las llamadas telefónicas perdidas y las largas filas en recepción. Gestiona toda tu agenda médica desde la palma de tu mano.
-            </p>
+    <!-- Beneficios -->
+    <section id="beneficios" class="border-b border-[#6A5ACD]/20 py-16 lg:py-20">
+      <div class="mx-auto grid w-full max-w-5xl grid-cols-1 items-center gap-10 px-5 lg:grid-cols-2">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B8A7FF]">¿Por qué elegir MiTurno?</p>
+          <h2 class="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
+            Una experiencia de salud moderna, rápida y sin esperas
+          </h2>
+          <p class="mt-3 max-w-lg text-sm leading-relaxed text-neutral-400">
+            Eliminamos las llamadas perdidas y las largas filas en recepción. Gestiona toda tu agenda médica desde la palma de tu mano.
+          </p>
 
-            <div class="space-y-4 pt-2">
-              <div class="flex items-start space-x-4">
-                <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold flex-shrink-0">
-                  <IconCheck class="h-4 w-4" />
-                </div>
-                <div>
-                  <h4 class="font-bold text-gray-900">Agenda 24/7 en tiempo real</h4>
-                  <p class="text-sm text-gray-600">Reserva turnos a cualquier hora del día desde cualquier dispositivo.</p>
-                </div>
+          <ul class="mt-6 space-y-4">
+            <li v-for="benefit in benefits" :key="benefit.title" class="flex items-start gap-3">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#6A5ACD]/40 bg-[#6A5ACD]/15 text-[#B8A7FF]">
+                <component :is="benefit.icon" class="h-5 w-5" />
+              </span>
+              <div>
+                <h3 class="text-sm font-bold text-white">{{ benefit.title }}</h3>
+                <p class="mt-0.5 text-sm leading-relaxed text-neutral-400">{{ benefit.desc }}</p>
               </div>
+            </li>
+          </ul>
+        </div>
 
-              <div class="flex items-start space-x-4">
-                <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold flex-shrink-0">
-                  <IconCheck class="h-4 w-4" />
-                </div>
-                <div>
-                  <h4 class="font-bold text-gray-900">Recordatorios automáticos</h4>
-                  <p class="text-sm text-gray-600">Notificaciones inteligentes para que nunca olvides una cita importante.</p>
-                </div>
-              </div>
-
-              <div class="flex items-start space-x-4">
-                <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold flex-shrink-0">
-                  <IconCheck class="h-4 w-4" />
-                </div>
-                <div>
-                  <h4 class="font-bold text-gray-900">Historial y seguimiento médico</h4>
-                  <p class="text-sm text-gray-600">Accede a tus citas pasadas y futuras de manera organizada y segura.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Decorative Card Feature -->
-          <div class="bg-gradient-to-br from-emerald-600 to-teal-800 p-8 sm:p-12 rounded-3xl text-white shadow-xl relative overflow-hidden">
-            <div class="absolute -bottom-10 -right-10 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
-            <h3 class="text-2xl font-bold mb-4">¿Eres profesional de la salud o clínica?</h3>
-            <p class="text-emerald-100 mb-8 leading-relaxed">
+        <div class="relative overflow-hidden rounded-2xl border border-[#6A5ACD]/30 bg-neutral-900 p-6 shadow-2xl sm:p-8">
+          <div aria-hidden="true" class="pointer-events-none absolute -bottom-16 -right-16 h-56 w-56 rounded-full bg-[#6A5ACD]/20 blur-2xl"></div>
+          <div class="relative">
+            <span class="flex h-11 w-11 items-center justify-center rounded-xl border border-[#6A5ACD]/40 bg-[#6A5ACD]/15 text-[#B8A7FF]">
+              <IconAccountGroupOutline class="h-5 w-5" />
+            </span>
+            <h3 class="mt-5 text-xl font-bold text-white">¿Eres profesional de la salud o clínica?</h3>
+            <p class="mt-2 max-w-md text-sm leading-relaxed text-neutral-400">
               Optimiza la gestión de pacientes, reduce el ausentismo y digitaliza tu consultorio con nuestras herramientas avanzadas para profesionales.
             </p>
-            <BaseButton buttonText="Unirme como Profesional" variant="white" size="lg" @click="goTo('/registro?tipo=clinica')" />
+            <button
+              type="button"
+              class="mt-6 inline-flex items-center justify-center rounded-lg border border-[#6A5ACD]/50 bg-[#6A5ACD]/15 px-5 py-2.5 text-sm font-semibold text-[#B8A7FF] transition hover:bg-[#6A5ACD]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8A7FF] focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950"
+              @click="goTo('/registro?tipo=clinica')"
+            >
+              Unirme como profesional
+            </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- How It Works Section -->
-    <section id="como-funciona" class="py-20 bg-gray-50 border-t border-b border-gray-100">
-      <div class="max-w-screen-xl mx-auto px-4 lg:px-6">
-        <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
-          <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest bg-emerald-100 px-3 py-1 rounded-full">Paso a Paso</span>
-          <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900">Cómo funciona MiTurno</h2>
-          <p class="text-gray-600">Reservar tu cita médica nunca fue tan sencillo y transparente.</p>
-        </div>
+    <!-- Cómo funciona -->
+    <section id="como-funciona" class="border-b border-[#6A5ACD]/20 py-16 lg:py-20">
+      <div class="mx-auto w-full max-w-5xl px-5">
+        <header class="mx-auto mb-10 max-w-2xl text-center">
+          <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B8A7FF]">Paso a paso</p>
+          <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Cómo funciona MiTurno</h2>
+          <p class="mt-2 text-sm text-neutral-400">Reservar tu cita médica nunca fue tan sencillo y transparente.</p>
+        </header>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div v-for="step in steps" :key="step.num" class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 relative space-y-4">
-            <span class="text-4xl font-black text-emerald-600/20 absolute top-6 right-6">{{ step.num }}</span>
-            <div class="w-12 h-12 bg-emerald-600 text-white rounded-xl flex items-center justify-center font-bold text-lg shadow-md">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <article
+            v-for="step in steps"
+            :key="step.num"
+            class="flex items-start gap-3 rounded-2xl border border-[#6A5ACD]/20 bg-neutral-900 p-5 transition duration-300 hover:border-[#6A5ACD]/50 hover:bg-neutral-800/80"
+          >
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#6A5ACD] text-sm font-extrabold text-white">
               {{ step.num }}
+            </span>
+            <div>
+              <h3 class="text-base font-bold text-white">{{ step.title }}</h3>
+              <p class="mt-1 text-sm leading-relaxed text-neutral-400">{{ step.desc }}</p>
             </div>
-            <h3 class="text-xl font-bold text-gray-900">{{ step.title }}</h3>
-            <p class="text-sm text-gray-600 leading-relaxed">{{ step.desc }}</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="border-b border-[#6A5ACD]/20 py-16 lg:py-20">
+      <div class="mx-auto w-full max-w-3xl px-5">
+        <header class="mx-auto mb-10 max-w-2xl text-center">
+          <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B8A7FF]">Preguntas frecuentes</p>
+          <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Resolvemos tus dudas</h2>
+          <p class="mt-2 text-sm text-neutral-400">Todo lo que necesitas saber sobre el uso de la plataforma MiTurno.</p>
+        </header>
+
+        <div class="space-y-3">
+          <div
+            v-for="(faq, index) in faqs"
+            :key="faq.q"
+            class="overflow-hidden rounded-xl border border-[#6A5ACD]/20 bg-neutral-900"
+          >
+            <h3>
+              <button
+                type="button"
+                class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+                :aria-expanded="openFaq === index"
+                :aria-controls="`faq-panel-${index}`"
+                :id="`faq-trigger-${index}`"
+                @click="toggleFaq(index)"
+              >
+                <span class="text-sm font-semibold text-white">{{ faq.q }}</span>
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#6A5ACD]/40 bg-[#6A5ACD]/15 text-[#B8A7FF]">
+                  <IconMinus v-if="openFaq === index" class="h-4 w-4" />
+                  <IconPlus v-else class="h-4 w-4" />
+                </span>
+              </button>
+            </h3>
+            <div
+              v-show="openFaq === index"
+              :id="`faq-panel-${index}`"
+              role="region"
+              :aria-labelledby="`faq-trigger-${index}`"
+              class="px-5 pb-4"
+            >
+              <p class="text-sm leading-relaxed text-neutral-400">{{ faq.a }}</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- FAQ Section -->
-    <section id="faq" class="py-20 bg-gray-50 border-t border-gray-100">
-      <div class="max-w-screen-xl mx-auto px-4 lg:px-6">
-        <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
-          <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest bg-emerald-100 px-3 py-1 rounded-full">Preguntas Frecuentes</span>
-          <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900">Resolvemos tus dudas</h2>
-          <p class="text-gray-600">Todo lo que necesitas saber sobre el uso de la plataforma MiTurno.</p>
-        </div>
-
-        <div class="max-w-3xl mx-auto space-y-4">
-          <div v-for="(faq, index) in faqs" :key="index" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-            <h3 class="font-bold text-gray-900 text-base mb-2">{{ faq.q }}</h3>
-            <p class="text-sm text-gray-600 leading-relaxed">{{ faq.a }}</p>
+    <!-- CTA final -->
+    <section class="py-16 lg:py-20">
+      <div class="mx-auto w-full max-w-5xl px-5">
+        <div class="relative overflow-hidden rounded-2xl border border-[#6A5ACD]/25 bg-neutral-900 px-6 py-12 text-center">
+          <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+            <div class="absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-[#6A5ACD]/25 blur-3xl"></div>
+          </div>
+          <div class="relative">
+            <IconCalendarBlankOutline class="mx-auto h-8 w-8 text-[#B8A7FF]" />
+            <h2 class="mt-4 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Comienza a cuidar tu salud hoy mismo</h2>
+            <p class="mx-auto mt-2 max-w-md text-sm text-neutral-400">
+              Reserva tu primer turno en segundos con los mejores profesionales médicos de tu zona.
+            </p>
+            <div class="mt-6 flex justify-center">
+              <button
+                type="button"
+                class="inline-flex items-center justify-center rounded-lg bg-[#6A5ACD] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#7c6dd8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8A7FF] focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950"
+                @click="goToBooking()"
+              >
+                Reservar cita ahora
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CTA Banner Section -->
-    <section class="py-16 bg-gradient-to-r from-gray-900 to-emerald-950 text-white text-center">
-      <div class="max-w-screen-xl mx-auto px-4 lg:px-6 space-y-6">
-        <h2 class="text-3xl sm:text-4xl font-black tracking-tight">Comienza a cuidar tu salud hoy mismo</h2>
-        <p class="text-gray-300 max-w-xl mx-auto text-sm sm:text-base">
-          Reserva tu primer turno en segundos con los mejores profesionales médicos de tu zona.
-        </p>
-        <div class="pt-2">
-          <BaseButton buttonText="Reservar Cita Ahora" size="lg" @click="goToBooking()" />
-        </div>
-      </div>
-    </section>
-
-    <!-- Footer -->
     <AppFooter />
-
-  </div>
+  </main>
 </template>

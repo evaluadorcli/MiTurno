@@ -18,27 +18,27 @@ const specialties = ['Cardiología', 'Pediatría', 'Dermatología', 'Medicina Ge
 </script>
 
 <template>
-  <footer class="bg-gray-900 text-gray-300 pt-16 pb-12 border-t border-gray-800">
-    <div class="max-w-screen-xl mx-auto px-4 lg:px-6">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
+  <footer class="border-t border-[#6A5ACD]/25 pt-14 pb-10 text-neutral-400">
+    <div class="mx-auto max-w-screen-xl px-4 lg:px-6">
+      <div class="mb-10 grid grid-cols-1 gap-10 md:grid-cols-4">
         <div class="space-y-4">
           <div class="flex items-center space-x-3">
-            <img src="@/assets/logoMI.png" class="h-8 w-auto" alt="Logo MiTurno" />
-            <span class="text-xl font-bold tracking-tight text-white">MiTurno</span>
+            <img src="@/assets/logo-isotipo.jpg" class="h-8 w-8 rounded-lg object-contain mix-blend-screen" alt="Isotipo MiTurno" />
+            <span class="text-lg font-bold tracking-tight text-white">MiTurno</span>
           </div>
-          <p class="text-sm text-gray-400 leading-relaxed">
+          <p class="text-sm leading-relaxed text-neutral-500">
             Tu salud, nuestra prioridad. Plataforma líder en gestión de turnos médicos y experiencias de salud sin complicaciones.
           </p>
-          <div class="flex space-x-4 text-emerald-400">
-            <a href="#" class="hover:text-white transition-colors">
+          <div class="flex space-x-4 text-[#B8A7FF]">
+            <a href="#" class="transition-colors hover:text-white">
               <span class="sr-only">Twitter</span>
               <IconTwitter class="h-5 w-5" />
             </a>
-            <a href="#" class="hover:text-white transition-colors">
+            <a href="#" class="transition-colors hover:text-white">
               <span class="sr-only">LinkedIn</span>
               <IconLinkedin class="h-5 w-5" />
             </a>
-            <a href="#" class="hover:text-white transition-colors">
+            <a href="#" class="transition-colors hover:text-white">
               <span class="sr-only">GitHub</span>
               <IconGithub class="h-5 w-5" />
             </a>
@@ -46,10 +46,10 @@ const specialties = ['Cardiología', 'Pediatría', 'Dermatología', 'Medicina Ge
         </div>
 
         <div>
-          <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Especialidades</h4>
+          <h4 class="mb-4 text-sm font-semibold uppercase tracking-wider text-white">Especialidades</h4>
           <ul class="space-y-2.5 text-sm">
             <li v-for="specialty in specialties" :key="specialty">
-              <button type="button" class="hover:text-emerald-400 transition-colors" @click="openBooking()">
+              <button type="button" class="transition-colors hover:text-[#B8A7FF]" @click="openBooking()">
                 {{ specialty }}
               </button>
             </li>
@@ -57,40 +57,40 @@ const specialties = ['Cardiología', 'Pediatría', 'Dermatología', 'Medicina Ge
         </div>
 
         <div>
-          <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Enlaces Útiles</h4>
+          <h4 class="mb-4 text-sm font-semibold uppercase tracking-wider text-white">Enlaces Útiles</h4>
           <ul class="space-y-2.5 text-sm">
-            <li><a href="#beneficios" class="hover:text-emerald-400 transition-colors">Sobre Nosotros</a></li>
-            <li><a href="#especialidades" class="hover:text-emerald-400 transition-colors">Nuestros Profesionales</a></li>
-            <li><a href="#faq" class="hover:text-emerald-400 transition-colors">Preguntas Frecuentes</a></li>
-            <li><a href="#" class="hover:text-emerald-400 transition-colors">Política de Privacidad</a></li>
-            <li><a href="#" class="hover:text-emerald-400 transition-colors">Términos y Condiciones</a></li>
+            <li><a href="#beneficios" class="transition-colors hover:text-[#B8A7FF]">Sobre Nosotros</a></li>
+            <li><a href="#especialidades" class="transition-colors hover:text-[#B8A7FF]">Nuestros Profesionales</a></li>
+            <li><a href="#faq" class="transition-colors hover:text-[#B8A7FF]">Preguntas Frecuentes</a></li>
+            <li><a href="#" class="transition-colors hover:text-[#B8A7FF]">Política de Privacidad</a></li>
+            <li><a href="#" class="transition-colors hover:text-[#B8A7FF]">Términos y Condiciones</a></li>
           </ul>
         </div>
 
         <div>
-          <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Contacto y Soporte</h4>
-          <ul class="space-y-2.5 text-sm text-gray-400">
+          <h4 class="mb-4 text-sm font-semibold uppercase tracking-wider text-white">Contacto y Soporte</h4>
+          <ul class="space-y-2.5 text-sm text-neutral-500">
             <li class="flex items-center gap-2">
-              <IconMapMarkerOutline class="h-4 w-4 shrink-0 text-emerald-400" />
+              <IconMapMarkerOutline class="h-4 w-4 shrink-0 text-[#B8A7FF]" />
               Pista Juan Pablo II, Managua, Nicaragua
             </li>
             <li class="flex items-center gap-2">
-              <IconPhoneOutline class="h-4 w-4 shrink-0 text-emerald-400" />
+              <IconPhoneOutline class="h-4 w-4 shrink-0 text-[#B8A7FF]" />
               +505 2222-8877
             </li>
             <li class="flex items-center gap-2">
-              <IconEmailOutline class="h-4 w-4 shrink-0 text-emerald-400" />
+              <IconEmailOutline class="h-4 w-4 shrink-0 text-[#B8A7FF]" />
               soporte@miturno.com
             </li>
             <li class="flex items-center gap-2">
-              <IconClockOutline class="h-4 w-4 shrink-0 text-emerald-400" />
+              <IconClockOutline class="h-4 w-4 shrink-0 text-[#B8A7FF]" />
               Lun - Sáb: 8:00 - 20:00
             </li>
           </ul>
         </div>
       </div>
 
-      <div class="pt-8 border-t border-gray-800 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500">
+      <div class="flex flex-col items-center justify-between border-t border-[#6A5ACD]/20 pt-6 text-xs text-neutral-600 sm:flex-row">
         <p>&copy; 2026 MiTurno. Todos los derechos reservados.</p>
         <p class="mt-4 sm:mt-0">Diseñado con excelencia para la salud digital.</p>
       </div>
