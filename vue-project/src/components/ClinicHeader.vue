@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue'
 import IconHospitalBuilding from '~icons/mdi/hospital-building'
 import IconBellOutline from '~icons/mdi/bell-outline'
-import IconPlus from '~icons/mdi/plus'
+import IconMenu from '~icons/mdi/menu'
 import IconEmailOutline from '~icons/mdi/email-outline'
 import IconWhatsapp from '~icons/mdi/whatsapp'
 import IconRefresh from '~icons/mdi/refresh'
@@ -26,17 +26,13 @@ defineProps({
     type: String,
     default: 'Administrador'
   },
-  canCreateAppointment: {
-    type: Boolean,
-    default: true
-  },
   canViewNotifications: {
     type: Boolean,
     default: false
   }
 })
 
-defineEmits(['toggle-mobile', 'open-new-appointment', 'logout'])
+defineEmits(['toggle-mobile', 'logout'])
 
 const showNotifications = ref(false)
 const notifications = ref<NotificationRecord[]>([])
@@ -91,9 +87,7 @@ watch(showNotifications, (open) => {
         aria-label="Abrir menú"
         @click="$emit('toggle-mobile')"
       >
-        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
+        <IconMenu class="h-6 w-6" />
       </button>
 
       <div class="hidden items-center gap-2 text-sm font-semibold text-neutral-300 sm:flex">
@@ -103,15 +97,6 @@ watch(showNotifications, (open) => {
     </div>
 
     <div class="flex items-center gap-3">
-      <button
-        v-if="canCreateAppointment"
-        class="hidden cursor-pointer items-center gap-1.5 rounded-xl bg-[#6A5ACD] px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-[#7c6dd8] md:inline-flex"
-        @click="$emit('open-new-appointment')"
-      >
-        <IconPlus class="h-4 w-4" />
-        <span>Nueva cita</span>
-      </button>
-
       <div v-if="canViewNotifications" class="relative">
         <button
           class="relative cursor-pointer rounded-xl border border-[#6A5ACD]/25 bg-neutral-900 p-2.5 text-neutral-300 transition-colors hover:bg-neutral-800 hover:text-white"

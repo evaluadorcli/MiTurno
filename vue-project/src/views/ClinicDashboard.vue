@@ -7,6 +7,9 @@ import IconCloseCircleOutline from '~icons/mdi/close-circle-outline'
 import IconSeatOutline from '~icons/mdi/seat-outline'
 import IconStethoscope from '~icons/mdi/stethoscope'
 import IconPlus from '~icons/mdi/plus'
+import BaseButton from '@/components/BaseButton.vue'
+import AppStatusBadge from '@/components/ui/AppStatusBadge.vue'
+import IconChevronRight from '~icons/mdi/chevron-right'
 
 const props = defineProps({
   appointments: {
@@ -45,77 +48,33 @@ const doctorsCount = computed(
   () => new Set(props.appointments.map(a => a.doctor)).size,
 )
 
-function statusClass(status) {
-  if (status === 'Confirmada' || status === 'Completada') return 'bg-[#6A5ACD]/20 text-[#B8A7FF]'
-  if (status === 'Pendiente' || status === 'Programada') return 'bg-amber-500/15 text-amber-300'
-  if (status === 'En consulta') return 'bg-violet-500/10 text-violet-300'
-  return 'bg-rose-500/15 text-rose-300'
-}
+const kpis = computed(() => [
+  { label: 'Citas de hoy', value: totalToday.value, icon: IconCalendarToday, tone: 'text-white' },
+  { label: 'Atendidos', value: attended.value, icon: IconCheckCircleOutline, tone: 'text-[#B8A7FF]' },
+  { label: 'Pendientes', value: pending.value, icon: IconClockOutline, tone: 'text-amber-400' },
+  { label: 'Canceladas', value: cancelled.value, icon: IconCloseCircleOutline, tone: 'text-rose-400' },
+  { label: 'En espera', value: waiting.value, icon: IconSeatOutline, tone: 'text-[#B8A7FF]' },
+  { label: 'Médicos', value: doctorsCount.value, icon: IconStethoscope, tone: 'text-white' },
+])
 </script>
 
 <template>
   <div class="space-y-6 pb-12">
     <!-- Resumen del día (KPI Cards) -->
     <section>
-      <div class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6 sm:gap-4">
-        <div class="bg-neutral-900 p-4 sm:p-5 rounded-2xl shadow-xs border border-[#6A5ACD]/20 flex flex-col justify-between">
-          <div class="flex items-center justify-between text-neutral-400 text-sm font-medium">
-            <span>Citas de hoy</span>
-            <IconCalendarToday class="h-5 w-5" />
+      <div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-6">
+        <div
+          v-for="kpi in kpis"
+          :key="kpi.label"
+          class="flex flex-col justify-between rounded-2xl border border-[#6A5ACD]/20 bg-neutral-900 p-4 shadow-xs sm:p-5"
+        >
+          <div class="flex items-center justify-between gap-2 text-xs font-medium text-neutral-400 sm:text-sm">
+            <span>{{ kpi.label }}</span>
+            <component :is="kpi.icon" class="h-5 w-5 shrink-0" :class="kpi.tone" />
           </div>
-          <div class="mt-4">
-            <h3 class="text-2xl font-black text-white">{{ totalToday }}</h3>
-          </div>
-        </div>
-
-        <div class="bg-neutral-900 p-4 sm:p-5 rounded-2xl shadow-xs border border-[#6A5ACD]/20 flex flex-col justify-between">
-          <div class="flex items-center justify-between text-neutral-400 text-sm font-medium">
-            <span>Atendidos</span>
-            <IconCheckCircleOutline class="h-5 w-5 text-[#B8A7FF]" />
-          </div>
-          <div class="mt-4">
-            <h3 class="text-2xl font-black text-[#B8A7FF]">{{ attended }}</h3>
-          </div>
-        </div>
-
-        <div class="bg-neutral-900 p-4 sm:p-5 rounded-2xl shadow-xs border border-[#6A5ACD]/20 flex flex-col justify-between">
-          <div class="flex items-center justify-between text-neutral-400 text-sm font-medium">
-            <span>Pendientes</span>
-            <IconClockOutline class="h-5 w-5 text-amber-400" />
-          </div>
-          <div class="mt-4">
-            <h3 class="text-2xl font-black text-amber-400">{{ pending }}</h3>
-          </div>
-        </div>
-
-        <div class="bg-neutral-900 p-4 sm:p-5 rounded-2xl shadow-xs border border-[#6A5ACD]/20 flex flex-col justify-between">
-          <div class="flex items-center justify-between text-neutral-400 text-sm font-medium">
-            <span>Canceladas</span>
-            <IconCloseCircleOutline class="h-5 w-5 text-rose-400" />
-          </div>
-          <div class="mt-4">
-            <h3 class="text-2xl font-black text-rose-400">{{ cancelled }}</h3>
-          </div>
-        </div>
-
-        <div class="bg-neutral-900 p-4 sm:p-5 rounded-2xl shadow-xs border border-[#6A5ACD]/20 flex flex-col justify-between">
-          <div class="flex items-center justify-between text-neutral-400 text-sm font-medium">
-            <span>En espera</span>
-            <IconSeatOutline class="h-5 w-5 text-[#B8A7FF]" />
-          </div>
-          <div class="mt-4">
-            <h3 class="text-2xl font-black text-[#B8A7FF]">{{ waiting }}</h3>
-          </div>
-        </div>
-
-        <div class="bg-neutral-900 p-4 sm:p-5 rounded-2xl shadow-xs border border-[#6A5ACD]/20 flex flex-col justify-between">
-          <div class="flex items-center justify-between text-neutral-400 text-sm font-medium">
-            <span>Médicos</span>
-            <IconStethoscope class="h-5 w-5 text-[#B8A7FF]" />
-          </div>
-          <div class="mt-4">
-            <h3 class="text-2xl font-black text-white">{{ doctorsCount }}</h3>
-          </div>
+          <p class="mt-3 text-2xl font-black leading-none sm:text-3xl" :class="kpi.tone">
+            {{ kpi.value }}
+          </p>
         </div>
       </div>
     </section>
@@ -124,7 +83,10 @@ function statusClass(status) {
     <section class="bg-neutral-900 rounded-3xl shadow-xs border border-[#6A5ACD]/20 overflow-hidden">
       <div class="p-6 border-b border-[#6A5ACD]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 class="text-xl font-bold text-white">Agenda de Hoy</h2>
+          <h2 class="text-lg font-bold text-white">
+            Agenda de hoy
+            <span class="text-sm font-medium text-neutral-400">({{ filteredAppointments.length }})</span>
+          </h2>
         </div>
 
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:space-x-3">
@@ -144,85 +106,86 @@ function statusClass(status) {
             class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#6A5ACD] px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-[#7c6dd8] sm:w-auto"
           >
             <IconPlus class="h-4 w-4" />
-            Nueva Cita
+            Nueva cita
           </button>
         </div>
       </div>
 
-      <!-- Table -->
-      <ul class="divide-y divide-white/10 lg:hidden">
-        <li v-for="app in filteredAppointments" :key="app.id" class="space-y-2 px-4 py-4">
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <p class="text-xs font-semibold text-[#B8A7FF]">{{ app.time }}</p>
-              <p class="mt-0.5 truncate font-bold text-white">{{ app.patientName }}</p>
+      <p
+        v-if="filteredAppointments.length === 0"
+        class="px-4 py-10 text-center text-sm text-neutral-400 sm:px-6 sm:py-12"
+      >
+        {{
+          statusFilter === 'todos'
+            ? 'No hay citas agendadas para hoy.'
+            : 'No hay citas con este estado.'
+        }}
+      </p>
+
+      <template v-else>
+        <ul class="divide-y divide-[#6A5ACD]/15 lg:hidden">
+          <li v-for="app in filteredAppointments" :key="app.id" class="space-y-3 px-4 py-4">
+            <div class="flex items-start gap-3">
+              <div class="flex w-16 shrink-0 flex-col items-center rounded-xl border border-[#6A5ACD]/25 bg-[#6A5ACD]/10 px-2 py-2 text-center">
+                <span class="text-[10px] font-bold uppercase tracking-wide text-[#B8A7FF]">Hora</span>
+                <span class="mt-0.5 text-xs font-bold leading-tight text-white">{{ app.time }}</span>
+              </div>
+
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+                  <p class="truncate font-bold text-white">{{ app.patientName }}</p>
+                  <AppStatusBadge :status="app.statusCode" size="sm" />
+                </div>
+                <p class="mt-1 text-sm text-neutral-300">
+                  {{ app.doctor }}
+                  <span class="text-neutral-500">· {{ app.specialty }}</span>
+                </p>
+              </div>
             </div>
-            <span
-              :class="['shrink-0 rounded-full px-3 py-1 text-xs font-semibold', statusClass(app.status)]"
-            >
-              {{ app.status }}
-            </span>
-          </div>
 
-          <p class="text-sm text-neutral-300">
-            {{ app.doctor }}
-            <span class="text-neutral-500">· {{ app.specialty }}</span>
-          </p>
+            <BaseButton block size="sm" variant="secondary" @click="$emit('view-appointment', app)">
+              Ver detalle
+              <IconChevronRight class="h-4 w-4" />
+            </BaseButton>
+          </li>
+        </ul>
 
-          <div class="flex items-center justify-between gap-2 text-xs text-neutral-400">
-            <span class="truncate">{{ app.consultorio }} · {{ app.type }}</span>
-            <button
-              @click="$emit('view-appointment', app)"
-              class="shrink-0 rounded-lg bg-[#6A5ACD]/15 px-3 py-1.5 text-xs font-semibold text-[#B8A7FF] transition-colors hover:text-[#E6E1FF]"
-            >
-              Ver
-            </button>
-          </div>
-        </li>
-      </ul>
-
-      <div class="hidden overflow-x-auto lg:block">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-neutral-950 text-xs font-semibold text-neutral-400 uppercase tracking-wider border-b border-[#6A5ACD]/20">
-              <th class="py-3.5 px-6">Hora</th>
-              <th class="py-3.5 px-6">Paciente</th>
-              <th class="py-3.5 px-6">Médico / Especialidad</th>
-              <th class="py-3.5 px-6">Consultorio</th>
-              <th class="py-3.5 px-6">Tipo</th>
-              <th class="py-3.5 px-6">Estado</th>
-              <th class="py-3.5 px-6 text-right">Acciones</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-white/10 text-sm">
-            <tr v-for="app in filteredAppointments" :key="app.id" class="hover:bg-neutral-800/70 transition-colors">
-              <td class="py-4 px-6 font-bold text-white">{{ app.time }}</td>
-              <td class="py-4 px-6 font-semibold text-white">{{ app.patientName }}</td>
-              <td class="py-4 px-6">
-                <p class="font-medium text-white">{{ app.doctor }}</p>
-                <p class="text-xs text-neutral-400">{{ app.specialty }}</p>
-              </td>
-              <td class="py-4 px-6 text-neutral-300 font-medium">{{ app.consultorio }}</td>
-              <td class="py-4 px-6">
-                <span class="text-xs bg-neutral-800 text-neutral-200 px-2.5 py-1 rounded-full font-medium">{{ app.type }}</span>
-              </td>
-              <td class="py-4 px-6">
-                <span :class="[
-                  'text-xs font-semibold px-3 py-1 rounded-full inline-block',
-                  statusClass(app.status),
-                ]">
-                  {{ app.status }}
-                </span>
-              </td>
-              <td class="py-4 px-6 text-right space-x-2">
-                <button @click="$emit('view-appointment', app)" class="text-[#B8A7FF] hover:text-[#E6E1FF] font-semibold text-xs bg-[#6A5ACD]/15 px-3 py-1.5 rounded-lg transition-colors">
-                  Ver
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+        <div class="hidden overflow-x-auto lg:block">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[#6A5ACD]/20 bg-neutral-950 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                <th class="px-4 py-2.5">Hora</th>
+                <th class="px-4 py-2.5">Paciente</th>
+                <th class="px-4 py-2.5">Médico / Especialidad</th>
+                <th class="px-4 py-2.5">Estado</th>
+                <th class="px-4 py-2.5 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/10 text-sm">
+              <tr v-for="app in filteredAppointments" :key="app.id" class="transition-colors hover:bg-neutral-800/70">
+                <td class="whitespace-nowrap px-4 py-3 font-semibold tabular-nums text-white">{{ app.time }}</td>
+                <td class="px-4 py-3 font-semibold text-white">{{ app.patientName }}</td>
+                <td class="px-4 py-3">
+                  <p class="font-medium text-white">{{ app.doctor }}</p>
+                  <p class="text-xs text-neutral-400">{{ app.specialty }}</p>
+                </td>
+                <td class="px-4 py-3">
+                  <AppStatusBadge :status="app.statusCode" />
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <button
+                    type="button"
+                    class="rounded-lg bg-[#6A5ACD]/15 px-2.5 py-1.5 text-xs font-semibold text-[#B8A7FF] transition-colors hover:text-[#E6E1FF]"
+                    @click="$emit('view-appointment', app)"
+                  >
+                    Gestionar
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </template>
     </section>
   </div>
 </template>

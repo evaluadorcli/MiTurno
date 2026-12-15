@@ -3,9 +3,14 @@ import { computed, onMounted, ref } from 'vue'
 import NextAppointmentCard from '@/components/NextAppointmentCard.vue'
 import AppointmentCard from '@/components/AppointmentCard.vue'
 import AppointmentDetailModal from '@/components/AppointmentDetailModal.vue'
+import AppEmptyState from '@/components/ui/AppEmptyState.vue'
+import AppPageHeader from '@/components/ui/AppPageHeader.vue'
 import CancelAppointmentModal from '@/features/appointments/components/CancelAppointmentModal.vue'
 import RescheduleAppointmentModal from '@/features/appointments/components/RescheduleAppointmentModal.vue'
 import { useMyAppointments } from '@/features/appointments/composables/useMyAppointments'
+import IconCalendarBlankOutline from '~icons/mdi/calendar-blank-outline'
+import IconCalendarPlus from '~icons/mdi/calendar-plus'
+import IconHistory from '~icons/mdi/history'
 import type { Appointment } from '@/features/appointments/types'
 import {
   toAppointmentView,
@@ -108,33 +113,43 @@ async function onCancel(reason: string): Promise<void> {
 
 <template>
   <div class="space-y-6 pb-12">
+    <AppPageHeader eyebrow="Portal del paciente" title="Mi panel">
+      <template #actions>
+        <RouterLink
+          :to="{ name: 'patient-book-appointment' }"
+          class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#6A5ACD] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#7c6dd8] sm:w-auto"
+        >
+          <IconCalendarPlus class="h-4 w-4" />
+          Agendar cita
+        </RouterLink>
+      </template>
+    </AppPageHeader>
+
     <div
       v-if="error"
-      class="rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-sm text-rose-300"
+      class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
       role="alert"
     >
       {{ error }}
     </div>
 
-    <div v-if="loading" class="bg-neutral-900 p-6 sm:p-8 rounded-3xl border border-[#6A5ACD]/20 text-center text-sm text-neutral-400">
+    <div
+      v-if="loading"
+      class="rounded-3xl border border-[#6A5ACD]/20 bg-neutral-900 p-6 text-center text-sm text-neutral-400 sm:p-8"
+    >
       Cargando tus citas…
     </div>
 
     <template v-else>
-      <section>
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <section class="space-y-4">
+        <div class="flex items-center justify-between gap-3">
           <h2 class="text-lg font-bold text-white">Próxima cita</h2>
-          <div class="flex items-center gap-4">
-            <RouterLink
-              :to="{ name: 'patient-book-appointment' }"
-              class="text-xs font-semibold text-[#B8A7FF] hover:underline"
-            >
-              + Agendar cita
-            </RouterLink>
-            <RouterLink to="/portal/paciente/citas" class="text-xs font-semibold text-[#B8A7FF] hover:underline">
-              Ver todas
-            </RouterLink>
-          </div>
+          <RouterLink
+            to="/portal/paciente/citas"
+            class="text-xs font-semibold text-[#B8A7FF] hover:underline"
+          >
+            Ver todas
+          </RouterLink>
         </div>
 
         <NextAppointmentCard
@@ -144,17 +159,18 @@ async function onCancel(reason: string): Promise<void> {
           @reschedule="openReschedule"
           @cancel="openCancel"
         />
-        <div v-else class="bg-neutral-900 p-6 sm:p-8 rounded-3xl border border-[#6A5ACD]/20 text-center">
-          <p class="text-neutral-400">No tienes citas próximas.</p>
-        </div>
+        <AppEmptyState
+          v-else
+          title="Sin citas próximas"
+          description="Agenda una cita para verla aquí."
+          :icon="IconCalendarBlankOutline"
+        />
       </section>
 
-      <section>
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h2 class="text-lg font-bold text-white">Mis próximas citas</h2>
-        </div>
+      <section class="space-y-4">
+        <h2 class="text-lg font-bold text-white">Siguientes citas</h2>
 
-        <div class="space-y-4">
+        <div v-if="upcomingViews.length" class="space-y-3">
           <AppointmentCard
             v-for="appointment in upcomingViews"
             :key="appointment.id"
@@ -162,24 +178,26 @@ async function onCancel(reason: string): Promise<void> {
             @view-details="openDetails"
             @reschedule="openReschedule"
           />
-          <p
-            v-if="upcomingViews.length === 0"
-            class="text-sm text-neutral-400 bg-neutral-900 p-6 rounded-2xl border border-[#6A5ACD]/20 text-center"
-          >
-            No hay más citas próximas.
-          </p>
         </div>
+        <AppEmptyState
+          v-else
+          title="Sin más citas próximas"
+          :icon="IconCalendarBlankOutline"
+        />
       </section>
 
-      <section>
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <section class="space-y-4">
+        <div class="flex items-center justify-between gap-3">
           <h2 class="text-lg font-bold text-white">Citas anteriores</h2>
-          <RouterLink to="/portal/paciente/historial" class="text-xs font-semibold text-[#B8A7FF] hover:underline">
-            Ver historial completo
+          <RouterLink
+            to="/portal/paciente/historial"
+            class="text-xs font-semibold text-[#B8A7FF] hover:underline"
+          >
+            Ver historial
           </RouterLink>
         </div>
 
-        <div class="space-y-3">
+        <div v-if="pastViews.length" class="space-y-3">
           <AppointmentCard
             v-for="appointment in pastViews"
             :key="appointment.id"
@@ -187,13 +205,12 @@ async function onCancel(reason: string): Promise<void> {
             is-past
             @view-details="openDetails"
           />
-          <p
-            v-if="pastViews.length === 0"
-            class="text-sm text-neutral-400 bg-neutral-900 p-6 rounded-2xl border border-[#6A5ACD]/20 text-center"
-          >
-            Aún no hay citas anteriores.
-          </p>
         </div>
+        <AppEmptyState
+          v-else
+          title="Sin citas anteriores"
+          :icon="IconHistory"
+        />
       </section>
     </template>
 

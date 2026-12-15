@@ -15,6 +15,26 @@ const TIME_FORMATTER = new Intl.DateTimeFormat('es-NI', {
   hour12: true,
 })
 
+const WEEKDAY_FORMATTER = new Intl.DateTimeFormat('es-NI', {
+  timeZone: 'America/Managua',
+  weekday: 'short',
+})
+
+const DAY_FORMATTER = new Intl.DateTimeFormat('es-NI', {
+  timeZone: 'America/Managua',
+  day: '2-digit',
+})
+
+const MONTH_FORMATTER = new Intl.DateTimeFormat('es-NI', {
+  timeZone: 'America/Managua',
+  month: 'short',
+})
+
+const YEAR_FORMATTER = new Intl.DateTimeFormat('es-NI', {
+  timeZone: 'America/Managua',
+  year: 'numeric',
+})
+
 const DATE_TIME_FORMATTER = new Intl.DateTimeFormat('es-NI', {
   timeZone: 'America/Managua',
   day: '2-digit',
@@ -24,6 +44,13 @@ const DATE_TIME_FORMATTER = new Intl.DateTimeFormat('es-NI', {
   minute: '2-digit',
   hour12: true,
 })
+
+export interface AppointmentDateParts {
+  weekday: string
+  day: string
+  month: string
+  year: string
+}
 
 export interface AppointmentView {
   id: string
@@ -38,6 +65,18 @@ export interface AppointmentView {
   reason: string | null
   startsAt: string
   endsAt: string
+}
+
+export function appointmentDateParts(iso: string): AppointmentDateParts {
+  const date = new Date(iso)
+  const weekday = WEEKDAY_FORMATTER.format(date).replace('.', '')
+
+  return {
+    weekday: weekday.charAt(0).toUpperCase() + weekday.slice(1),
+    day: DAY_FORMATTER.format(date),
+    month: MONTH_FORMATTER.format(date).replace('.', '').toUpperCase(),
+    year: YEAR_FORMATTER.format(date),
+  }
 }
 
 export function formatAppointmentDate(iso: string): string {

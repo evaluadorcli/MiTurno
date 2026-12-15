@@ -1,5 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import BaseButton from '@/components/BaseButton.vue'
+import AppDateTile from '@/components/ui/AppDateTile.vue'
+import AppStatusBadge from '@/components/ui/AppStatusBadge.vue'
+import AppPageHeader from '@/components/ui/AppPageHeader.vue'
+import IconChevronRight from '~icons/mdi/chevron-right'
 import type { AppointmentStatus } from '@/features/appointments/types'
 import { STATUS_LABELS } from '@/features/appointments/types'
 import type { ClinicAppointmentRow } from '@/features/clinic/composables/useClinicAppointments'
@@ -56,41 +61,26 @@ function clearFilters(): void {
   dateFilter.value = ''
 }
 
-function statusClass(status: AppointmentStatus): string {
-  switch (status) {
-    case 'CONFIRMED':
-      return 'bg-[#6A5ACD]/20 text-[#B8A7FF]'
-    case 'PENDING':
-    case 'SCHEDULED':
-      return 'bg-amber-500/15 text-amber-300'
-    case 'IN_PROGRESS':
-      return 'bg-violet-500/10 text-violet-300'
-    case 'COMPLETED':
-      return 'bg-[#6A5ACD]/20 text-[#B8A7FF]'
-    case 'NO_SHOW':
-      return 'bg-orange-500/10 text-orange-300'
-    case 'CANCELLED':
-      return 'bg-rose-500/15 text-rose-300'
-    default:
-      return 'bg-neutral-800 text-neutral-200'
-  }
-}
 </script>
 
 <template>
   <div class="space-y-6 pb-12">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <h2 class="text-xl font-bold text-white sm:text-2xl">Gestión de Citas</h2>
-      </div>
-      <button
-        v-if="canCreate"
-        class="w-full rounded-xl bg-[#6A5ACD] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7c6dd8] sm:w-auto"
-        @click="$emit('new-appointment')"
-      >
-        + Nueva Cita
-      </button>
-    </div>
+    <AppPageHeader
+      eyebrow="Clínica"
+      title="Gestión de citas"
+      description="Consulta, filtra y actualiza las citas de la institución."
+    >
+      <template #actions>
+        <button
+          v-if="canCreate"
+          type="button"
+          class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#6A5ACD] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#7c6dd8] sm:w-auto"
+          @click="$emit('new-appointment')"
+        >
+          Nueva cita
+        </button>
+      </template>
+    </AppPageHeader>
 
     <div class="bg-neutral-900 rounded-3xl shadow-xs border border-[#6A5ACD]/20 p-4 sm:p-5">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -141,95 +131,83 @@ function statusClass(status: AppointmentStatus): string {
       </div>
 
       <div v-else>
-        <ul class="divide-y divide-white/10 lg:hidden">
+        <ul class="divide-y divide-[#6A5ACD]/15 lg:hidden">
           <li v-for="app in filteredAppointments" :key="app.id" class="space-y-3 px-4 py-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0">
-                <p class="text-xs font-semibold text-neutral-500">#{{ app.code }}</p>
-                <p class="mt-0.5 truncate font-bold text-white">{{ app.patientName }}</p>
+            <div class="flex items-start gap-3">
+              <AppDateTile :iso="app.startsAt" show-year />
+
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                  <p class="truncate font-bold text-white">{{ app.patientName }}</p>
+                  <AppStatusBadge :status="app.statusCode" size="sm" />
+                </div>
+
+                <p class="mt-0.5 text-xs text-neutral-500">
+                  #{{ app.code }} · {{ app.time }}
+                </p>
+
+                <p class="mt-1.5 truncate text-sm font-medium text-neutral-200">
+                  {{ app.doctor }}
+                </p>
+                <p class="truncate text-xs text-neutral-400">{{ app.specialty }}</p>
               </div>
-              <span
-                :class="[
-                  'shrink-0 rounded-full px-3 py-1 text-xs font-semibold',
-                  statusClass(app.statusCode),
-                ]"
-              >
-                {{ app.status }}
-              </span>
             </div>
 
-            <div>
-              <p class="text-sm font-medium text-white">{{ app.doctor }}</p>
-              <p class="text-xs text-neutral-400">{{ app.specialty }}</p>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400">
-              <span>{{ app.date }}, {{ app.time }}</span>
-              <span>Registró: {{ app.createdByName }}</span>
-            </div>
-
-            <button
-              class="w-full rounded-lg border border-[#6A5ACD]/30 bg-[#6A5ACD]/15 px-3 py-2 text-xs font-semibold text-[#B8A7FF] transition-colors hover:bg-[#6A5ACD]/25"
+            <BaseButton
+              block
+              size="sm"
+              variant="secondary"
               @click="$emit('view-appointment', app)"
             >
-              Gestionar
-            </button>
+              Gestionar cita
+              <IconChevronRight class="h-4 w-4" />
+            </BaseButton>
           </li>
         </ul>
 
         <div class="hidden overflow-x-auto lg:block">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr
-              class="bg-neutral-950 text-xs font-semibold text-neutral-400 uppercase tracking-wider border-b border-[#6A5ACD]/20"
-            >
-              <th class="py-3.5 px-6">ID Cita</th>
-              <th class="py-3.5 px-6">Paciente</th>
-              <th class="py-3.5 px-6">Especialista</th>
-              <th class="py-3.5 px-6">Fecha y Hora</th>
-              <th class="py-3.5 px-6">Estado</th>
-              <th class="py-3.5 px-6">Registrada por</th>
-              <th class="py-3.5 px-6 text-right">Acciones</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-white/10 text-sm">
-            <tr
-              v-for="app in filteredAppointments"
-              :key="app.id"
-              class="hover:bg-neutral-800 transition-colors"
-            >
-              <td class="py-4 px-6 font-bold text-white">#{{ app.code }}</td>
-              <td class="py-4 px-6 font-semibold text-white">{{ app.patientName }}</td>
-              <td class="py-4 px-6">
-                <p class="font-medium text-white">{{ app.doctor }}</p>
-                <p class="text-xs text-neutral-400">{{ app.specialty }}</p>
-              </td>
-              <td class="py-4 px-6 text-neutral-300">{{ app.date }}, {{ app.time }}</td>
-              <td class="py-4 px-6">
-                <span
-                  :class="[
-                    'text-xs font-semibold px-3 py-1 rounded-full inline-block',
-                    statusClass(app.statusCode),
-                  ]"
-                >
-                  {{ app.status }}
-                </span>
-              </td>
-              <td class="py-4 px-6">
-                <p class="font-medium text-white">{{ app.createdByName }}</p>
-                <p class="text-xs text-neutral-400">{{ app.createdByRole }}</p>
-              </td>
-              <td class="py-4 px-6 text-right">
-                <button
-                  class="text-[#B8A7FF] hover:underline font-semibold text-xs"
-                  @click="$emit('view-appointment', app)"
-                >
-                  Gestionar
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[#6A5ACD]/20 bg-neutral-950 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                <th class="px-4 py-2.5">Paciente</th>
+                <th class="px-4 py-2.5">Especialista</th>
+                <th class="px-4 py-2.5">Fecha y hora</th>
+                <th class="px-4 py-2.5">Estado</th>
+                <th class="px-4 py-2.5 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/10 text-sm">
+              <tr
+                v-for="app in filteredAppointments"
+                :key="app.id"
+                class="transition-colors hover:bg-neutral-800/70"
+              >
+                <td class="px-4 py-3">
+                  <p class="font-semibold text-white">{{ app.patientName }}</p>
+                  <p class="text-[11px] text-neutral-500">#{{ app.code }}</p>
+                </td>
+                <td class="px-4 py-3">
+                  <p class="font-medium text-white">{{ app.doctor }}</p>
+                  <p class="text-xs text-neutral-400">{{ app.specialty }}</p>
+                </td>
+                <td class="whitespace-nowrap px-4 py-3 text-neutral-300">
+                  {{ app.date }} · {{ app.time }}
+                </td>
+                <td class="px-4 py-3">
+                  <AppStatusBadge :status="app.statusCode" />
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <button
+                    type="button"
+                    class="rounded-lg bg-[#6A5ACD]/15 px-2.5 py-1.5 text-xs font-semibold text-[#B8A7FF] transition-colors hover:text-[#E6E1FF]"
+                    @click="$emit('view-appointment', app)"
+                  >
+                    Gestionar
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

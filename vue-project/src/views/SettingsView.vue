@@ -3,9 +3,11 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import IconAccountCircleOutline from '~icons/mdi/account-circle-outline'
 import IconEmailOutline from '~icons/mdi/email-outline'
-import IconShieldAccountOutline from '~icons/mdi/shield-account-outline'
 import IconHospitalBuilding from '~icons/mdi/hospital-building'
 import IconInformationOutline from '~icons/mdi/information-outline'
+import IconClockOutline from '~icons/mdi/clock-outline'
+import IconAccountEdit from '~icons/mdi/account-edit'
+import AppPageHeader from '@/components/ui/AppPageHeader.vue'
 import { useAuth } from '@/features/auth/composables/useAuth'
 import { roleLabel } from '@/features/auth/portal'
 
@@ -29,23 +31,35 @@ const lastLogin = computed(() => {
 </script>
 
 <template>
-  <div class="space-y-6 pb-12 max-w-4xl">
-    <div>
-      <h2 class="text-xl font-bold text-white sm:text-2xl">Configuración de la Cuenta</h2>
-    </div>
+  <div class="max-w-3xl space-y-5 pb-12">
+    <AppPageHeader
+      eyebrow="Cuenta"
+      title="Configuración"
+      description="Datos de acceso y preferencias."
+    />
 
-    <div class="bg-neutral-900 p-5 sm:p-8 rounded-3xl shadow-sm border border-[#6A5ACD]/20 space-y-4 sm:space-y-5">
-      <div class="flex items-center gap-3">
-        <div class="w-12 h-12 rounded-2xl bg-[#6A5ACD]/15 text-[#B8A7FF] flex items-center justify-center">
-          <IconAccountCircleOutline class="h-7 w-7" />
+    <section class="space-y-5 rounded-3xl border border-[#6A5ACD]/20 bg-neutral-900 p-5 shadow-sm sm:p-8">
+      <header class="flex items-center justify-between gap-4">
+        <div class="flex min-w-0 items-center gap-3">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#6A5ACD]/15 text-[#B8A7FF]">
+            <IconAccountCircleOutline class="h-7 w-7" />
+          </div>
+          <div class="min-w-0">
+            <h3 class="truncate text-base font-bold text-white sm:text-lg">{{ displayName }}</h3>
+            <p class="text-xs text-neutral-400">{{ displayRole }}</p>
+          </div>
         </div>
-        <div>
-          <h3 class="text-lg font-bold text-white">{{ displayName }}</h3>
-          <p class="text-xs text-neutral-400">{{ displayRole }}</p>
-        </div>
-      </div>
+        <RouterLink
+          to="/portal/paciente/perfil"
+          class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[#6A5ACD]/30 bg-[#6A5ACD]/15 px-3 py-2 text-xs font-semibold text-[#B8A7FF] transition-colors hover:bg-[#6A5ACD]/25 sm:px-4 sm:text-sm"
+        >
+          <IconAccountEdit class="h-4 w-4" />
+          <span class="hidden sm:inline">Editar perfil</span>
+          <span class="sm:hidden">Editar</span>
+        </RouterLink>
+      </header>
 
-      <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+      <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div class="rounded-2xl bg-neutral-950 p-4">
           <dt class="flex items-center gap-2 text-xs font-semibold text-neutral-400 uppercase">
             <IconEmailOutline class="h-4 w-4" />
@@ -55,37 +69,29 @@ const lastLogin = computed(() => {
         </div>
         <div class="rounded-2xl bg-neutral-950 p-4">
           <dt class="flex items-center gap-2 text-xs font-semibold text-neutral-400 uppercase">
-            <IconShieldAccountOutline class="h-4 w-4" />
-            Rol de acceso
-          </dt>
-          <dd class="mt-1 text-sm font-semibold text-white">{{ displayRole }}</dd>
-        </div>
-        <div class="rounded-2xl bg-neutral-950 p-4">
-          <dt class="flex items-center gap-2 text-xs font-semibold text-neutral-400 uppercase">
             <IconHospitalBuilding class="h-4 w-4" />
             Clínica
           </dt>
           <dd class="mt-1 text-sm font-semibold text-white">{{ displayHospital }}</dd>
         </div>
-        <div class="rounded-2xl bg-neutral-950 p-4">
-          <dt class="text-xs font-semibold text-neutral-400 uppercase">Último acceso</dt>
+        <div class="rounded-2xl bg-neutral-950 p-4 sm:col-span-2">
+          <dt class="flex items-center gap-2 text-xs font-semibold text-neutral-400 uppercase">
+            <IconClockOutline class="h-4 w-4" />
+            Último acceso
+          </dt>
           <dd class="mt-1 text-sm font-semibold text-white">{{ lastLogin }}</dd>
         </div>
       </dl>
+    </section>
 
-      <div class="flex items-start gap-3 rounded-2xl border border-[#6A5ACD]/20 bg-[#6A5ACD]/15 p-4">
-        <IconInformationOutline class="h-5 w-5 text-[#B8A7FF] shrink-0 mt-0.5" />
-        <p class="text-sm text-[#B8A7FF]">
-          Notificaciones, seguridad y privacidad se gestionan desde la clínica.
-        </p>
-      </div>
-
-      <RouterLink
-        to="/portal/paciente/perfil"
-        class="inline-flex w-full items-center justify-center rounded-xl bg-[#6A5ACD] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#7c6dd8] sm:w-auto"
-      >
-        Ir a mi perfil
-      </RouterLink>
-    </div>
+    <section class="rounded-3xl border border-[#6A5ACD]/20 bg-neutral-900 p-5 shadow-sm sm:p-8">
+      <h3 class="flex items-center gap-2 text-sm font-bold text-white">
+        <IconInformationOutline class="h-4 w-4 text-[#B8A7FF]" />
+        Preferencias
+      </h3>
+      <p class="mt-2 text-sm text-neutral-400">
+        Notificaciones, seguridad y privacidad se gestionan desde la clínica.
+      </p>
+    </section>
   </div>
 </template>

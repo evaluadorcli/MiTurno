@@ -72,46 +72,40 @@ export const APPOINTMENT_STATUS_META: Record<AppointmentStatus, AppointmentStatu
 
 export const STATUS_TONE_CLASSES: Record<
   AppointmentTone,
-  { badge: string; dot: string; icon: string; soft: string; text: string }
+  { badge: string; icon: string; soft: string; text: string }
 > = {
   neutral: {
     badge: 'bg-white/5 text-neutral-300 ring-white/10',
-    dot: 'bg-neutral-500',
     icon: 'text-neutral-400',
     soft: 'bg-white/5 text-neutral-300',
     text: 'text-neutral-300',
   },
   info: {
     badge: 'bg-sky-500/10 text-sky-300 ring-sky-500/30',
-    dot: 'bg-sky-400',
     icon: 'text-sky-300',
     soft: 'bg-sky-500/10 text-sky-300',
     text: 'text-sky-300',
   },
   warning: {
     badge: 'bg-amber-500/10 text-amber-300 ring-amber-500/30',
-    dot: 'bg-amber-400',
     icon: 'text-amber-300',
     soft: 'bg-amber-500/10 text-amber-300',
     text: 'text-amber-300',
   },
   success: {
     badge: 'bg-emerald-500/10 text-emerald-300 ring-emerald-500/30',
-    dot: 'bg-emerald-400',
     icon: 'text-emerald-300',
     soft: 'bg-emerald-500/10 text-emerald-300',
     text: 'text-emerald-300',
   },
   danger: {
     badge: 'bg-rose-500/10 text-rose-300 ring-rose-500/30',
-    dot: 'bg-rose-400',
     icon: 'text-rose-300',
     soft: 'bg-rose-500/10 text-rose-300',
     text: 'text-rose-300',
   },
   violet: {
     badge: 'bg-violet-500/10 text-violet-300 ring-violet-500/30',
-    dot: 'bg-violet-400',
     icon: 'text-violet-300',
     soft: 'bg-violet-500/10 text-violet-300',
     text: 'text-violet-300',

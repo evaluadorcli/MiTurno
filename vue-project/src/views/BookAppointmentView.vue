@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import BaseButton from '@/components/BaseButton.vue'
+import AppPageHeader from '@/components/ui/AppPageHeader.vue'
 import { ApiError } from '@/services/http'
 import { patientsService } from '@/features/patients/services/patients.service'
 import { patientFullName, type Patient } from '@/features/patients/types'
@@ -347,13 +348,14 @@ function errorMessage(exception: unknown, fallback: string): string {
         <div class="flex flex-col sm:flex-row gap-3 pt-2">
           <RouterLink
             :to="{ name: 'patient-appointments' }"
-            class="inline-flex items-center justify-center rounded-xl bg-[#6A5ACD] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#7c6dd8] transition-colors"
+            class="inline-flex w-full items-center justify-center rounded-xl bg-[#6A5ACD] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#7c6dd8] sm:w-auto"
           >
             Ver mis citas
           </RouterLink>
           <BaseButton
             buttonText="Agendar otra cita"
             variant="outline"
+            class="w-full sm:w-auto"
             @click="resetBooking"
           />
         </div>
@@ -361,10 +363,11 @@ function errorMessage(exception: unknown, fallback: string): string {
     </div>
 
     <template v-else>
-      <div>
-        <h2 class="text-xl font-bold text-white sm:text-2xl">Agendar nueva cita</h2>
-        <p class="text-sm text-neutral-400">Selecciona clínica, especialidad, profesional y horario.</p>
-      </div>
+      <AppPageHeader
+        eyebrow="Portal del paciente"
+        title="Agendar cita"
+        description="Selecciona clínica, especialidad, profesional y horario."
+      />
 
       <div
         v-if="catalogError"

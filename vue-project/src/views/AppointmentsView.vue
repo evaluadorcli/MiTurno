@@ -2,6 +2,10 @@
 import { computed, onMounted, ref } from 'vue'
 import AppointmentCard from '@/components/AppointmentCard.vue'
 import AppointmentDetailModal from '@/components/AppointmentDetailModal.vue'
+import AppEmptyState from '@/components/ui/AppEmptyState.vue'
+import AppPageHeader from '@/components/ui/AppPageHeader.vue'
+import IconCalendarBlankOutline from '~icons/mdi/calendar-blank-outline'
+import IconCalendarPlus from '~icons/mdi/calendar-plus'
 import CancelAppointmentModal from '@/features/appointments/components/CancelAppointmentModal.vue'
 import RescheduleAppointmentModal from '@/features/appointments/components/RescheduleAppointmentModal.vue'
 import { useMyAppointments } from '@/features/appointments/composables/useMyAppointments'
@@ -129,17 +133,17 @@ async function onCancel(reason: string): Promise<void> {
 
 <template>
   <div class="space-y-6 pb-12">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <h2 class="text-xl font-bold text-white sm:text-2xl">Mis Citas Médicas</h2>
-      </div>
-      <RouterLink
-        :to="{ name: 'patient-book-appointment' }"
-        class="inline-flex w-full items-center justify-center rounded-xl bg-[#6A5ACD] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#7c6dd8] sm:w-auto"
-      >
-        + Agendar cita
-      </RouterLink>
-    </div>
+    <AppPageHeader eyebrow="Portal del paciente" title="Mis citas médicas">
+      <template #actions>
+        <RouterLink
+          :to="{ name: 'patient-book-appointment' }"
+          class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#6A5ACD] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#7c6dd8] sm:w-auto"
+        >
+          <IconCalendarPlus class="h-4 w-4" />
+          Agendar cita
+        </RouterLink>
+      </template>
+    </AppPageHeader>
 
     <div
       v-if="error"
@@ -161,33 +165,41 @@ async function onCancel(reason: string): Promise<void> {
       Cargando tus citas…
     </div>
 
-    <div v-else-if="upcomingViews.length === 0" class="bg-neutral-900 p-6 sm:p-8 rounded-3xl border border-[#6A5ACD]/20 text-center">
-      <p class="text-neutral-400">No tienes citas próximas.</p>
-    </div>
+    <AppEmptyState
+      v-else-if="upcomingViews.length === 0"
+      title="Sin citas próximas"
+      description="Agenda una cita para verla aquí."
+      :icon="IconCalendarBlankOutline"
+    />
 
     <div v-else class="space-y-4">
-      <div v-for="appointment in upcomingViews" :key="appointment.id" class="space-y-2">
-        <AppointmentCard
-          :appointment="appointment"
-          @view-details="openDetails"
-          @reschedule="openReschedule"
-        />
-        <div class="flex flex-wrap justify-end gap-2">
-          <button
-            class="text-xs font-semibold text-amber-400 hover:text-amber-300 px-2 py-1 rounded-lg hover:bg-amber-500/10 transition-colors disabled:opacity-50"
-            :disabled="submitting"
-            @click="onNotifyReschedule(appointment.id)"
-          >
-            Informar que reagendaré
-          </button>
-          <button
-            class="text-xs font-semibold text-rose-400 hover:text-rose-300 px-2 py-1 rounded-lg hover:bg-rose-500/10 transition-colors"
-            @click="openCancel(appointment)"
-          >
-            Cancelar cita
-          </button>
-        </div>
-      </div>
+      <AppointmentCard
+        v-for="appointment in upcomingViews"
+        :key="appointment.id"
+        :appointment="appointment"
+        @view-details="openDetails"
+        @reschedule="openReschedule"
+      >
+        <template #footer>
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <button
+              type="button"
+              :disabled="submitting"
+              class="rounded-lg px-2 py-1 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-500/10 hover:text-amber-200 disabled:opacity-50"
+              @click="onNotifyReschedule(appointment.id)"
+            >
+              Avisar que reagendaré
+            </button>
+            <button
+              type="button"
+              class="rounded-lg px-2 py-1 text-xs font-semibold text-rose-300 transition-colors hover:bg-rose-500/10 hover:text-rose-200"
+              @click="openCancel(appointment)"
+            >
+              Cancelar cita
+            </button>
+          </div>
+        </template>
+      </AppointmentCard>
     </div>
 
     <AppointmentDetailModal

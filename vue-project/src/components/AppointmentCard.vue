@@ -1,42 +1,79 @@
-<script setup>
+<script setup lang="ts">
 import BaseButton from '@/components/BaseButton.vue'
+import AppDateTile from '@/components/ui/AppDateTile.vue'
 import AppStatusBadge from '@/components/ui/AppStatusBadge.vue'
-import IconHistory from '~icons/mdi/history'
-import IconStethoscope from '~icons/mdi/stethoscope'
+import type { AppointmentView } from '@/features/appointments/utils/appointment-format'
+import IconClockOutline from '~icons/mdi/clock-outline'
+import IconMapMarkerOutline from '~icons/mdi/map-marker-outline'
 
-defineProps({
-  appointment: {
-    type: Object,
-    required: true
-  },
-  isPast: {
-    type: Boolean,
-    default: false
-  }
-})
+withDefaults(
+  defineProps<{
+    appointment: AppointmentView
+    isPast?: boolean
+  }>(),
+  { isPast: false },
+)
 
-defineEmits(['view-details', 'reschedule'])
+defineEmits<{
+  'view-details': [appointment: AppointmentView]
+  reschedule: [appointment: AppointmentView]
+}>()
 </script>
 
 <template>
-  <div class="bg-neutral-900 p-6 rounded-2xl shadow-sm border border-[#6A5ACD]/20 hover:shadow-md transition-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <div class="flex items-start space-x-4">
-      <div class="w-12 h-12 rounded-2xl bg-[#6A5ACD]/15 text-[#B8A7FF] font-bold flex items-center justify-center text-xl flex-shrink-0">
-        <component :is="isPast ? IconHistory : IconStethoscope" class="h-6 w-6" />
-      </div>
-      <div class="space-y-1">
-        <div class="flex items-center space-x-2">
-          <h4 class="font-bold text-white text-base">{{ appointment.specialty }}</h4>
-          <AppStatusBadge :status="appointment.statusCode" size="sm" />
+  <article
+    class="rounded-2xl border border-[#6A5ACD]/20 bg-neutral-900 p-4 transition-colors hover:border-[#6A5ACD]/40 sm:p-5"
+  >
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex min-w-0 items-start gap-3.5">
+        <AppDateTile :iso="appointment.startsAt" :muted="isPast" :show-year="isPast" />
+
+        <div class="min-w-0 space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="truncate text-base font-bold text-white">
+              {{ appointment.specialty }}
+            </h3>
+            <AppStatusBadge :status="appointment.statusCode" size="sm" />
+          </div>
+
+          <p class="truncate text-sm font-medium text-neutral-200">
+            {{ appointment.doctor }}
+          </p>
+
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-400">
+            <span class="inline-flex items-center gap-1">
+              <IconClockOutline class="h-3.5 w-3.5 shrink-0 text-[#B8A7FF]" />
+              {{ appointment.time }}
+            </span>
+            <span class="inline-flex min-w-0 items-center gap-1">
+              <IconMapMarkerOutline class="h-3.5 w-3.5 shrink-0 text-[#B8A7FF]" />
+              <span class="truncate">{{ appointment.clinic }}</span>
+            </span>
+          </div>
         </div>
-        <p class="text-sm text-neutral-200 font-medium">{{ appointment.doctor }}</p>
-        <p class="text-xs text-neutral-400">{{ appointment.date }} a las {{ appointment.time }} • {{ appointment.clinic }}</p>
+      </div>
+
+      <div class="flex shrink-0 flex-col gap-2 border-t border-[#6A5ACD]/15 pt-3 sm:flex-row sm:border-t-0 sm:pt-0">
+        <BaseButton
+          button-text="Ver detalle"
+          size="sm"
+          variant="outline"
+          class="w-full sm:w-auto"
+          @click="$emit('view-details', appointment)"
+        />
+        <BaseButton
+          v-if="!isPast"
+          button-text="Reprogramar"
+          size="sm"
+          variant="secondary"
+          class="w-full sm:w-auto"
+          @click="$emit('reschedule', appointment)"
+        />
       </div>
     </div>
 
-    <div class="flex items-center space-x-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#6A5ACD]/20">
-      <BaseButton buttonText="Ver detalles" size="sm" variant="outline" @click="$emit('view-details', appointment)" />
-      <BaseButton v-if="!isPast" buttonText="Reprogramar" size="sm" variant="secondary" @click="$emit('reschedule', appointment)" />
+    <div v-if="$slots.footer" class="mt-3 border-t border-[#6A5ACD]/15 pt-3">
+      <slot name="footer" />
     </div>
-  </div>
+  </article>
 </template>

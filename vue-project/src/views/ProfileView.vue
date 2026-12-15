@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import RegisterPatientModal from '@/components/RegisterPatientModal.vue'
+import AppEmptyState from '@/components/ui/AppEmptyState.vue'
+import AppPageHeader from '@/components/ui/AppPageHeader.vue'
 import { patientsService } from '@/features/patients/services/patients.service'
 import { patientFullName, type Patient } from '@/features/patients/types'
 import IconAccountEdit from '~icons/mdi/account-edit'
+import IconAccountOutline from '~icons/mdi/account-outline'
 
 const patients = ref<Patient[]>([])
 const loading = ref(false)
@@ -63,9 +66,7 @@ onMounted(async () => {
 
 <template>
   <div class="space-y-6 pb-12 max-w-3xl">
-    <div>
-      <h2 class="text-xl font-bold text-white sm:text-2xl">Perfil del Paciente</h2>
-    </div>
+    <AppPageHeader eyebrow="Portal del paciente" title="Mi perfil" />
 
     <div
       v-if="error"
@@ -87,9 +88,12 @@ onMounted(async () => {
       Cargando tu perfil…
     </div>
 
-    <div v-else-if="patients.length === 0" class="bg-neutral-900 p-6 sm:p-8 rounded-3xl border border-[#6A5ACD]/20 text-center">
-      <p class="text-neutral-400">No hay un perfil de paciente vinculado a tu cuenta.</p>
-    </div>
+    <AppEmptyState
+      v-else-if="patients.length === 0"
+      title="Sin perfil vinculado"
+      description="No hay un perfil de paciente asociado a tu cuenta."
+      :icon="IconAccountOutline"
+    />
 
     <div
       v-for="patient in patients"
