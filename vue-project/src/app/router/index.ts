@@ -9,6 +9,7 @@ declare module 'vue-router' {
     guestOnly?: boolean
     roles?: string[]
     section?: string
+    title?: string
   }
 }
 
@@ -28,6 +29,7 @@ const router = createRouter({
           path: '',
           name: 'home',
           component: () => import('@/views/HomeView.vue'),
+          meta: { title: 'MiTurno — Gestión de citas médicas' },
         },
       ],
     },
@@ -35,13 +37,13 @@ const router = createRouter({
       path: '/login',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),
-      meta: { guestOnly: true },
+      meta: { guestOnly: true, title: 'Iniciar sesión | MiTurno' },
     },
     {
       path: '/registro',
       name: 'register',
       component: () => import('@/views/RegisterView.vue'),
-      meta: { guestOnly: true },
+      meta: { guestOnly: true, title: 'Crear cuenta | MiTurno' },
     },
     {
       path: '/portal/paciente',
@@ -52,37 +54,37 @@ const router = createRouter({
           path: '',
           name: 'patient-dashboard',
           component: RoutePlaceholder,
-          meta: { section: 'dashboard' },
+          meta: { section: 'dashboard', title: 'Mi panel | MiTurno' },
         },
         {
           path: 'citas',
           name: 'patient-appointments',
           component: RoutePlaceholder,
-          meta: { section: 'appointments' },
+          meta: { section: 'appointments', title: 'Mis citas | MiTurno' },
         },
         {
           path: 'citas/nueva',
           name: 'patient-book-appointment',
           component: RoutePlaceholder,
-          meta: { section: 'book-appointment' },
+          meta: { section: 'book-appointment', title: 'Reservar cita | MiTurno' },
         },
         {
           path: 'historial',
           name: 'patient-history',
           component: RoutePlaceholder,
-          meta: { section: 'history' },
+          meta: { section: 'history', title: 'Historial | MiTurno' },
         },
         {
           path: 'perfil',
           name: 'patient-profile',
           component: RoutePlaceholder,
-          meta: { section: 'profile' },
+          meta: { section: 'profile', title: 'Mi perfil | MiTurno' },
         },
         {
           path: 'configuracion',
           name: 'patient-settings',
           component: RoutePlaceholder,
-          meta: { section: 'settings' },
+          meta: { section: 'settings', title: 'Configuración | MiTurno' },
         },
       ],
     },
@@ -98,49 +100,49 @@ const router = createRouter({
           path: '',
           name: 'clinic-dashboard',
           component: RoutePlaceholder,
-          meta: { section: 'dashboard' },
+          meta: { section: 'dashboard', title: 'Panel de la clínica | MiTurno' },
         },
         {
           path: 'agenda',
           name: 'clinic-agenda',
           component: RoutePlaceholder,
-          meta: { section: 'agenda' },
+          meta: { section: 'agenda', title: 'Agenda | MiTurno' },
         },
         {
           path: 'citas',
           name: 'clinic-appointments',
           component: RoutePlaceholder,
-          meta: { section: 'appointments' },
+          meta: { section: 'appointments', title: 'Citas | MiTurno' },
         },
         {
           path: 'pacientes',
           name: 'clinic-patients',
           component: RoutePlaceholder,
-          meta: { section: 'patients' },
+          meta: { section: 'patients', title: 'Pacientes | MiTurno' },
         },
         {
           path: 'sala-espera',
           name: 'clinic-waiting-room',
           component: RoutePlaceholder,
-          meta: { section: 'waiting-room' },
+          meta: { section: 'waiting-room', title: 'Sala de espera | MiTurno' },
         },
         {
           path: 'personal',
           name: 'clinic-staff',
           component: RoutePlaceholder,
-          meta: { section: 'staff' },
+          meta: { section: 'staff', title: 'Personal médico | MiTurno' },
         },
         {
           path: 'reportes',
           name: 'clinic-reports',
           component: RoutePlaceholder,
-          meta: { section: 'reports' },
+          meta: { section: 'reports', title: 'Reportes | MiTurno' },
         },
         {
           path: 'configuracion',
           name: 'clinic-settings',
           component: RoutePlaceholder,
-          meta: { section: 'settings' },
+          meta: { section: 'settings', title: 'Configuración de la clínica | MiTurno' },
         },
       ],
     },
@@ -148,7 +150,11 @@ const router = createRouter({
       path: '/portal/admin',
       name: 'admin-portal',
       component: () => import('@/components/layout/AdminPortalLayout.vue'),
-      meta: { requiresAuth: true, roles: ['SUPER_ADMIN'] },
+      meta: {
+        requiresAuth: true,
+        roles: ['SUPER_ADMIN'],
+        title: 'Administración general | MiTurno',
+      },
     },
     {
       path: '/:pathMatch(.*)*',
@@ -156,6 +162,10 @@ const router = createRouter({
     },
   ],
   scrollBehavior: () => ({ top: 0 }),
+})
+
+router.afterEach((to) => {
+  document.title = to.meta.title ?? 'MiTurno — Gestión de citas médicas'
 })
 
 router.beforeEach((to) => {
