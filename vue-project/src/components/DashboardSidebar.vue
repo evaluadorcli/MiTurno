@@ -31,12 +31,22 @@ const initials = computed(() => {
   return value.slice(0, 2).toUpperCase()
 })
 
-const navItems = [
-  { id: 'dashboard', label: 'Inicio', icon: IconHomeOutline },
-  { id: 'appointments', label: 'Mis citas', icon: IconCalendarMonthOutline },
-  { id: 'history', label: 'Historial', icon: IconClipboardTextHistoryOutline },
-  { id: 'profile', label: 'Perfil', icon: IconAccountOutline },
-  { id: 'settings', label: 'Configuración', icon: IconCogOutline }
+const navGroups = [
+  {
+    label: 'Atención',
+    items: [
+      { id: 'dashboard', label: 'Inicio', icon: IconHomeOutline },
+      { id: 'appointments', label: 'Mis citas', icon: IconCalendarMonthOutline },
+      { id: 'history', label: 'Historial', icon: IconClipboardTextHistoryOutline }
+    ]
+  },
+  {
+    label: 'Cuenta',
+    items: [
+      { id: 'profile', label: 'Perfil', icon: IconAccountOutline },
+      { id: 'settings', label: 'Configuración', icon: IconCogOutline }
+    ]
+  }
 ]
 </script>
 
@@ -65,21 +75,28 @@ const navItems = [
       </button>
     </div>
 
-    <nav class="flex-1 space-y-1 overflow-y-auto px-4 py-4">
-      <button
-        v-for="item in navItems"
-        :key="item.id"
-        :class="[
-          'flex w-full cursor-pointer items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium transition-colors',
-          currentView === item.id
-            ? 'bg-[#6A5ACD]/15 font-semibold text-[#B8A7FF] ring-1 ring-[#6A5ACD]/30'
-            : 'text-neutral-400 hover:bg-neutral-800 hover:text-white'
-        ]"
-        @click="$emit('navigate', item.id)"
-      >
-        <component :is="item.icon" class="h-5 w-5 shrink-0" />
-        <span>{{ item.label }}</span>
-      </button>
+    <nav class="flex-1 overflow-y-auto px-4 py-4">
+      <div v-for="group in navGroups" :key="group.label" class="mb-5 last:mb-0">
+        <p class="px-4 pb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-500">
+          {{ group.label }}
+        </p>
+        <div class="space-y-1">
+          <button
+            v-for="item in group.items"
+            :key="item.id"
+            :class="[
+              'flex w-full cursor-pointer items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm font-medium transition-colors',
+              currentView === item.id
+                ? 'bg-[#6A5ACD]/15 font-semibold text-[#B8A7FF] ring-1 ring-[#6A5ACD]/30'
+                : 'text-neutral-400 hover:bg-neutral-800 hover:text-white'
+            ]"
+            @click="$emit('navigate', item.id)"
+          >
+            <component :is="item.icon" class="h-5 w-5 shrink-0" />
+            <span>{{ item.label }}</span>
+          </button>
+        </div>
+      </div>
     </nav>
 
     <div class="border-t border-[#6A5ACD]/20 p-4">
