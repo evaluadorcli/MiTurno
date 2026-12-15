@@ -6,6 +6,8 @@ import IconClipboardCheckOutline from '~icons/mdi/clipboard-check-outline'
 import IconAccountGroupOutline from '~icons/mdi/account-group-outline'
 import IconTimerSand from '~icons/mdi/timer-sand'
 import IconStethoscope from '~icons/mdi/stethoscope'
+import IconTagMultipleOutline from '~icons/mdi/tag-multiple-outline'
+import IconCalendarClock from '~icons/mdi/calendar-clock'
 import IconChartLine from '~icons/mdi/chart-line'
 import IconCogOutline from '~icons/mdi/cog-outline'
 import IconClose from '~icons/mdi/close'
@@ -41,15 +43,27 @@ const initials = computed(() => {
   return value.slice(0, 2).toUpperCase()
 })
 
-const navItems = [
-  { id: 'dashboard', label: 'Dashboard', icon: IconViewDashboardOutline },
-  { id: 'agenda', label: 'Agenda', icon: IconCalendarMonthOutline },
-  { id: 'appointments', label: 'Citas', icon: IconClipboardCheckOutline },
-  { id: 'patients', label: 'Pacientes', icon: IconAccountGroupOutline },
-  { id: 'waiting-room', label: 'Sala de espera', icon: IconTimerSand },
-  { id: 'staff', label: 'Médicos y personal', icon: IconStethoscope },
-  { id: 'reports', label: 'Reportes', icon: IconChartLine },
-  { id: 'settings', label: 'Configuración', icon: IconCogOutline }
+const navGroups = [
+  {
+    label: 'Operación',
+    items: [
+      { id: 'dashboard', label: 'Dashboard', icon: IconViewDashboardOutline },
+      { id: 'agenda', label: 'Agenda', icon: IconCalendarMonthOutline },
+      { id: 'appointments', label: 'Citas', icon: IconClipboardCheckOutline },
+      { id: 'patients', label: 'Pacientes', icon: IconAccountGroupOutline },
+      { id: 'waiting-room', label: 'Sala de espera', icon: IconTimerSand }
+    ]
+  },
+  {
+    label: 'Gestión',
+    items: [
+      { id: 'staff', label: 'Médicos y personal', icon: IconStethoscope },
+      { id: 'specialties', label: 'Especialidades', icon: IconTagMultipleOutline },
+      { id: 'schedule', label: 'Horarios', icon: IconCalendarClock },
+      { id: 'reports', label: 'Reportes', icon: IconChartLine },
+      { id: 'settings', label: 'Configuración', icon: IconCogOutline }
+    ]
+  }
 ]
 </script>
 
@@ -83,21 +97,28 @@ const navItems = [
       </button>
     </div>
 
-    <nav class="flex-1 space-y-1 overflow-y-auto px-4 py-4">
-      <button
-        v-for="item in navItems"
-        :key="item.id"
-        :class="[
-          'flex w-full cursor-pointer items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium transition-colors',
-          currentView === item.id
-            ? 'bg-[#6A5ACD]/15 font-semibold text-[#B8A7FF] ring-1 ring-[#6A5ACD]/30'
-            : 'text-neutral-400 hover:bg-neutral-800 hover:text-white'
-        ]"
-        @click="$emit('navigate', item.id)"
-      >
-        <component :is="item.icon" class="h-5 w-5 shrink-0" />
-        <span>{{ item.label }}</span>
-      </button>
+    <nav class="flex-1 overflow-y-auto px-4 py-4">
+      <div v-for="group in navGroups" :key="group.label" class="mb-5 last:mb-0">
+        <p class="px-4 pb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-500">
+          {{ group.label }}
+        </p>
+        <div class="space-y-1">
+          <button
+            v-for="item in group.items"
+            :key="item.id"
+            :class="[
+              'flex w-full cursor-pointer items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm font-medium transition-colors',
+              currentView === item.id
+                ? 'bg-[#6A5ACD]/15 font-semibold text-[#B8A7FF] ring-1 ring-[#6A5ACD]/30'
+                : 'text-neutral-400 hover:bg-neutral-800 hover:text-white'
+            ]"
+            @click="$emit('navigate', item.id)"
+          >
+            <component :is="item.icon" class="h-5 w-5 shrink-0" />
+            <span>{{ item.label }}</span>
+          </button>
+        </div>
+      </div>
     </nav>
 
     <div class="border-t border-[#6A5ACD]/20 p-4">

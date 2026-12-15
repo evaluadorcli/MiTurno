@@ -4,12 +4,11 @@ import { ApiError } from '@/services/http'
 import { useAuth } from '@/features/auth/composables/useAuth'
 import { hospitalsService } from '@/features/hospitals/services/hospitals.service'
 import type { Hospital } from '@/features/hospitals/types'
-import { specialtiesService } from '@/features/specialties/services/specialties.service'
-import type { Specialty } from '@/features/specialties/types'
 import { notificationsService } from '@/features/notifications/services/notifications.service'
 import type { NotificationRecord } from '@/features/notifications/types'
 import { NOTIFICATION_STATUS_LABELS } from '@/features/notifications/types'
-import ClinicScheduleSettings from '@/features/schedules/components/ClinicScheduleSettings.vue'
+import IconHospitalBuilding from '~icons/mdi/hospital-building'
+import IconBellOutline from '~icons/mdi/bell-outline'
 
 const props = withDefaults(
   defineProps<{
@@ -24,15 +23,21 @@ const emit = defineEmits<{
 
 const { user } = useAuth()
 
-const activeTab = ref<'clinica' | 'especialidades' | 'horarios' | 'notificaciones'>(
-  'clinica',
-)
+const activeTab = ref<'clinica' | 'notificaciones'>('clinica')
 
 const tabs = [
-  { id: 'clinica', label: 'Clínica' },
-  { id: 'especialidades', label: 'Especialidades' },
-  { id: 'horarios', label: 'Horarios' },
-  { id: 'notificaciones', label: 'Notificaciones' },
+  {
+    id: 'clinica',
+    label: 'Clínica',
+    description: 'Datos institucionales y contacto.',
+    icon: IconHospitalBuilding,
+  },
+  {
+    id: 'notificaciones',
+    label: 'Notificaciones',
+    description: 'Avisos de reagendamiento.',
+    icon: IconBellOutline,
+  },
 ] as const
 
 const hospital = ref<Hospital | null>(null)
@@ -42,19 +47,11 @@ const saving = ref(false)
 const notice = ref('')
 const form = reactive({ name: '', address: '', phone: '', email: '' })
 
-const specialties = ref<Specialty[]>([])
-const specialtiesLoading = ref(false)
-const specialtiesError = ref('')
-
 const notifications = ref<NotificationRecord[]>([])
 const notificationsLoading = ref(false)
 const notificationsError = ref('')
 
 const canEdit = computed(() => props.canManage && Boolean(hospital.value))
-const hospitalId = computed(
-  () => hospital.value?.id ?? user.value?.hospitalId ?? null,
-)
-
 const notificationDateFormatter = new Intl.DateTimeFormat('es-NI', {
   timeZone: 'America/Managua',
   day: '2-digit',
@@ -96,26 +93,6 @@ async function loadHospital(): Promise<void> {
   }
 }
 
-async function loadSpecialties(): Promise<void> {
-  if (specialties.value.length || specialtiesLoading.value) {
-    return
-  }
-  specialtiesLoading.value = true
-  specialtiesError.value = ''
-  try {
-    specialties.value = await specialtiesService.list({
-      hospitalId: hospitalId.value ?? undefined,
-    })
-  } catch (exception) {
-    specialtiesError.value =
-      exception instanceof ApiError
-        ? exception.message
-        : 'No se pudieron cargar las especialidades'
-  } finally {
-    specialtiesLoading.value = false
-  }
-}
-
 async function loadNotifications(): Promise<void> {
   if (notifications.value.length || notificationsLoading.value) {
     return
@@ -140,9 +117,6 @@ onMounted(() => {
 })
 
 watch(activeTab, (tab) => {
-  if (tab === 'especialidades') {
-    void loadSpecialties()
-  }
   if (tab === 'notificaciones') {
     void loadNotifications()
   }
@@ -188,23 +162,31 @@ async function save(): Promise<void> {
 
     </div>
 
-    <div class="flex space-x-2 border-b border-[#6A5ACD]/25 overflow-x-auto pb-px">
-      <button
-        v-for="tab in tabs"
-        :key="tab.id"
-        type="button"
-        :class="[
-          'px-4 py-2.5 font-semibold text-sm border-b-2 transition-colors whitespace-nowrap cursor-pointer',
-          activeTab === tab.id
-            ? 'border-[#6A5ACD] text-[#B8A7FF]'
-            : 'border-transparent text-neutral-400 hover:text-white',
-        ]"
-        @click="activeTab = tab.id"
-      >
-        {{ tab.label }}
-      </button>
-    </div>
+    <div class="md:grid md:grid-cols-[232px_minmax(0,1fr)] md:items-start md:gap-6">
+      <nav class="mb-5 flex flex-wrap gap-2 md:mb-0 md:flex-col md:gap-1.5">
+        <button
+          v-for="tab in tabs"
+          :key="tab.id"
+          type="button"
+          :class="[
+            'flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-sm font-semibold transition-colors md:w-full md:items-start md:px-4 md:py-3',
+            activeTab === tab.id
+              ? 'border-[#6A5ACD]/40 bg-[#6A5ACD]/15 text-[#B8A7FF]'
+              : 'border-[#6A5ACD]/15 bg-neutral-900 text-neutral-300 hover:bg-neutral-800 hover:text-white',
+          ]"
+          @click="activeTab = tab.id"
+        >
+          <component :is="tab.icon" class="mt-0.5 h-5 w-5 shrink-0" />
+          <span class="min-w-0">
+            <span class="block">{{ tab.label }}</span>
+            <span class="mt-0.5 hidden text-xs font-normal text-neutral-400 md:block">
+              {{ tab.description }}
+            </span>
+          </span>
+        </button>
+      </nav>
 
+      <div class="min-w-0 space-y-6">
     <div v-if="activeTab === 'clinica'" class="bg-neutral-900 p-5 sm:p-8 rounded-3xl shadow-xs border border-[#6A5ACD]/20 space-y-6">
       <h3 class="font-bold text-white text-lg">Información Institucional</h3>
 
@@ -303,55 +285,6 @@ async function save(): Promise<void> {
       </button>
     </div>
 
-    <div v-if="activeTab === 'especialidades'" class="bg-neutral-900 p-5 sm:p-8 rounded-3xl shadow-xs border border-[#6A5ACD]/20 space-y-6">
-      <h3 class="font-bold text-white text-lg">Especialidades Médicas</h3>
-
-      <div
-        v-if="specialtiesError"
-        class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-300"
-        role="alert"
-      >
-        {{ specialtiesError }}
-      </div>
-
-      <p v-if="specialtiesLoading" class="text-sm text-neutral-400" role="status">
-        Cargando especialidades…
-      </p>
-
-      <div v-else-if="specialties.length === 0" class="text-sm text-neutral-400">
-        No hay especialidades registradas.
-      </div>
-
-      <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div
-          v-for="specialty in specialties"
-          :key="specialty.id"
-          class="p-4 bg-neutral-950 rounded-2xl flex items-center justify-between"
-        >
-          <div>
-            <p class="font-bold text-white">{{ specialty.name }}</p>
-            <p class="text-xs text-neutral-400">
-              {{ specialty.professionalCount }} médicos asignados
-            </p>
-          </div>
-          <span
-            :class="[
-              'text-xs font-semibold px-2.5 py-1 rounded-full',
-              specialty.isActive
-                ? 'bg-[#6A5ACD]/20 text-[#B8A7FF]'
-                : 'bg-neutral-800 text-neutral-300',
-            ]"
-          >
-            {{ specialty.isActive ? 'Activa' : 'Inactiva' }}
-          </span>
-        </div>
-      </div>
-    </div>
-
-    <div v-if="activeTab === 'horarios'">
-      <ClinicScheduleSettings :can-manage="props.canManage" :hospital-id="hospitalId" />
-    </div>
-
     <div v-if="activeTab === 'notificaciones'" class="bg-neutral-900 p-5 sm:p-8 rounded-3xl shadow-xs border border-[#6A5ACD]/20 space-y-4">
       <div>
         <h3 class="font-bold text-white text-lg">Notificaciones de reagendamiento</h3>
@@ -408,6 +341,8 @@ async function save(): Promise<void> {
             {{ NOTIFICATION_STATUS_LABELS[item.status] ?? item.status }}
           </span>
         </div>
+      </div>
+    </div>
       </div>
     </div>
   </div>

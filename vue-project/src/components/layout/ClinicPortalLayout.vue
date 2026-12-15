@@ -9,6 +9,8 @@ import ClinicAppointments from '@/views/ClinicAppointments.vue'
 import ClinicPatients from '@/views/ClinicPatients.vue'
 import ClinicWaitingRoom from '@/views/ClinicWaitingRoom.vue'
 import ClinicStaff from '@/views/ClinicStaff.vue'
+import ClinicSpecialties from '@/views/ClinicSpecialties.vue'
+import ClinicSchedule from '@/views/ClinicSchedule.vue'
 import ClinicReports from '@/views/ClinicReports.vue'
 import ClinicSettings from '@/views/ClinicSettings.vue'
 import ManageAppointmentModal from '@/components/ManageAppointmentModal.vue'
@@ -69,6 +71,8 @@ const sectionRoutes: Record<string, { name: string }> = {
   patients: { name: 'clinic-patients' },
   'waiting-room': { name: 'clinic-waiting-room' },
   staff: { name: 'clinic-staff' },
+  specialties: { name: 'clinic-specialties' },
+  schedule: { name: 'clinic-schedule' },
   reports: { name: 'clinic-reports' },
   settings: { name: 'clinic-settings' },
 }
@@ -235,10 +239,8 @@ async function handleLogout(): Promise<void> {
         :user-name="displayName"
         :user-initials="initials"
         :role-label="userRole"
-        :can-create-appointment="canManageAppointments"
         :can-view-notifications="canManageAppointments"
         @toggle-mobile="isMobileOpen = !isMobileOpen"
-        @open-new-appointment="openNewAppointment"
         @logout="handleLogout"
       />
 
@@ -308,6 +310,11 @@ async function handleLogout(): Promise<void> {
         />
         <ClinicStaff
           v-else-if="currentSection === 'staff'"
+          :can-manage="canManageStaff"
+        />
+        <ClinicSpecialties v-else-if="currentSection === 'specialties'" />
+        <ClinicSchedule
+          v-else-if="currentSection === 'schedule'"
           :can-manage="canManageStaff"
         />
         <ClinicReports v-else-if="currentSection === 'reports'" />

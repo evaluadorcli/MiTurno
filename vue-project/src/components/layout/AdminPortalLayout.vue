@@ -62,7 +62,7 @@ const groups = [
       },
       {
         title: 'Configuración',
-        description: 'Usuarios, roles, especialidades y horarios.',
+        description: 'Datos institucionales y notificaciones de la clínica.',
         icon: IconCogOutline,
         to: '/portal/clinica/configuracion',
       },

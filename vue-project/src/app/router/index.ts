@@ -133,6 +133,18 @@ const router = createRouter({
           meta: { section: 'staff', title: 'Personal médico | MiTurno' },
         },
         {
+          path: 'especialidades',
+          name: 'clinic-specialties',
+          component: RoutePlaceholder,
+          meta: { section: 'specialties', title: 'Especialidades | MiTurno' },
+        },
+        {
+          path: 'horarios',
+          name: 'clinic-schedule',
+          component: RoutePlaceholder,
+          meta: { section: 'schedule', title: 'Horarios | MiTurno' },
+        },
+        {
           path: 'reportes',
           name: 'clinic-reports',
           component: RoutePlaceholder,
